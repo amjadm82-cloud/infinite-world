@@ -32,7 +32,17 @@ self.addEventListener('fetch', e => {
     const treffer = await cache.match(e.request, { ignoreSearch: true });
     if (treffer) return treffer;
     // Seiten-Aufruf (z. B. ?p=ryan): immer das gespeicherte Spiel liefern
-    if (e.request.mode === 'navigate') { const start = await cache.match('./', { ignoreSearch: true }) || await cache.match('index.html'); if (start) return start; }
+    if (e.request.mode === 'navigate') {
+      // Kurzlinks wie /ryan/ oder /adam/: nie das Spiel unter falscher Adresse liefern (sonst fehlen alle Dateien
+      // und es bleibt beim Laden hängen) – erst übers Netz, offline direkt auf ../?p=name umleiten
+      const basis = new URL(self.registration.scope);
+      if (url.pathname !== basis.pathname && !url.pathname.endsWith('/index.html')) {
+        try { const r = await fetch(e.request); if (r.ok) return r; } catch {}
+        const name = url.pathname.slice(basis.pathname.length).split('/').filter(Boolean)[0] || '';
+        return Response.redirect(basis.href + (name ? '?p=' + encodeURIComponent(name) : ''), 302);
+      }
+      const start = await cache.match('./', { ignoreSearch: true }) || await cache.match('index.html'); if (start) return start;
+    }
     try { return await fetch(e.request); } catch { return new Response('', { status: 504 }); }
   })());
 });
