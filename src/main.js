@@ -218,7 +218,7 @@ class Spiel {
     this.polizei.merke(pos.x, pos.z); this.ampeln.update(this.zeit);
     R.t -= dt;
     if (R.t <= 0) { R.t = 0.25;
-      const s = this.strassen.bei(pos.x, pos.z, false, true), sn = this.strassen.bei(pos.x, pos.z, true, this.imAuto); R.limit = s && s.d < 8 ? s.limit : 30;
+      const s = this.strassen.bei(pos.x, pos.z, false, true), sn = this.strassen.bei(pos.x, pos.z, true, this.imAuto); R.limit = P.polizeiAbKmh || (s && s.d < 8 ? s.limit : 30);
       const name = sn && sn.d < 12 ? sn.name : ''; if (name !== R.name) { R.name = name; $('strasse-chip').hidden = !name; $('strasse').textContent = name; }
       $('tempo-chip').hidden = !this.imAuto; }
     if (this.imAuto) {
@@ -640,7 +640,7 @@ class Spiel {
         if (Math.abs(a.v) < 1) { a.steck = (a.steck || 0) + dt; if (a.steck > 0.8) { a.steck = 0; this.aufRouteSetzen(a); } } else a.steck = 0; } }
     }
     const max = (CFG.polizei?.hoechstTempoKmh || 100) / 3.6, rueck = -5;
-    if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 6) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
+    if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 8) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
     a.v = THREE.MathUtils.clamp(a.v, rueck, max);
     const lenkKraft = Math.min(1, Math.abs(a.v) / 4) * Math.sign(a.v);
     a.lenk = lerp(a.lenk, lenk, Math.min(1, dt * 8)); a.rot -= a.lenk * 1.5 * lenkKraft * dt;
