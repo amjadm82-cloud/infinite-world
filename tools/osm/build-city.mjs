@@ -5,7 +5,8 @@ import { rechteckeAusUfer } from './rhein-aus-ufer.mjs';
 const id = process.argv[2] || 'basel-innenstadt';
 const cfg = JSON.parse(readFileSync(new URL('./staedte.json', import.meta.url))).staedte.find(s => s.id === id);
 const raw = JSON.parse(readFileSync(new URL(`./raw/${id}.json`, import.meta.url)));
-const [s, w, n, e] = cfg.bbox;
+const meta = cfg.bbox ? null : JSON.parse(readFileSync(new URL(`./raw/${id}.meta.json`, import.meta.url)));
+const [s, w, n, e] = cfg.bbox || meta.bbox;
 const lat0 = (s + n) / 2, lon0 = (w + e) / 2;
 const KX = Math.cos(lat0 * Math.PI / 180) * 111320, KZ = 110540;
 const proj = (lat, lon) => [+((lon - lon0) * KX).toFixed(1), +(-(lat - lat0) * KZ).toFixed(1)];
@@ -118,7 +119,26 @@ if (riverLines.length) {
 for (const nd of nodes.values()) if (nd.tags && nd.tags.natural === 'tree') { const p = proj(nd.lat, nd.lon); if (inside(p)) trees.push(p); }
 
 // Erfundener Platz für die eigenen Häuser: echte Gebäude in diesem Kreis werden entfernt.
-const [px, pz] = proj(cfg.platz.lat, cfg.platz.lon), pr = cfg.platz.radius;
+const pr = cfg.platz.radius;
+let [px, pz] = cfg.platz.auto ? [0, 0] : proj(cfg.platz.lat, cfg.platz.lon);
+if (cfg.platz.auto) {
+  // Freie Fläche suchen: wenig Gebäude, kein Wasser, nah an einer Strasse, im Abstand [dMin, dMax] von der gesuchten Strasse.
+  const [mx, mz] = proj(...meta.mitte), [dMin, dMax] = cfg.platz.abstandMeter;
+  const Z = 2, GW = Math.ceil((maxX - minX) / Z), GH = Math.ceil((maxZ - minZ) / Z), occ = new Uint8Array(GW * GH);
+  const fill = (poly, v) => { for (let j = 0; j < GH; j++) { const z = minZ + (j + 0.5) * Z, xs = []; for (let k = 0; k < poly.length; k++) { const [ax, az] = poly[k], [bx, bz] = poly[(k + 1) % poly.length]; if ((az <= z) !== (bz <= z)) xs.push(ax + (z - az) / (bz - az) * (bx - ax)); } xs.sort((a, b) => a - b); for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.floor((xs[k] - minX) / Z)); i < Math.min(GW, Math.ceil((xs[k + 1] - minX) / Z)); i++) occ[j * GW + i] = v; } };
+  for (const b of buildings) fill(b.p, 1); for (const wt of water) fill(wt.p, 2);
+  const kand = [];
+  for (let x = minX + pr + 25; x < maxX - pr - 25; x += 6) for (let z = minZ + pr + 25; z < maxZ - pr - 25; z += 6) {
+    const d = Math.hypot(x - mx, z - mz); if (d < dMin || d > dMax) continue;
+    let bc = 0, wc = 0; for (let dx = -pr; dx <= pr; dx += Z) for (let dz = -pr; dz <= pr; dz += Z) { if (dx * dx + dz * dz > pr * pr) continue; const v = occ[Math.floor((z + dz - minZ) / Z) * GW + Math.floor((x + dx - minX) / Z)]; if (v === 1) bc++; else if (v === 2) wc++; }
+    if (!wc) kand.push({ x, z, bc, d });
+  }
+  kand.sort((a, b) => a.bc - b.bc || a.d - b.d);
+  let best = null;
+  for (const k of kand.slice(0, 400)) { const rp = nearestRoadPoint(k.x, k.z, pr + 40); if (!rp) continue; const sc = k.bc * 4 + Math.max(0, rp.d - pr) * 0.6 + k.d * 0.01; if (!best || sc < best.sc) best = { ...k, sc }; }
+  if (!best) throw new Error('kein freier Platz gefunden');
+  px = r1(best.x); pz = r1(best.z); console.log(`Platz automatisch: ${Math.round(best.d)} m von der Strasse, ${best.bc} Gebäude-Zellen entfernt`);
+}
 const near = (poly, x, z, r) => poly.some(([a, b]) => Math.hypot(a - x, b - z) < r) || Math.hypot(...centroid(poly).map((v, i) => v - [x, z][i])) < r;
 const keptB = buildings.filter(b => !near(b.p, px, pz, pr));
 

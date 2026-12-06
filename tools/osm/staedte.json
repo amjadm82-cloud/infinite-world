@@ -1,11 +1,53 @@
 {
-  "_info": "Quartiere/Städte für Infinite World. Neue Quartiere: Eintrag ergänzen, dann 'node tools/osm/fetch.mjs <id>' und 'node tools/osm/build-city.mjs <id>'.",
+  "_info": "Quartiere/Städte für Infinite World. Mit 'suche' statt 'bbox' sucht fetch.mjs die Strasse selbst und schneidet einen Ausschnitt (radiusMeter) darum aus. 'platz.auto' wählt einen freien Ort für den erfundenen Platz in sicherem Abstand (abstandMeter) – nie an einer echten Wohnadresse.",
   "staedte": [
     {
       "id": "basel-innenstadt",
-      "name": { "de": "Basel – Innenstadt am Rhein", "en": "Basel – Old Town on the Rhine", "ar": "بازل – وسط المدينة على نهر الراين" },
-      "bbox": [47.5535, 7.5825, 47.5630, 7.5980],
-      "platz": { "name": "Sternenplatz", "lat": 47.5604, "lon": 7.5951, "radius": 34 }
+      "name": {
+        "de": "Basel – Innenstadt am Rhein",
+        "en": "Basel – Old Town on the Rhine",
+        "ar": "بازل – وسط المدينة على نهر الراين"
+      },
+      "bbox": [
+        47.5535,
+        7.5825,
+        47.563,
+        7.598
+      ],
+      "platz": {
+        "name": "Sternenplatz",
+        "lat": 47.5604,
+        "lon": 7.5951,
+        "radius": 34
+      }
+    },
+    {
+      "id": "basel-langen-loh",
+      "name": {
+        "de": "Basel – Im Langen Loh",
+        "en": "Basel – Im Langen Loh",
+        "ar": "بازل – إم لانغن لوه"
+      },
+      "suche": {
+        "strasse": "Im Langen Loh",
+        "ort": "Basel",
+        "suchBox": [
+          47.52,
+          7.54,
+          47.59,
+          7.62
+        ]
+      },
+      "radiusMeter": 650,
+      "platz": {
+        "name": "Sternenplatz",
+        "auto": true,
+        "radius": 34,
+        "abstandMeter": [
+          150,
+          450
+        ]
+      }
     }
   ]
 }

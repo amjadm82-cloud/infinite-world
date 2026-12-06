@@ -17,7 +17,6 @@ import { Netz } from './net.js';
 import { SFX, sprich, entsperren, tonAn, motorTon, setzeRayan, sirene } from './sound.js';
 import { schildTextur, himmelSterne } from './textures.js';
 
-const STADT_ID = 'basel-innenstadt';
 const ladeJSON = async (u, opt = false) => { try { const r = await fetch(u); if (!r.ok) throw new Error(u); return await r.json(); } catch (e) { if (opt) return null; throw e; } };
 const fortschritt = (p, text) => { $('ladebalken-fuell').style.width = Math.round(p * 100) + '%'; if (text) $('laden-text').textContent = text; };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -36,7 +35,8 @@ async function laden() {
   CFG.audio = await ladeJSON('audio/index.json', true);
   setzeRayan(CFG.audio, CFG.rayan.saetze);
   fortschritt(0.2);
-  CFG.stadt = await ladeJSON(`data/staedte/${STADT_ID}.json`);
+  const wahl = await ladeJSON('config/stadt.json', true) || {};
+  CFG.stadt = (wahl.stadt && await ladeJSON(`data/staedte/${wahl.stadt}.json`, true)) || await ladeJSON(`data/staedte/${wahl.ersatz || 'basel-innenstadt'}.json`);
   fortschritt(0.5);
 }
 function waehleSpieler() {
