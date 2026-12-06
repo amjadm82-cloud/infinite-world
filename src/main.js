@@ -554,7 +554,7 @@ class Spiel {
     const cp = Math.cos(k.pitch), spch = Math.sin(k.pitch);
     if (this.wo === 'welt') { for (let d = 1.5; d < dist; d += 0.5) { const x = ziel.x - fx * cp * d, z = ziel.z - fz * cp * d, y = ziel.y + spch * d; const zl = this.stadt.zelle(x, z); if (zl === 1 && y < 14) { dist = Math.max(2.5, d - 0.5); break; } } }
     let cx = ziel.x - fx * cp * dist, cz = ziel.z - fz * cp * dist, cy = ziel.y + spch * dist;
-    if (this.wo === 'innen') { const W = this.innen.W / 2 - 0.6, D = this.innen.D / 2 - 0.6; cx = THREE.MathUtils.clamp(cx, -W, W); cz = THREE.MathUtils.clamp(cz, -D, D); cy = Math.min(cy, 4.6); }
+    if (this.wo === 'innen') { const W = this.innen.W / 2 - 0.6, D = this.innen.D / 2 - 0.6; cx = THREE.MathUtils.clamp(cx, -W, W); cz = THREE.MathUtils.clamp(cz, -D, D); const hd = Math.hypot(cx - ziel.x, cz - ziel.z); cy = Math.min(cy, 4.6, ziel.y + 0.6 + hd * 0.55); }
     const kp = this.kamera.position; const glatt = dt >= 1 ? 1 : Math.min(1, dt * 10);
     kp.set(lerp(kp.x, cx, glatt), lerp(kp.y, cy, glatt), lerp(kp.z, cz, glatt)); this.kamera.lookAt(ziel);
   }

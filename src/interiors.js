@@ -41,7 +41,7 @@ export class Innenraum {
     // Ladenschild an der Rückwand
     const name = tn(def.name); const titel = this.schild(name, def.icon || '🏠', def.farbe || '#1e6fd9', Math.min(W * 0.6, 10), Math.min(W * 0.6, 10) / 4);
     titel.position.set(0, 3.9, -D / 2 + 0.2); scene.add(titel);
-    this.start = new THREE.Vector3(0, 0, D / 2 - 2.2); this.startRot = Math.PI;
+    this.start = new THREE.Vector3(0, 0, D / 2 - 4.5); this.startRot = Math.PI;
     if (def.id === 'bank') this.bank(); else if (ctx.haus) this.haus(); else this.laden();
     return this;
   }

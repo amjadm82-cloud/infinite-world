@@ -237,7 +237,7 @@ export class Stadt {
     const wasser = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, 0.1, 24), new THREE.MeshStandardMaterial({ color: '#4aa3df', roughness: 0.1, metalness: 0.2 })); wasser.position.set(P.x, 0.75, P.z); g.add(wasser);
     const saeule = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 2.6, 12), stein); saeule.position.set(P.x, 1.3, P.z); saeule.castShadow = true; g.add(saeule);
     const stern = new THREE.Mesh(new THREE.OctahedronGeometry(0.7), mat('#f5c542', { m: 0.8, r: 0.25, e: '#b38700', ei: 0.3 })); stern.position.set(P.x, 3.1, P.z); g.add(stern); this.platzStern = stern;
-    this.rechteck(P.x, P.z, 7, 7, 0, HAUS);
+    this.rechteck(P.x, P.z, 7, 7, 0, KLEIN);
     this.homeGruppe = new THREE.Group(); this.gruppe.add(this.homeGruppe); this.homes = [];
     // Schild mit dem Platznamen
     const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: TX.schildTextur(P.name, '⭐', '#1b2a41'), transparent: true }));
