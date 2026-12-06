@@ -1,6 +1,6 @@
 {
   "_info": "Alle Sätze von Rayan. Die Audiodateien werden beim Bauen erzeugt (tools/tts/generate.mjs) und liegen dann in audio/<sprache>/<id>.mp3.",
-  "ki": { "_info": "Freie Fragen an Rayan (nur mit Internet). vermittler = Adresse des Cloudflare-Workers aus tools/rayan-vermittler (dort liegt der Schlüssel geheim). Modelle werden der Reihe nach probiert.", "vermittler": "", "modelle": ["gemini-flash-latest", "gemini-2.5-flash"], "stimmModelle": ["gemini-2.5-flash-preview-tts"], "stimme": "Puck" },
+  "ki": { "_info": "Freie Fragen an Rayan (nur mit Internet). vermittler = Adresse des Cloudflare-Workers aus tools/rayan-vermittler (dort liegt der Schlüssel geheim). Modelle werden der Reihe nach probiert.", "vermittler": "https://rayan.mmchad99.workers.dev", "modelle": ["gemini-flash-latest", "gemini-2.5-flash"], "stimmModelle": ["gemini-2.5-flash-preview-tts"], "stimme": "Puck" },
   "stimmen": {
     "de": { "languageCode": "de-DE", "name": "de-DE-Wavenet-B", "speakingRate": 0.95, "pitch": 2 },
     "en": { "languageCode": "en-US", "name": "en-US-Wavenet-D", "speakingRate": 0.95, "pitch": 2 },
