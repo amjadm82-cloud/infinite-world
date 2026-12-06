@@ -29,8 +29,9 @@ mkdirSync(new URL('./raw/', import.meta.url), { recursive: true });
 // Ausschnitt um eine Strasse: Strasse suchen, Mitte bestimmen, Quadrat mit radiusMeter
 if (!cfg.bbox && cfg.suche) {
   const [s0, w0, n0, e0] = cfg.suche.suchBox;
-  const body = await overpass(`[out:json][timeout:60];way["highway"]["name"="${cfg.suche.strasse}"](${s0},${w0},${n0},${e0});out geom;`);
-  const pts = body ? JSON.parse(body).elements.flatMap(w => w.geometry || []) : [];
+  const body = await overpass(`[out:json][timeout:60];way["highway"]["name"~"${cfg.suche.muster || cfg.suche.strasse}",i](${s0},${w0},${n0},${e0});out geom;`);
+  const gef = body ? JSON.parse(body).elements : []; console.log('gefunden:', [...new Set(gef.map(w => w.tags?.name))].join(', ') || '–');
+  const pts = gef.flatMap(w => w.geometry || []);
   if (!pts.length) { console.log('::error::Strasse nicht gefunden: ' + cfg.suche.strasse); process.exit(1); }
   const lat = pts.reduce((a, p) => a + p.lat, 0) / pts.length, lon = pts.reduce((a, p) => a + p.lon, 0) / pts.length;
   const dLat = cfg.radiusMeter / 110540, dLon = cfg.radiusMeter / (111320 * Math.cos(lat * Math.PI / 180));

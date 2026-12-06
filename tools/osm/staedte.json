@@ -32,11 +32,12 @@
         "strasse": "Im Langen Loh",
         "ort": "Basel",
         "suchBox": [
-          47.52,
-          7.54,
-          47.59,
-          7.62
-        ]
+          47.5,
+          7.5,
+          47.6,
+          7.65
+        ],
+        "muster": "langen ?loh"
       },
       "radiusMeter": 650,
       "platz": {
