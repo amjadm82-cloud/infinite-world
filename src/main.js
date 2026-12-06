@@ -346,7 +346,7 @@ class Spiel {
       const auto = i < anz; let a = (Math.random() * nodes.length) | 0; for (let k = 0; k < 30 && this.navi.adj[a].length < 2; k++) a = (Math.random() * nodes.length) | 0;
       let obj, fig = null;
       if (auto) obj = autoModell(arten[i % arten.length], farben[i % farben.length]);
-      else { fig = figur({ shirt: farben[(i * 3) % farben.length], hose: ['#34495e', '#2c3e8f', '#6b4f3a'][i % 3], haare: ['#2b1d14', '#d4a056', '#5a3825', '#111'][i % 4], haut: ['#d9a27a', '#f1c27d', '#8d5524', '#e0ac84'][i % 4] }); obj = fig.group; }
+      else { fig = figur({ shirt: ['#4a4f3a', '#b98a86', '#3a3f48', '#7a5a3e', '#5c6b73', '#2e2e30', '#8c7b6a', '#6e2f2f'][i % 8], hose: ['#2b3140', '#3d4a5c', '#4a3f35', '#1f2228'][i % 4], haare: ['#2b1d14', '#d4a056', '#5a3825', '#111'][i % 4], haut: ['#d9a27a', '#f1c27d', '#8d5524', '#e0ac84'][i % 4] }); obj = fig.group; }
       this.welt.add(obj);
       const n = { obj, auto, fig, von: a, nach: this.navi.adj[a][0]?.[0] ?? a, t: Math.random(), v: auto ? 6 + Math.random() * 3 : 1.2 + Math.random() * 0.4, seite: (i % 2 ? 1 : -1) * 0.4 };
       this.npc.push(n);

@@ -2,7 +2,7 @@
   "_info": "Feste Spieler. Für ein weiteres Kind: hier einen Eintrag ergänzen (id klein, ohne Leerzeichen; haus = nächste freie Nummer 0–3, jacke = Farbe der Lederjacke) und einen Kurzlink in kurzlinks/<id>/index.html anlegen.",
   "raum": "iw-sternenplatz-7q4k",
   "spieler": [
-    { "id": "ryan", "name": "Ryan", "farbe": "#2f80ed", "jacke": "#6b3f22", "haare": "#3b2617", "haut": "#d9a27a", "haus": 0 },
+    { "id": "ryan", "name": "Ryan", "farbe": "#2f80ed", "jacke": "#7a4a2c", "haare": "#3b2617", "haut": "#d9a27a", "haus": 0 },
     { "id": "adam", "name": "Adam", "farbe": "#f2994a", "jacke": "#26282c", "haare": "#2b1d14", "haut": "#d9a27a", "haus": 1 }
   ]
 }

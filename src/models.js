@@ -21,70 +21,170 @@ function m(geo, material, sx = 1, sy = 1, sz = 1, x = 0, y = 0, z = 0, parent) {
 const B = (...a) => m(G.box, ...a), S = (...a) => m(G.sph, ...a), C = (...a) => m(G.cyl, ...a), K = (...a) => m(G.cone, ...a);
 
 // ---------- Figur ----------
-const GH = { kaps: new THREE.CapsuleGeometry(0.5, 1, 6, 14), torso: new THREE.CylinderGeometry(0.5, 0.4, 1, 18), kopf: new THREE.SphereGeometry(0.5, 20, 16) };
+// Realistischer Mann (ca. 1,85 m, kräftig): Lederjacke mit Narbung, Nähten und Stehkragen, T-Shirt, Jeans, Lederstiefel,
+// kurze Haare. Gelenke an Hüfte, Knie, Schulter und Ellbogen für einen natürlichen Gang. Alles aus Formen + Canvas-Texturen
+// (kein Download, läuft offline).
+const texCache = new Map();
+function canvasTex(key, w, h, zeichne, rx = 1, ry = 1) {
+  if (!texCache.has(key)) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); zeichne(g, w, h);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    texCache.set(key, t);
+  }
+  return texCache.get(key);
+}
+let seed = 7; const zf = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function rauschen(g, w, h, n, min, max, a = 0.5) { for (let i = 0; i < n; i++) { const v = (min + zf() * (max - min)) | 0; g.fillStyle = `rgba(${v},${v},${v},${a})`; g.fillRect(zf() * w, zf() * h, 1 + zf() * 1.5, 1 + zf() * 1.5); } }
+function naht(g, x0, y0, x1, y1) { g.strokeStyle = 'rgba(40,30,20,0.55)'; g.lineWidth = 1.4; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0 + 3, y0); g.lineTo(x1 + 3, y1); g.stroke(); }
+const TEX = {
+  leder: () => canvasTex('leder', 512, 512, (g, w, h) => {
+    g.fillStyle = '#d4d4d4'; g.fillRect(0, 0, w, h);
+    rauschen(g, w, h, 26000, 160, 245, 0.35);
+    for (let i = 0; i < 140; i++) {           // Falten und abgetragene Stellen
+      const x = zf() * w, y = zf() * h, l = 20 + zf() * 70, d = (zf() - 0.5) * 14;
+      g.strokeStyle = `rgba(0,0,0,${0.06 + zf() * 0.12})`; g.lineWidth = 1 + zf() * 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + d, x + l, y + d * 0.3); g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${0.05 + zf() * 0.1})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + 2); g.quadraticCurveTo(x + l / 2, y + d + 2, x + l, y + d * 0.3 + 2); g.stroke();
+    }
+    const gr = g.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h * 0.45, w * 0.7); gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    naht(g, w * 0.25, 0, w * 0.25, h); naht(g, w * 0.75, 0, w * 0.75, h); naht(g, 0, h * 0.06, w, h * 0.06); naht(g, 0, h * 0.62, w, h * 0.62);
+  }),
+  jeans: () => canvasTex('jeans', 256, 256, (g, w, h) => {
+    g.fillStyle = '#e2e2e2'; g.fillRect(0, 0, w, h);
+    for (let i = -h; i < w; i += 3) { g.strokeStyle = 'rgba(0,0,0,0.10)'; g.lineWidth = 1; g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke(); }
+    rauschen(g, w, h, 9000, 150, 255, 0.3);
+    for (let i = 0; i < 30; i++) { g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 2; const y = zf() * h; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + (zf() - 0.5) * 8); g.stroke(); }
+    naht(g, w * 0.25, 0, w * 0.25, h); naht(g, w * 0.75, 0, w * 0.75, h);
+  }, 2, 2),
+  haar: () => canvasTex('haar', 256, 256, (g, w, h) => {
+    g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5000; i++) { const x = zf() * w, y = zf() * h, v = (80 + zf() * 175) | 0; g.strokeStyle = `rgba(${v},${v},${v},0.5)`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (zf() - 0.5) * 3, y + 3 + zf() * 4); g.stroke(); }
+  }, 2, 2),
+  haut: () => canvasTex('haut', 128, 128, (g, w, h) => { g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, w, h); rauschen(g, w, h, 3000, 215, 255, 0.4); }),
+  stoff: () => canvasTex('stoff', 128, 128, (g, w, h) => { g.fillStyle = '#e6e6e6'; g.fillRect(0, 0, w, h); rauschen(g, w, h, 4000, 190, 255, 0.35); })
+};
+const texMatCache = new Map();
+function matT(color, tex, r = 0.6, m = 0) {
+  const key = color + tex + r + m;
+  if (!texMatCache.has(key)) { const t = TEX[tex](); texMatCache.set(key, new THREE.MeshStandardMaterial({ color, map: t, roughnessMap: t, bumpMap: t, bumpScale: tex === 'leder' ? 1.4 : tex === 'haar' ? 0.3 : 0.6, roughness: r, metalness: m })); }
+  return texMatCache.get(key);
+}
+// Rotationskörper aus Profil [Radius, Höhe] (Höhe von oben nach unten oder umgekehrt), glatt und organisch
+const dreh = (pts, seg = 20, phiStart = 0, phiLen = Math.PI * 2) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, phiStart, phiLen);
+const RUMPF = [[0.2, -0.12], [0.212, -0.06], [0.208, 0.04], [0.198, 0.14], [0.205, 0.26], [0.228, 0.38], [0.245, 0.48], [0.242, 0.55], [0.2, 0.6], [0.13, 0.64], [0.075, 0.655]];
+const GH = {
+  jacke: dreh(RUMPF, 28, 0.32, Math.PI * 2 - 0.64),                       // vorne offen
+  shirt: dreh(RUMPF.map(([r, y]) => [r * 0.95, y]).slice(2), 24),
+  becken: dreh([[0.001, -0.16], [0.12, -0.14], [0.19, -0.06], [0.195, 0.04], [0.18, 0.08]], 20),
+  ober: dreh([[0.062, -0.47], [0.07, -0.4], [0.082, -0.26], [0.094, -0.1], [0.1, 0], [0.09, 0.05]], 16),
+  unter: dreh([[0.056, -0.4], [0.058, -0.3], [0.064, -0.2], [0.068, -0.12], [0.062, -0.02], [0.06, 0.03]], 16),
+  oberarm: dreh([[0.058, -0.33], [0.064, -0.28], [0.072, -0.16], [0.078, -0.05], [0.07, 0.02], [0.04, 0.05]], 16),
+  unterarm: dreh([[0.056, -0.27], [0.058, -0.22], [0.062, -0.12], [0.064, -0.03], [0.062, 0.02]], 16),
+  kragen: new THREE.CylinderGeometry(0.105, 0.125, 0.08, 20, 1, true, 0.55, Math.PI * 2 - 1.1),
+  kaps: new THREE.CapsuleGeometry(0.5, 1, 6, 14),
+  kopf: new THREE.SphereGeometry(0.5, 28, 22),
+  hand: new THREE.SphereGeometry(0.5, 14, 10),
+  nase: new THREE.ConeGeometry(0.5, 1, 4)
+};
 const KA = (...a) => m(GH.kaps, ...a);
-// Grosser, starker Mann (ca. 1,85 m): Lederjacke, dunkles T-Shirt, Jeans, Stiefel, kurze Haare.
-export function figur({ haut = '#d9a27a', haare = '#2b1d14', shirt = '#6b3f22', hose = '#22262e', hut = null, brille = false, tee = '#1d1f24' } = {}) {
+export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', hose = '#22262e', hut = null, brille = false, tee = '#1d1f24' } = {}) {
   const g = new THREE.Group(); const H = 0.98;
-  const jackeMat = c => mat(c, { r: 0.42, m: 0.08 });
+  const jackeMat = c => matT(c, 'leder', 0.55, 0.05);
+  const jeansMat = c => matT(c, 'jeans', 0.92);
+  const hautMat = matT(haut, 'haut', 0.55);
+  const stiefelMat = matT('#3d2a1c', 'leder', 0.45, 0.05), sohleMat = mat('#16110d', { r: 0.9 });
+  const mk = (geo, mt, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, parent = g) => m(geo, mt, sx, sy, sz, x, y, z, parent);
+
+  // Becken und Beine (Hüfte → Knie → Stiefel)
   const huefte = new THREE.Group(); huefte.position.y = H; g.add(huefte);
-  const beine = [];
+  const becken = mk(GH.becken, jeansMat(hose), 0, 0.0, 0, 1, 1, 0.62, huefte); becken.userData.hose = true;
+  const beine = [], knie = [];
   for (const s of [-1, 1]) {
-    const bein = new THREE.Group(); bein.position.set(0.12 * s, 0, 0); huefte.add(bein);
-    const ob = KA(mat(hose, { r: 0.85 }), 0.19, 0.4, 0.19, 0, -0.24, 0, bein); ob.userData.hose = true;
-    const ub = KA(mat(hose, { r: 0.85 }), 0.15, 0.36, 0.15, 0, -0.62, 0, bein); ub.userData.hose = true;
-    B(mat('#3b2a1e', { r: 0.5 }), 0.16, 0.16, 0.3, 0, -0.9, 0.04, bein);   // Stiefel
-    B(mat('#1a1410'), 0.17, 0.04, 0.31, 0, -0.97, 0.04, bein);            // Sohle
-    beine.push(bein);
+    const bein = new THREE.Group(); bein.position.set(0.1 * s, 0, 0); huefte.add(bein);
+    const ob = mk(GH.ober, jeansMat(hose), 0, 0, 0, 1, 1, 1.05, bein); ob.userData.hose = true;
+    const kn = new THREE.Group(); kn.position.y = -0.46; bein.add(kn);
+    const ub = mk(GH.unter, jeansMat(hose), 0, 0, 0, 1, 1, 1, kn); ub.userData.hose = true;
+    mk(GH.kaps, stiefelMat, 0, -0.43, 0.005, 0.12, 0.06, 0.11, kn);                        // Schaft
+    const fuss = mk(GH.kaps, stiefelMat, 0, -0.48, 0.045, 0.115, 0.13, 0.085, kn); fuss.rotation.x = Math.PI / 2;
+    mk(G.box, sohleMat, 0, -0.51, 0.045, 0.12, 0.028, 0.31, kn);                             // Sohle
+    mk(G.box, sohleMat, 0, -0.505, -0.075, 0.105, 0.04, 0.07, kn);                          // Absatz
+    beine.push(bein); knie.push(kn);
   }
+
+  // Oberkörper
   const koerper = new THREE.Group(); koerper.position.y = H; g.add(koerper);
-  B(mat('#2b2118'), 0.4, 0.07, 0.24, 0, 0.03, 0, koerper);                  // Gürtel
-  const torso = m(GH.torso, jackeMat(shirt), 0.58, 0.62, 0.32, 0, 0.36, 0, koerper); torso.userData.shirt = true;
-  B(mat(tee, { r: 0.9 }), 0.13, 0.5, 0.02, 0, 0.36, 0.165, koerper);          // offene Jacke: T-Shirt
-  for (const s of [-1, 1]) {
-    const k = B(jackeMat(shirt), 0.09, 0.2, 0.03, 0.085 * s, 0.6, 0.15, koerper); k.rotation.z = 0.35 * s; k.userData.shirt = true; // Kragen
-    const sch = S(jackeMat(shirt), 0.22, 0.2, 0.26, 0.27 * s, 0.6, 0, koerper); sch.userData.shirt = true;                            // Schultern
+  mk(G.cyl, mat('#2a1d14', { r: 0.5 }), 0, 0.0, 0, 0.405, 0.055, 0.255, koerper);                       // Gürtel
+  mk(G.box, mat('#b8b2a4', { r: 0.25, m: 0.9 }), 0, 0.0, 0.138, 0.06, 0.045, 0.012, koerper);         // Schnalle
+  mk(GH.shirt, matT(tee, 'stoff', 0.9), 0, 0, 0, 1.05, 1, 0.62, koerper);                             // T-Shirt
+  const jacke = mk(GH.jacke, jackeMat(shirt), 0, 0, 0, 1.07, 1, 0.64, koerper); jacke.userData.shirt = true;
+  for (const s of [-1, 1]) {                                                                           // Revers / Reissverschlusskanten
+    const rv = mk(G.box, jackeMat(shirt), 0.062 * s, 0.3, 0.128, 0.035, 0.62, 0.02, koerper); rv.rotation.z = -0.07 * s; rv.rotation.x = -0.12; rv.userData.shirt = true;
+    mk(G.box, mat('#8d8a82', { r: 0.3, m: 0.8 }), 0.05 * s, 0.25, 0.136, 0.006, 0.5, 0.006, koerper);  // Reissverschluss
   }
-  C(mat(haut), 0.12, 0.14, 0.12, 0, 0.72, 0, koerper);                       // Hals
-  const arme = [];
+  const kragen = mk(GH.kragen, jackeMat(shirt), 0, 0.655, -0.005, 0.95, 1, 0.85, koerper); kragen.material.side = THREE.DoubleSide; kragen.userData.shirt = true;
+  mk(GH.unter, hautMat, 0, 0.71, 0.005, 1.22, 0.28, 1.15, koerper);                                         // Hals
+
+  // Arme (Schulter → Ellbogen → Hand)
+  const arme = [], ellbogen = [];
   for (const s of [-1, 1]) {
-    const arm = new THREE.Group(); arm.position.set(0.33 * s, 0.6, 0); koerper.add(arm);
-    const oa = KA(jackeMat(shirt), 0.15, 0.27, 0.15, 0, -0.17, 0, arm); oa.userData.shirt = true;
-    const ua = KA(jackeMat(shirt), 0.13, 0.25, 0.13, 0, -0.45, 0.01, arm); ua.userData.shirt = true;
-    S(mat(haut), 0.1, 0.13, 0.08, 0, -0.66, 0.01, arm);
-    arme.push(arm);
+    const arm = new THREE.Group(); arm.position.set(0.245 * s, 0.555, -0.005); koerper.add(arm);
+    const sch = mk(G.sph, jackeMat(shirt), -0.015 * s, 0.0, 0, 0.15, 0.13, 0.15, arm); sch.userData.shirt = true;
+    const oa = mk(GH.oberarm, jackeMat(shirt), 0, 0, 0, 1.05, 1, 1.05, arm); oa.userData.shirt = true;
+    const el = new THREE.Group(); el.position.y = -0.31; arm.add(el);
+    const ua = mk(GH.unterarm, jackeMat(shirt), 0, 0, 0, 1, 1, 1, el); ua.userData.shirt = true;
+    const bund = mk(GH.kaps, jackeMat(shirt), 0, -0.265, 0, 0.12, 0.014, 0.12, el); bund.userData.shirt = true;
+    mk(GH.unter, hautMat, 0, -0.27, 0, 0.75, 0.12, 0.7, el);                                         // Handgelenk
+    mk(GH.hand, hautMat, 0, -0.34, 0.005, 0.055, 0.11, 0.085, el);                                   // Hand
+    const da = mk(GH.kaps, hautMat, -0.022 * s, -0.33, 0.035, 0.022, 0.03, 0.022, el); da.rotation.z = 0.35 * s; // Daumen
+    arme.push(arm); ellbogen.push(el);
   }
+
   // Kopf (in alten Einheiten gebaut und verkleinert, damit Hüte und Brillen weiter passen)
-  const kopf = new THREE.Group(); kopf.position.y = 0.8; kopf.scale.setScalar(0.66); koerper.add(kopf);
-  m(GH.kopf, mat(haut), 0.33, 0.42, 0.36, 0, 0.19, 0, kopf);
-  B(mat(haut), 0.26, 0.12, 0.26, 0, 0.03, 0.03, kopf);                       // Kinn
-  for (const s of [-1, 1]) S(mat(haut), 0.07, 0.12, 0.06, 0.17 * s, 0.17, -0.01, kopf); // Ohren
-  S(mat(haare, { r: 0.9 }), 0.36, 0.22, 0.39, 0, 0.32, -0.02, kopf);          // kurze Haare
-  S(mat(haare, { r: 0.9 }), 0.34, 0.3, 0.18, 0, 0.24, -0.11, kopf);
-  for (const s of [-1, 1]) { S(mat('#f4f1ea'), 0.065, 0.045, 0.03, 0.07 * s, 0.22, 0.165, kopf); S(mat('#3a2a1c'), 0.032, 0.035, 0.02, 0.07 * s, 0.22, 0.178, kopf); B(mat(haare), 0.09, 0.022, 0.02, 0.07 * s, 0.27, 0.17, kopf); }
-  B(mat(haut), 0.05, 0.1, 0.06, 0, 0.16, 0.18, kopf);                         // Nase
-  B(mat('#9c5444'), 0.08, 0.018, 0.02, 0, 0.07, 0.17, kopf);                   // Mund
+  const kopf = new THREE.Group(); kopf.position.y = 0.7; kopf.scale.setScalar(0.7); koerper.add(kopf);
+  mk(GH.kopf, hautMat, 0, 0.2, -0.01, 0.31, 0.37, 0.35, kopf);                       // Schädel
+  mk(GH.kopf, hautMat, 0, 0.1, 0.03, 0.25, 0.17, 0.26, kopf);                      // Kiefer
+  mk(GH.kopf, hautMat, 0, 0.045, 0.085, 0.11, 0.07, 0.09, kopf);                     // Kinn
+  mk(GH.kopf, mat('#000', { t: true, o: 0.13, r: 1 }), 0, 0.08, 0.04, 0.255, 0.165, 0.265, kopf); // Bartschatten
+  for (const s of [-1, 1]) {
+    mk(GH.kopf, hautMat, 0.155 * s, 0.17, -0.01, 0.05, 0.1, 0.07, kopf);            // Ohren
+    mk(GH.kopf, mat('#efe9e0', { r: 0.3 }), 0.062 * s, 0.215, 0.152, 0.05, 0.028, 0.02, kopf);  // Augen
+    mk(GH.kopf, mat('#3b2a1c', { r: 0.2 }), 0.062 * s, 0.215, 0.161, 0.024, 0.024, 0.01, kopf); // Iris
+    const br = mk(G.box, matT(haare, 'haar', 0.9), 0.065 * s, 0.252, 0.158, 0.085, 0.018, 0.02, kopf); br.rotation.z = -0.12 * s; // Brauen
+  }
+  const nase = mk(GH.kopf, hautMat, 0, 0.17, 0.162, 0.045, 0.1, 0.06, kopf); nase.rotation.x = 0.25; mk(GH.kopf, hautMat, 0, 0.135, 0.17, 0.06, 0.035, 0.045, kopf); // Nase
+  mk(GH.kopf, mat('#8e5040', { r: 0.5 }), 0, 0.095, 0.158, 0.075, 0.016, 0.02, kopf);  // Mund
+  const haarMat = matT(haare, 'haar', 0.95);
+  const kap = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), haarMat);
+  kap.scale.set(0.325, 0.37, 0.365); kap.position.set(0, 0.235, -0.02); kap.rotation.x = -0.32; kap.castShadow = true; kopf.add(kap); // kurzer Haarschnitt
+  mk(GH.kopf, haarMat, 0, 0.17, -0.07, 0.315, 0.26, 0.24, kopf);                                    // Hinterkopf
+
   const extras = new THREE.Group(); kopf.add(extras);
   const f = { group: g, beine, arme, koerper, kopf, extras, phase: 0, haut, hut: null, brille: false };
   f.setKleider = (k) => {
-    g.traverse(o => { if (o.userData.shirt && k.shirt) o.material = jackeMat(k.shirt); if (o.userData.hose && k.hose) o.material = mat(k.hose, { r: 0.85 }); });
+    g.traverse(o => { if (o.userData.shirt && k.shirt) o.material = jackeMat(k.shirt); if (o.userData.hose && k.hose) o.material = jeansMat(k.hose); });
     extras.clear();
     if (k.hut === 'kappe') { S(mat(k.hutFarbe || '#e67e22'), 0.4, 0.2, 0.38, 0, 0.36, -0.01, extras); B(mat(k.hutFarbe || '#e67e22'), 0.3, 0.03, 0.18, 0, 0.35, 0.2, extras); }
     if (k.hut === 'krone') { const kr = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.14, 8, 1, true), mat('#f5c542', { m: 0.7, r: 0.3 })); kr.position.y = 0.47; extras.add(kr); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; K(mat('#f5c542', { m: 0.7, r: 0.3 }), 0.06, 0.1, 0.06, Math.cos(a) * 0.16, 0.58, Math.sin(a) * 0.16, extras); } }
     if (k.brille) { B(mat('#111', { r: 0.2 }), 0.32, 0.07, 0.03, 0, 0.22, 0.19, extras); }
   };
+  let zeit = 0;
   f.update = (dt, speed, inAir) => {
-    f.phase += dt * (3.2 + speed * 1.5);
-    const sw = Math.min(1, speed / 3) * 0.6;
+    zeit += dt; f.phase += dt * (3.2 + speed * 1.5);
+    const sw = Math.min(1, speed / 3) * 0.55;
     const a = Math.sin(f.phase) * sw;
     beine[0].rotation.x = a; beine[1].rotation.x = -a;
-    arme[0].rotation.x = -a * 0.8; arme[1].rotation.x = a * 0.8;
-    arme[0].rotation.z = -0.1; arme[1].rotation.z = 0.1;
-    koerper.position.y = H + Math.abs(Math.cos(f.phase)) * 0.035 * sw; koerper.rotation.y = a * 0.12;
-    if (inAir) { beine[0].rotation.x = 0.5; beine[1].rotation.x = -0.3; arme[0].rotation.x = arme[1].rotation.x = -2.6; }
+    // Knie beugen sich, wenn das Bein nach vorne schwingt (nur beim Gehen)
+    knie[0].rotation.x = (0.05 + Math.max(0, Math.sin(f.phase - 1.3))) * sw * 1.3;
+    knie[1].rotation.x = (0.05 + Math.max(0, Math.sin(f.phase + Math.PI - 1.3))) * sw * 1.3;
+    arme[0].rotation.x = -a * 0.75; arme[1].rotation.x = a * 0.75;
+    arme[0].rotation.z = -0.07; arme[1].rotation.z = 0.07;
+    ellbogen[0].rotation.x = -0.12 - sw * 0.35 - Math.max(0, a) * 0.4; ellbogen[1].rotation.x = -0.12 - sw * 0.35 - Math.max(0, -a) * 0.4;
+    const atem = Math.sin(zeit * 1.6) * 0.004 * (1 - sw);                       // ruhiges Atmen im Stehen
+    koerper.position.y = H + Math.abs(Math.cos(f.phase)) * 0.03 * sw + atem; koerper.rotation.y = a * 0.1; koerper.rotation.x = sw * 0.06;
+    huefte.rotation.y = -a * 0.08; kopf.rotation.y = -a * 0.06;
+    if (inAir) { beine[0].rotation.x = -0.6; beine[1].rotation.x = 0.1; knie[0].rotation.x = 1.1; knie[1].rotation.x = 0.6; arme[0].rotation.x = arme[1].rotation.x = -2.6; ellbogen[0].rotation.x = ellbogen[1].rotation.x = -0.3; }
   };
-  f.sitzen = (ja) => { beine[0].rotation.x = beine[1].rotation.x = ja ? -1.4 : 0; arme[0].rotation.x = arme[1].rotation.x = ja ? -1.1 : 0; };
-  f.winken = (t) => { arme[1].rotation.z = -2.6 + Math.sin(t * 8) * 0.3; };
+  f.sitzen = (ja) => { beine[0].rotation.x = beine[1].rotation.x = ja ? -1.45 : 0; knie[0].rotation.x = knie[1].rotation.x = ja ? 1.45 : 0; arme[0].rotation.x = arme[1].rotation.x = ja ? -0.6 : 0; ellbogen[0].rotation.x = ellbogen[1].rotation.x = ja ? -0.7 : 0; };
+  f.winken = (t) => { arme[1].rotation.z = -2.6 + Math.sin(t * 8) * 0.3; ellbogen[1].rotation.x = -0.4; };
   return f;
 }
 
