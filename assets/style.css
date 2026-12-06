@@ -107,3 +107,15 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; to
 .modus-knopf { font-size: 19px; font-weight: 800; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,.15); color: #fff; }
 .modus-knopf.an { background: #ffd43b; color: #1b2a41; box-shadow: 0 3px 0 #b38700; }
 #karte.beam #karte-liste button { border-color: #ffd43b; box-shadow: 0 4px 0 #ffd43b; }
+
+.rayan-feld { flex: 1 1 220px; min-width: 180px; font-size: 20px; padding: 12px 14px; border-radius: 14px; border: 3px solid #a9b6c8; background: #fff; color: #1b2a41; }
+.p-knopf.gross-mic { font-size: 24px; padding: 16px 22px; }
+.p-knopf.hoert { animation: hoert 0.8s infinite alternate; }
+@keyframes hoert { from { transform: scale(1); } to { transform: scale(1.08); background: #e74c3c; } }
+
+#strasse-chip, #tempo-chip { background: rgba(15,25,45,.78); color: #fff; padding: 6px 14px; border-radius: 14px; font-weight: 800; font-size: 18px; width: fit-content; }
+#tempo-chip { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+#tempo-chip[hidden], #strasse-chip[hidden] { display: none; }
+#tempo-chip.zu-schnell { background: #c0392b; animation: hoert 0.5s infinite alternate; }
+.limit-schild { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #111; border: 5px solid #e74c3c; font-size: 18px; font-weight: 900; }
+.polizei-kopf { font-size: 72px; text-align: center; }

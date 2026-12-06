@@ -1,0 +1,7 @@
+{
+  "_info": "Verkehrsregeln im Spiel. Busse wird vom Spielgeld abgezogen (nie mehr, als man hat). toleranz = so viele km/h über dem Limit sind noch ok.",
+  "toleranz": 10,
+  "sekundenZuSchnell": 1.5,
+  "busse": { "schnell": 50, "rot": 100 },
+  "hoechstTempoKmh": 100
+}

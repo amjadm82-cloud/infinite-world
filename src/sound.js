@@ -5,7 +5,9 @@ export function tonAn(v) { an = v; if (master) master.gain.value = v ? 0.6 : 0; 
 export function entsperren() {
   if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = an ? 0.6 : 0; master.connect(ctx.destination); } catch { return; } }
   if (ctx.state === 'suspended') ctx.resume();
+  if (!stimmeFrei && 'speechSynthesis' in window) { stimmeFrei = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} }
 }
+let stimmeFrei = false;
 function ton(freq, dauer, typ = 'sine', vol = 0.3, slide = 0, delay = 0) {
   if (!ctx || !an) return; const t0 = ctx.currentTime + delay;
   const o = ctx.createOscillator(), g = ctx.createGain(); o.type = typ; o.frequency.setValueAtTime(freq, t0); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t0 + dauer);
@@ -30,6 +32,14 @@ export function motorTon(laeuft, tempo) {
   motorGain.gain.value = laeuft && an ? 0.05 + Math.min(0.06, Math.abs(tempo) * 0.004) : 0;
 }
 
+// Polizei-Sirene (Tatü-tata), leise
+let sir = null, sirG = null;
+export function sirene(ein) {
+  if (!ctx) return;
+  if (!sir) { sir = ctx.createOscillator(); sir.type = 'triangle'; sirG = ctx.createGain(); sirG.gain.value = 0; sir.connect(sirG); sirG.connect(master); sir.start(); }
+  sirG.gain.value = ein && an ? 0.06 : 0;
+  if (ein) sir.frequency.value = (ctx.currentTime % 1.2) < 0.6 ? 660 : 880;
+}
 // ---------- Rayans Stimme ----------
 let audioIndex = {}, aktuell = null, saetze = {};
 export function setzeRayan(index, s) { audioIndex = index || {}; saetze = s || {}; }
@@ -37,19 +47,34 @@ function geraeteStimme(lang) {
   if (!('speechSynthesis' in window)) return null;
   const code = { de: 'de', en: 'en', ar: 'ar' }[lang];
   // nur Stimmen, die auf dem Gerät laufen (kein Internet)
-  const v = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code) && v.localService !== false);
-  return v.find(x => /male|männ|Daniel|Markus|Yannick|Maged|Tarik/i.test(x.name)) || v[0] || null;
+  const v = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code));
+  return v.find(x => /Maged|Tarik|Daniel|Markus|Yannick|male|männ/i.test(x.name)) || v[0] || null;
 }
 export function sprich(id, ersatzText) {
   const lang = getLang();
-  if (aktuell) { try { aktuell.pause(); } catch {} aktuell = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  stopSprechen();
   if (!an) return;
-  if (audioIndex[lang] && audioIndex[lang][id]) {
-    const a = new Audio(`audio/${lang}/${id}.mp3?v=${audioIndex[lang][id]}`); a.volume = 1; aktuell = a; a.play().catch(() => {}); return;
+  if (!ersatzText && audioIndex[lang] && audioIndex[lang][id]) {
+    const a = new Audio(`audio/${lang}/${id}.mp3?v=${audioIndex[lang][id]}`); a.volume = 1; aktuell = a; a.play().catch(() => geraetSpricht(saetze[id]?.[lang], lang)); return;
   }
-  const text = ersatzText || (saetze[id] && (saetze[id][lang] || saetze[id].de)); if (!text) return;
-  const v = geraeteStimme(lang); if (!v) return;
-  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1; u.pitch = 1.15; speechSynthesis.speak(u);
+  geraetSpricht(ersatzText || (saetze[id] && (saetze[id][lang] || saetze[id].de)), lang);
+}
+export function stopSprechen() {
+  if (aktuell) { try { aktuell.pause?.(); aktuell.stop?.(); } catch {} aktuell = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+// Gerätestimme. Auch ohne passende Stimme in der Liste sprechen: dann wählt das Gerät selbst (lang gesetzt).
+function geraetSpricht(text, lang) {
+  if (!text || !an || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(lang);
+  u.lang = v?.lang || { de: 'de-DE', en: 'en-US', ar: 'ar-SA' }[lang]; if (v) u.voice = v; u.rate = lang === 'ar' ? 0.95 : 1; u.pitch = 1.1;
+  setTimeout(() => speechSynthesis.speak(u), 60); // Safari verschluckt sonst den Satz direkt nach cancel()
+}
+// KI-Stimme (16-Bit-PCM, mono) über das Audio-System abspielen
+export function spielePCM(b64, rate = 24000) {
+  if (!ctx || !an) return false;
+  const bin = atob(b64), n = bin.length >> 1, buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; d[i] = v / 32768; }
+  stopSprechen(); const q = ctx.createBufferSource(); q.buffer = buf; const g = ctx.createGain(); g.gain.value = 1.6; q.connect(g); g.connect(ctx.destination); q.start(); aktuell = q; return true;
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();

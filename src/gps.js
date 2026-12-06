@@ -110,6 +110,12 @@ export class Karte {
     for (const b of this.d.buildings) poly(b.p, b.shop ? '#ffd8a8' : '#d9d2c5');
     g.lineCap = g.lineJoin = 'round';
     for (const pass of [0, 1]) for (const r of this.d.roads) { if (r.w < 4 && pass === 0) continue; g.beginPath(); r.p.forEach(([x, z], i) => { const [a, b] = this.P(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.strokeStyle = pass ? '#ffffff' : '#b8b0a2'; g.lineWidth = Math.max(1.5 * dpr, r.w * s * (pass ? 0.8 : 1.1)); g.stroke(); }
+    // Strassennamen (jeder Name einmal, an seinem längsten Stück)
+    if (!this.namen) { const best = new Map(); for (const r of this.d.roads) { if (!r.name || r.w < 4) continue; let L = 0; for (let k = 1; k < r.p.length; k++) L += Math.hypot(r.p[k][0] - r.p[k - 1][0], r.p[k][1] - r.p[k - 1][1]); if (L > 60 && (!best.has(r.name) || best.get(r.name).L < L)) best.set(r.name, { r, L }); } this.namen = [...best.values()]; }
+    g.font = `700 ${11 * dpr}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3 * dpr; g.strokeStyle = '#ffffff'; g.fillStyle = '#4a4f57';
+    for (const { r, L } of this.namen) { if (L * s < g.measureText(r.name).width * 1.1) continue; let acc = 0, k = 1; for (; k < r.p.length; k++) { const l = Math.hypot(r.p[k][0] - r.p[k - 1][0], r.p[k][1] - r.p[k - 1][1]); if (acc + l >= L / 2) break; acc += l; } k = Math.min(k, r.p.length - 1);
+      const [a1, b1] = this.P(...r.p[k - 1]), [a2, b2] = this.P(...r.p[k]); let w = Math.atan2(b2 - b1, a2 - a1); if (w > Math.PI / 2) w -= Math.PI; if (w < -Math.PI / 2) w += Math.PI;
+      g.save(); g.translate((a1 + a2) / 2, (b1 + b2) / 2); g.rotate(w); g.strokeText(r.name, 0, 0); g.fillText(r.name, 0, 0); g.restore(); }
     // Platz
     const [px, pz] = this.P(this.d.platz.x, this.d.platz.z); g.beginPath(); g.arc(px, pz, this.d.platz.r * s, 0, 7); g.fillStyle = '#ffe8a3'; g.fill();
     // Route

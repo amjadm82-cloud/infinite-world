@@ -19,7 +19,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   p.on('console', m => { if (m.type() === 'error' && !/audio\/index\.json|404/.test(m.text())) errs.push(m.text()); });
   ctx.on('request', r => { const u = r.url(); if (!u.startsWith('https://iw.test/') && !u.startsWith('data:') && !u.startsWith('blob:')) ext.push(u); });
   // Allein spielen: "Zusammen spielen" aus → es darf keine einzige externe Anfrage geben
-  await p.addInitScript(() => { if (!localStorage.getItem('iw-einstellungen')) localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: false, sprache: 'de' })); });
+  await p.addInitScript(() => { if (!localStorage.getItem('iw-einstellungen')) localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: false, sprache: 'de', arabisch: true })); });
   await p.goto('https://iw.test/ryan/');
   await p.waitForURL(/\?p=ryan/);
   await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });

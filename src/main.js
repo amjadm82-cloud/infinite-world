@@ -2,6 +2,9 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { T, t, tn, geld, setLang, getLang, defaultLang } from './i18n.js';
 import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf, setzeKnopf } from './ui.js';
+import { Strassen } from './strassen.js';
+import { Ampeln, Polizei } from './polizei.js';
+import { kiEinrichten, kiSchluessel, kiBereit, kannHoeren, kiFrage, kiSprich, hoere } from './ki.js';
 import { ladeStand, speichereStand, loescheStand, ladeEinstellungen, speichereEinstellungen, letzterSpieler } from './save.js';
 import { Stadt, FREI } from './city.js';
 import { figur, auto as autoModell, tier, mat, autoMasse } from './models.js';
@@ -11,7 +14,7 @@ import { Navi, Karte } from './gps.js';
 import { bankPanel, reifen } from './bank.js';
 import { wunschPanel } from './wish.js';
 import { Netz } from './net.js';
-import { SFX, sprich, entsperren, tonAn, motorTon, setzeRayan } from './sound.js';
+import { SFX, sprich, entsperren, tonAn, motorTon, setzeRayan, sirene } from './sound.js';
 import { schildTextur, himmelSterne } from './textures.js';
 
 const STADT_ID = 'basel-innenstadt';
@@ -22,13 +25,14 @@ const winkelDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.
 
 // ---------- Start ----------
 const E = ladeEinstellungen({ sprache: defaultLang(), ton: true, zusammen: true, grafik: (navigator.hardwareConcurrency || 4) >= 6 ? 'schoen' : 'schnell' });
+if (!E.arabisch) { E.sprache = 'ar'; E.arabisch = true; speichereEinstellungen(E); } // Wunsch der Familie: Spiel und Rayan auf Arabisch (umstellbar in den Einstellungen)
 setLang(E.sprache); tonAn(E.ton);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 const CFG = {};
 async function laden() {
   fortschritt(0.05, t('laden'));
-  [CFG.spieler, CFG.bank, CFG.laeden, CFG.rayan, CFG.wuensche] = await Promise.all(['spieler', 'bank', 'laeden', 'rayan', 'wuensche'].map(n => ladeJSON(`config/${n}.json`)));
+  [CFG.spieler, CFG.bank, CFG.laeden, CFG.rayan, CFG.wuensche, CFG.polizei] = await Promise.all(['spieler', 'bank', 'laeden', 'rayan', 'wuensche', 'polizei'].map(n => ladeJSON(`config/${n}.json`)));
   CFG.audio = await ladeJSON('audio/index.json', true);
   setzeRayan(CFG.audio, CFG.rayan.saetze);
   fortschritt(0.2);
@@ -60,7 +64,7 @@ let G = null; // Spielzustand
   fortschritt(1, '');
   const b = $('start-knopf'); b.textContent = '▶ ' + t('start'); b.hidden = false;
   b.onclick = () => { entsperren(); $('laden-bildschirm').hidden = true; $('hud').hidden = false; G.los(); };
-  window.__iw = G; // für Tests
+  window.__iw = G; G.CFG = CFG; // für Tests
 })();
 
 class Spiel {
@@ -89,6 +93,7 @@ class Spiel {
     fortschritt(0.8);
     this.orteBauen();
     this.navi = new Navi(CFG.stadt, s); this.karte = new Karte(CFG.stadt);
+    this.strassen = new Strassen(CFG.stadt); this.ampeln = new Ampeln(CFG.stadt, this.navi.adj, this.strassen, this.stadt, s); this.polizei = new Polizei(s); this.regel = { t: 0, schnell: 0, maxKmh: 0 };
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
     this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
@@ -197,6 +202,38 @@ class Spiel {
     const hut = k.hut ? (finde(k.hut)?.art || k.hut) : null; const hutFarbe = k.hutFarbe || finde(k.hut)?.farbe;
     this.fig.setKleider({ shirt, hose, hut, hutFarbe, brille: k.brille });
   }
+  // ---------- Verkehrsregeln und Polizei ----------
+  verkehrsRegeln(dt) {
+    const pos = this.imAuto ? this.auto : this.p, R = this.regel, P = CFG.polizei;
+    this.polizei.merke(pos.x, pos.z); this.ampeln.update(this.zeit);
+    R.t -= dt;
+    if (R.t <= 0) { R.t = 0.25;
+      const s = this.strassen.bei(pos.x, pos.z, false, true), sn = this.strassen.bei(pos.x, pos.z, true, this.imAuto); R.limit = s && s.d < 8 ? s.limit : 30;
+      const name = sn && sn.d < 12 ? sn.name : ''; if (name !== R.name) { R.name = name; $('strasse-chip').hidden = !name; $('strasse').textContent = name; }
+      $('tempo-chip').hidden = !this.imAuto; }
+    if (this.imAuto) {
+      const kmh = Math.round(Math.abs(this.auto.v) * 3.6); $('tempo').textContent = kmh; $('limit').textContent = R.limit;
+      $('tempo-chip').classList.toggle('zu-schnell', kmh > R.limit + P.toleranz);
+      if (kmh > R.limit + P.toleranz) { R.schnell += dt; R.maxKmh = Math.max(R.maxKmh, kmh); R.maxLimit = R.limit; } else { R.schnell = Math.max(0, R.schnell - dt); if (R.schnell === 0) R.maxKmh = 0; }
+      if (R.schnell > P.sekundenZuSchnell && this.polizei.start({ art: 'schnell', kmh: R.maxKmh, limit: R.maxLimit })) this.polizeiKommt();
+      if (this.ampeln.rotGefahren(this.auto.x, this.auto.z, this.auto.v, this.zeit) && this.polizei.start({ art: 'rot' })) this.polizeiKommt();
+    }
+    const r = this.polizei.update(dt, this.zeit, pos, this.imAuto, this.imAuto ? this.auto.v : this.p.tempo || 0);
+    sirene(this.polizei.aktiv());
+    if (r === 'gefangen') this.polizeiStopp();
+  }
+  polizeiKommt() { const m = t('polizei_kommt'); sprechblase('🚓 ' + m, 4000); sprich(null, m); this.regel.schnell = 0; }
+  polizeiStopp() {
+    sirene(false); if (this.imAuto) { this.auto.v = 0; this.autopilot = false; }
+    const g = this.polizei.grund, P = CFG.polizei, st = this.stand;
+    const busse = Math.min(st.geld, g.art === 'rot' ? P.busse.rot : P.busse.schnell); st.geld -= busse; this.speichern(); this.hudAktualisieren();
+    const text = g.art === 'rot' ? t('polizei_rot') : t('polizei_schnell', { v: g.kmh, l: g.limit });
+    const inhalt = el('div', {}, el('div', { class: 'polizei-kopf' }, '👮'), el('div', { class: 'info-zeile', style: 'font-size:22px' }, text),
+      el('div', { class: 'info-zeile', style: 'font-size:24px;font-weight:900' }, busse > 0 ? t('busse_bezahlt', { x: geld(busse) }) : t('busse_frei')),
+      el('div', { class: 'knopf-reihe' }, knopf('👍 ' + t('ok_langsam'), () => schliessePanel(), 'gruen')));
+    panel('🚓 ' + t('polizei_titel'), inhalt, () => this.polizei.fertig());
+    sprich(null, text + ' ' + (busse > 0 ? t('busse_bezahlt', { x: busse }) : t('busse_frei')));
+  }
   // ---------- Beamen und Befreien ----------
   // Nächste Stelle auf dem Strassennetz, an der man stehen kann (bzw. das Auto passt). weg = so viele nächste Kandidaten überspringen.
   strassenStelle(x, z, auto = false, weg = 0) {
@@ -223,6 +260,7 @@ class Spiel {
       if (this.begleiter) this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z);
     }
     this.navi.stop(); this.karte.route = null; this.autopilot = false; $('ziel-anzeige').hidden = true;
+    this.polizei.vergiss(); if (this.polizei.aktiv()) { this.polizei.aufgeben(); sirene(false); }
     SFX.muenze?.(); toast('✨ ' + t('gebeamt', { ort: o.name ? `${o.icon || ''} ${o.name}` : '📍' })); this.hudAktualisieren();
   }
   // Steckt fest? Auf die nächste freie Stelle der Strasse setzen. Mehrmals hintereinander = jeweils weiter weg.
@@ -385,15 +423,36 @@ class Spiel {
   }
   // ---------- Rayan ----------
   rayanPanel() {
-    const inhalt = el('div');
+    kiEinrichten(CFG.rayan.ki, this.ortFuerGps());
+    const inhalt = el('div'); let laeuft = false;
+    const antwort = () => inhalt.querySelector('#rayan-antwort');
     const zeige = (antwortId, ziel) => {
       const text = CFG.rayan.saetze[antwortId][getLang()] || CFG.rayan.saetze[antwortId].de; sprich(antwortId);
-      inhalt.querySelector('#rayan-antwort').textContent = text;
+      antwort().textContent = text;
       if (ziel) { schliessePanel(); if (this.wo !== 'welt') { sprechblase(text); return; } this.navigiere(ziel); sprechblase(text, 7000); }
     };
-    inhalt.append(el('div', { class: 'rayan-kopf' }, el('div', { class: 'rayan-gesicht' }), el('div', { class: 'info-zeile', id: 'rayan-antwort' }, CFG.rayan.saetze.hallo[getLang()])),
-      el('div', { class: 'knopf-reihe' }, ...CFG.rayan.fragen.map(f => knopf((f.ziel ? '🧭 ' : '💬 ') + (f.frage[getLang()] || f.frage.de), () => zeige(f.antwort, f.ziel), f.ziel ? 'gruen' : ''))));
-    panel(t('fragen'), inhalt);
+    const frage = async (text) => {
+      if (!text || laeuft) return; laeuft = true; antwort().textContent = '🤔 ' + t('rayan_denkt'); inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text;
+      try {
+        if (!kiBereit()) throw new Error('aus');
+        const a = await kiFrage(text, this.sp.name); antwort().textContent = a.text;
+        const ok = await kiSprich(a.text); if (!ok) sprich(null, a.text);
+        if (a.ziel && this.ortFuerGps().some(o => o.id === a.ziel)) { if (this.wo === 'welt') { this.navigiere(a.ziel); sprechblase(a.text, 8000); setTimeout(() => schliessePanel(), 2500); } }
+      } catch (e) { const m = e.message === 'aus' ? t('ki_ohne') : t('ki_fehler'); antwort().textContent = m; sprich(null, m); }
+      laeuft = false;
+    };
+    const mic = knopf('🎤 ' + t('rayan_sprich'), async () => {
+      if (laeuft) return; mic.classList.add('hoert'); antwort().textContent = '👂 ' + t('rayan_hoert');
+      const text = await hoere(s => { inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + s; }); mic.classList.remove('hoert');
+      if (!text) { antwort().textContent = t('nicht_verstanden'); sprich(null, t('nicht_verstanden')); return; } frage(text);
+    }, 'gruen gross-mic');
+    const feld = el('input', { type: 'text', class: 'rayan-feld', placeholder: t('rayan_schreib'), enterkeyhint: 'send', dir: 'auto' });
+    feld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { frage(feld.value.trim()); feld.value = ''; } });
+    const hallo = CFG.rayan.saetze.hallo[getLang()];
+    inhalt.append(el('div', { class: 'rayan-kopf' }, el('div', { class: 'rayan-gesicht' }), el('div', {}, el('div', { class: 'info-zeile', id: 'rayan-du', style: 'opacity:.7;font-size:16px' }), el('div', { class: 'info-zeile', id: 'rayan-antwort' }, hallo))));
+    if (kiBereit()) inhalt.append(el('div', { class: 'knopf-reihe' }, ...(kannHoeren() ? [mic] : []), feld, knopf('➤ ' + t('senden'), () => { frage(feld.value.trim()); feld.value = ''; }, 'blau')));
+    inhalt.append(el('div', { class: 'knopf-reihe' }, ...CFG.rayan.fragen.map(f => knopf((f.ziel ? '🧭 ' : '💬 ') + (f.frage[getLang()] || f.frage.de), () => zeige(f.antwort, f.ziel), f.ziel ? 'gruen' : ''))));
+    panel(t('fragen'), inhalt); sprich('hallo');
   }
   // ---------- Wunsch ----------
   wunsch() {
@@ -443,6 +502,9 @@ class Spiel {
       inhalt.append(el('div', { class: 'h2' }, t('zusammen')), el('div', { class: 'knopf-reihe' }, knopf('👫 ' + t('an'), () => { E.zusammen = true; speichereEinstellungen(E); this.netz.start(); render(); }, E.zusammen ? 'blau' : ''), knopf(t('aus'), () => { E.zusammen = false; speichereEinstellungen(E); this.netz.stop(); render(); }, !E.zusammen ? 'blau' : '')));
       inhalt.append(el('div', { class: 'h2' }, t('grafik')), el('div', { class: 'knopf-reihe' }, knopf('✨ ' + t('schoen'), () => { E.grafik = 'schoen'; speichereEinstellungen(E); this.speichern(); location.reload(); }, E.grafik === 'schoen' ? 'blau' : ''), knopf('⚡ ' + t('schnell'), () => { E.grafik = 'schnell'; speichereEinstellungen(E); this.speichern(); location.reload(); }, E.grafik !== 'schoen' ? 'blau' : '')));
       inhalt.append(el('div', { class: 'h2' }, t('spieler')), el('div', { class: 'knopf-reihe' }, ...CFG.spieler.spieler.map(s => knopf(s.name, () => { if (s.id === this.sp.id) return; this.speichern(); letzterSpieler(s.id); location.href = location.pathname + '?p=' + s.id; }, s.id === this.sp.id ? 'blau' : ''))));
+      { const f = el('input', { type: 'password', class: 'rayan-feld', placeholder: '••••••••', autocomplete: 'off' }); f.addEventListener('keydown', e => e.stopPropagation());
+        inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_info')), el('div', { class: 'info-zeile' }, kiSchluessel() ? t('ki_ok') : t('ki_aus')),
+          el('div', { class: 'knopf-reihe' }, f, knopf('💾 ' + t('ki_speichern'), () => { if (f.value.trim()) { kiSchluessel(f.value); render(); } }, 'blau'), ...(kiSchluessel() ? [knopf(t('ki_loeschen'), () => { kiSchluessel(''); render(); }, 'rot')] : []))); }
       inhalt.append(el('div', { class: 'info-zeile', style: 'font-size:14px;margin-top:16px' }, t('quelle')));
       inhalt.append(el('div', { class: 'knopf-reihe' }, knopf('🗑️ ' + t('neu_starten'), () => { if (confirm(t('sicher'))) { loescheStand(this.sp.id); this.stand = null; location.reload(); } }, 'rot')));
     };
@@ -454,6 +516,7 @@ class Spiel {
   }
   // ---------- Läden betreten / verlassen ----------
   betreten(o) {
+    if (this.polizei?.aktiv()) { this.polizei.aufgeben(); sirene(false); }
     const st = this.stand;
     if (o.haus && !st.haeuser.includes(o.id)) { this.hausKaufen(o); return; }
     if (this.imAuto) this.aussteigen();
@@ -566,7 +629,7 @@ class Spiel {
       else { const z = this.navi.vorausPunkt(a.x, a.z, 9); if (z) { const dw = winkelDiff(a.rot, Math.atan2(z.x - a.x, z.z - a.z)); lenk = THREE.MathUtils.clamp(-dw * 2.2, -1, 1); const soll = Math.abs(dw) > 0.6 ? 4 : 9; gas = a.v < soll ? 0.8 : 0;
         if (Math.abs(a.v) < 1) { a.steck = (a.steck || 0) + dt; if (a.steck > 0.8) { a.steck = 0; this.aufRouteSetzen(a); } } else a.steck = 0; } }
     }
-    const max = 16, rueck = -5;
+    const max = (CFG.polizei?.hoechstTempoKmh || 100) / 3.6, rueck = -5;
     if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 6) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
     a.v = THREE.MathUtils.clamp(a.v, rueck, max);
     const lenkKraft = Math.min(1, Math.abs(a.v) / 4) * Math.sign(a.v);
@@ -666,7 +729,7 @@ class Spiel {
       if (!this.imAuto) motorTon(false, 0);
       if (this.wo !== 'welt') { this.kameraUpdate(echt); this.renderer.render(this.innen.scene, this.kamera); e.endFrame(); return; }
       if (this.auto && !this.imAuto) { this.auto.obj.position.set(this.auto.x, 0, this.auto.z); }
-      this.naviUpdate();
+      this.naviUpdate(); this.verkehrsRegeln(echt);
       // Münzen
       const r = this.imAuto ? 3.2 : 1.8;
       for (const c of this.muenzen) { if (!c.aktiv) continue; c.m.rotation.y += dt * 3; c.m.position.y = 1 + Math.sin(this.zeit * 3 + c.x) * 0.15;

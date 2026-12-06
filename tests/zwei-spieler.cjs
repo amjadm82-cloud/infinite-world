@@ -32,7 +32,7 @@ const FAKE_PEER = () => {
     reconnect() {}
   }
   Object.defineProperty(window, 'Peer', { get: () => FakePeer, set: () => {} });
-  localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: true, sprache: 'de' }));
+  localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: true, sprache: 'de', arabisch: true }));
 };
 (async () => {
   const b = await chromium.launch();

@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Infinite World">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://generativelanguage.googleapis.com; worker-src 'self'">
 <title>Infinite World</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.png">
@@ -35,6 +35,8 @@
     <div id="bank-chip" hidden>🏦 <span id="konto">0</span></div>
     <div id="uhr-chip">🕑 <span id="uhr">10:00</span></div>
     <div id="freund-chip" hidden></div>
+    <div id="strasse-chip" hidden>📍 <span id="strasse"></span></div>
+    <div id="tempo-chip" hidden><span id="tempo">0</span> km/h <span class="limit-schild" id="limit">30</span></div>
   </div>
   <div id="oben-rechts">
     <button class="rund-knopf" id="k-gps"><span class="ico">🗺️</span><span class="lbl" data-t="gps"></span></button>
