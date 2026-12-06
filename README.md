@@ -1,2 +1,61 @@
-# infinite-world
-Infinite World - offline 3D city game for kids
+# Infinite World
+
+Eine 3D-Stadt zum Herumlaufen, Autofahren und Einkaufen – für Kinder.
+Ohne Waffen, ohne Gewalt, ohne Werbung. Nach dem ersten Laden komplett offline spielbar (PWA).
+Sprachen: Deutsch, Englisch, Arabisch (mit Rechts-nach-links).
+
+**Spielen:** https://amjadm82-cloud.github.io/infinite-world/
+
+| Spieler | GitHub Pages | Kurzlink (nach dem Hochladen von `kurzlinks/`) |
+|---|---|---|
+| Ryan | https://amjadm82-cloud.github.io/infinite-world/ryan/ | mynalingua.com/ryan |
+| Adam | https://amjadm82-cloud.github.io/infinite-world/adam/ | mynalingua.com/adam |
+
+## Steuerung
+- **Touch (iPad, iPhone, Samsung-Tablet):** Joystick links = laufen / fahren, Knöpfe rechts = Springen/Hupen, Einsteigen/Aussteigen, Hinein/Kaufen. Wischen auf dem Bild dreht die Kamera, zwei Finger zoomen.
+- **Mac-Tastatur:** WASD oder Pfeile, Leertaste = springen/hupen, E = Aktion (Hinein, Kaufen, Bank), F = Ein-/Aussteigen, G = GPS, H = Rayan, M = Wunsch, I = Tasche, Esc = Raus. Maus ziehen dreht die Kamera, Mausrad zoomt.
+
+## Was es gibt
+- Stadt aus **OpenStreetMap-Daten** (Basler Innenstadt am Rhein): Strassen, Brücken, Rhein, Parks, Bäume, Tram-Schienen, über 1500 Gebäude mit eigenen Fassaden, Tag und Nacht. Quelle: © OpenStreetMap-Mitwirkende (ODbL).
+- Erfundener **Sternenplatz** mit Brunnen und den Häusern von Ryan und Adam (Haus → Villa → Schloss). Keine echte Wohnadresse.
+- Begehbare Läden: Autohaus, Supermarkt, Kleiderladen, Spielzeugladen, Bäckerei, Möbelhaus, Tierhandlung, Eisdiele, Blumenladen, dazu die Bank und drei Häuser zum Kaufen.
+- Autos nur mit Fantasie-Marken (Kometa, Sonnenroller, Zebrano, Rheinpfeil, Mondgleiter, Felsen-Jeep, Blitzflitzer, Sternrenner). Kein Unfallschaden.
+- **GPS** mit grosser Karte, Route, grünem Pfeil, Ansagen von Rayan und **Autopilot**.
+- **Rayan** (ريان) beantwortet Fragen und zeigt den Weg.
+- **Bank** nach Ryans Regeln (`config/bank.json`): 16 → 50, 50 → 100, 100 → 1000, 1000 → 1 Million, 1 Million → 2 Millionen, sonst doppelt, nach 1 Minute Spielzeit.
+- **Wunsch-Mikrofon:** Ein Wunsch kostet 1000 Spielgeld. Spracherkennung, wo das Gerät sie hat, sonst Bildauswahl. Es gibt nur Dinge aus dem Spiel (`config/wuensche.json`).
+- **Zusammen spielen:** Sind Ryan und Adam beide online, sehen sie sich in der Stadt (PeerJS/WebRTC). Ohne Internet spielt jeder allein weiter, ohne Fehlermeldung. In den Einstellungen abschaltbar.
+- Jeder Spieler hat seinen eigenen Spielstand auf dem Gerät (localStorage).
+
+## Aufbau
+```
+index.html, sw.js, manifest.webmanifest   Spiel, Offline-Speicher, App-Daten
+src/                                       Spielcode (ES-Module, three.js aus vendor/)
+config/                                    spieler.json, bank.json, laeden.json, rayan.json, wuensche.json
+data/staedte/basel-innenstadt.json         erzeugte Stadt (aus OSM)
+audio/<sprache>/*.mp3                      Rayans Stimme (erzeugt beim Bauen, falls Schlüssel vorhanden)
+ryan/, adam/                               Weiterleitungen auf GitHub Pages
+kurzlinks/                                 Weiterleitungen für mynalingua.com (noindex)
+tools/osm/                                 OSM-Export (Overpass / OSM-API) und Umwandlung
+tools/tts/                                 Text-to-Speech für Rayan (Secret GOOGLE_TTS_KEY)
+tests/                                     Playwright-Tests (smoke, e2e mit Touch)
+```
+
+## Neues Quartier / neue Stadt
+In `tools/osm/staedte.json` einen Eintrag mit Ausschnitt (`bbox`) und erfundenem Platz ergänzen, dann
+```bash
+node tools/osm/fetch.mjs <id>
+```
+```bash
+node tools/osm/build-city.mjs <id>
+```
+Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fehlt.
+
+## Drittes Kind
+`config/spieler.json` um einen Eintrag ergänzen (`haus`: 2) und `kurzlinks/<name>/index.html` anlegen (Kopie von `ryan`). `…/infinite-world/<name>/` funktioniert dann automatisch.
+
+## Tests
+```bash
+NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw
+```
+Lizenzen: three.js (MIT), PeerJS (MIT), siehe `vendor/`.

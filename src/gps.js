@@ -90,7 +90,7 @@ export class Karte {
   schliesse() { $('karte').hidden = true; }
   zeichne() {
     const cv = this.cv, dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
-    const g = this.g, [x0, z0, x1, z1] = this.d.bounds; const pad = 20 * dpr, oben = 70 * dpr, unten = 110 * dpr;
+    const g = this.g, [x0, z0, x1, z1] = this.d.bounds; const pad = 20 * dpr, oben = 70 * dpr, unten = 150 * dpr;
     const s = Math.min((cv.width - 2 * pad) / (x1 - x0), (cv.height - oben - unten) / (z1 - z0));
     const ox = (cv.width - (x1 - x0) * s) / 2, oz = oben + (cv.height - oben - unten - (z1 - z0) * s) / 2;
     this.P = (x, z) => [ox + (x - x0) * s, oz + (z - z0) * s]; this.s = s; this.dpr = dpr;

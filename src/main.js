@@ -516,7 +516,7 @@ class Spiel {
     if (this.autopilot && this.navi.route) {
       if (Math.abs(e.x) > 0.5 || e.y < -0.5) { this.autopilot = false; this.hudAktualisieren(); }
       else { const z = this.navi.vorausPunkt(a.x, a.z, 9); if (z) { const dw = winkelDiff(a.rot, Math.atan2(z.x - a.x, z.z - a.z)); lenk = THREE.MathUtils.clamp(-dw * 2.2, -1, 1); const soll = Math.abs(dw) > 0.6 ? 4 : 9; gas = a.v < soll ? 0.8 : 0;
-        if (Math.abs(a.v) < 0.3) { a.steck = (a.steck || 0) + dt; if (a.steck > 1.5) { const q = this.navi.vorausPunkt(a.x, a.z, 4); if (q && this.autoPasst(q.x, q.z, Math.atan2(q.x - a.x, q.z - a.z))) { a.rot = Math.atan2(q.x - a.x, q.z - a.z); a.x = q.x; a.z = q.z; } a.steck = 0; } } else a.steck = 0; } }
+        if (Math.abs(a.v) < 1) { a.steck = (a.steck || 0) + dt; if (a.steck > 0.8) { a.steck = 0; this.aufRouteSetzen(a); } } else a.steck = 0; } }
     }
     const max = 16, rueck = -5;
     if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 6) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
@@ -534,6 +534,15 @@ class Spiel {
     a.obj.userData.raeder.forEach((r, i) => { r.rotation.x += a.v * dt / 0.35; if (i < 2) r.rotation.y = -a.lenk * 0.4; });
     this.p.x = a.x; this.p.z = a.z; this.p.rot = a.rot; this.fig.group.position.set(a.x, 0, a.z);
     motorTon(true, a.v);
+  }
+  // Autopilot steckt fest: Auto ein Stück weiter vorne auf die Route stellen (kinderfreundlich, kein Schaden)
+  aufRouteSetzen(a) {
+    for (const d of [5, 9, 14, 20, 28]) {
+      const q = this.navi.vorausPunkt(a.x, a.z, d), q2 = this.navi.vorausPunkt(a.x, a.z, d + 3); if (!q || !q2) continue;
+      const rot = Math.atan2(q2.x - q.x, q2.z - q.z);
+      if (this.autoPasst(q.x, q.z, rot)) { a.x = q.x; a.z = q.z; a.rot = rot; a.v = 2; return true; }
+    }
+    return false;
   }
   kameraUpdate(dt) {
     const e = this.eingabe, k = this.kam;
@@ -577,8 +586,10 @@ class Spiel {
   }
   // ---------- Hauptschleife ----------
   frame() {
-    const dt = Math.min(0.05, this.uhr.getDelta()); this.zeit += dt; const st = this.stand;
-    if (!document.hidden) { st.spielzeit += dt; st.tageszeit = (st.tageszeit + dt * 24 / (20 * 60)) % 24; }
+    const echt = Math.min(0.25, this.uhr.getDelta()); const st = this.stand;
+    // feste Teilschritte: auch bei wenig Bildern pro Sekunde läuft das Spiel gleich schnell
+    const schritte = Math.max(1, Math.ceil(echt / 0.034)); const dt = echt / schritte; this.zeit += echt;
+    if (!document.hidden) { st.spielzeit += echt; st.tageszeit = (st.tageszeit + echt * 24 / (20 * 60)) % 24; }
     this.eingabe.frame();
     const blockiert = panelOffen() || !$('karte').hidden;
     if (blockiert) { this.eingabe.x = this.eingabe.y = 0; }
@@ -594,25 +605,31 @@ class Spiel {
     if (e.taste('Escape')) { if (!$('karte').hidden) this.karte.schliesse(); else if (panelOffen()) schliessePanel(); else this.raus(); }
     if (this.autoNeu && this.wo === 'welt') { this.autoNeu = false; this.autoSetzen(null); }
     if (this.wo === 'welt') {
-      if (this.imAuto) this.fahren(dt); else { this.zuFuss(dt); motorTon(false, 0); }
+      for (let i = 0; i < schritte && this.wo === 'welt'; i++) {
+        if (this.imAuto) this.fahren(dt); else this.zuFuss(dt);
+        this.verkehrUpdate(dt); this.begleiterUpdate(dt);
+      }
+      if (!this.imAuto) motorTon(false, 0);
+      if (this.wo !== 'welt') { this.kameraUpdate(echt); this.renderer.render(this.innen.scene, this.kamera); e.endFrame(); return; }
       if (this.auto && !this.imAuto) { this.auto.obj.position.set(this.auto.x, 0, this.auto.z); }
-      this.verkehrUpdate(dt); this.begleiterUpdate(dt); this.naviUpdate();
+      this.naviUpdate();
       // Münzen
       const r = this.imAuto ? 3.2 : 1.8;
       for (const c of this.muenzen) { if (!c.aktiv) continue; c.m.rotation.y += dt * 3; c.m.position.y = 1 + Math.sin(this.zeit * 3 + c.x) * 0.15;
         if (Math.abs(c.x - this.p.x) < r && Math.abs(c.z - this.p.z) < r && this.p.y < 2.5) { c.aktiv = false; c.m.visible = false; st.geld += CFG.bank.muenzeWert; st.gesammelt++; SFX.muenze(); toast(t('muenze', { x: CFG.bank.muenzeWert }), 900); this.hudAktualisieren(); setTimeout(() => this.muenzeVerteilen(c), 60000); } }
       for (const o of this.orte) o.ring.material.opacity = 0.5 + Math.sin(this.zeit * 4) * 0.3;
-      this.stadt.update(dt, this.zeit); this.freundeUpdate(dt); this.tagNacht();
+      this.stadt.update(echt, this.zeit); this.freundeUpdate(echt); this.tagNacht();
     } else {
-      this.zuFuss(dt); motorTon(false, 0); this.innen.update(dt, this.zeit, this.kamera); this.begleiterUpdate(dt);
+      for (let i = 0; i < schritte && this.wo === 'innen'; i++) { this.zuFuss(dt); this.begleiterUpdate(dt); }
+      motorTon(false, 0); if (this.wo === 'innen') this.innen.update(echt, this.zeit, this.kamera);
     }
     if (reifen(st)) { sprich('fertig'); toast('🏦 ' + t('bereit'), 1500); }
-    if ((this.hudT = (this.hudT || 0) + dt) > 0.25) { this.hudT = 0; this.hudAktualisieren(); this.aktionBestimmen(); const h = Math.floor(st.tageszeit), m = Math.floor((st.tageszeit - h) * 60); $('uhr').textContent = `${h}:${String(m).padStart(2, '0')}`; }
+    if ((this.hudT = (this.hudT || 0) + echt) > 0.25) { this.hudT = 0; this.hudAktualisieren(); this.aktionBestimmen(); const h = Math.floor(st.tageszeit), m = Math.floor((st.tageszeit - h) * 60); $('uhr').textContent = `${h}:${String(m).padStart(2, '0')}`; }
     // Netz: Position senden
-    if ((this.netzT = (this.netzT || 0) + dt) > 0.12 && this.netz.verbunden().length) { this.netzT = 0; const k = st.kleider; const kat = CFG.laeden.laeden.flatMap(l => l.artikel); const fa = id => kat.find(a => a.id === id);
+    if ((this.netzT = (this.netzT || 0) + echt) > 0.12 && this.netz.verbunden().length) { this.netzT = 0; const k = st.kleider; const kat = CFG.laeden.laeden.flatMap(l => l.artikel); const fa = id => kat.find(a => a.id === id);
       this.netz.senden({ x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
         kl: { shirt: k.shirt ? (fa(k.shirt)?.farbe || k.shirt) : this.sp.farbe, hose: k.hose ? (fa(k.hose)?.farbe || k.hose) : '#34495e', hut: k.hut ? (fa(k.hut)?.art || k.hut) : null, hutFarbe: k.hutFarbe, brille: k.brille } }); }
-    this.kameraUpdate(dt);
+    this.kameraUpdate(echt);
     this.renderer.render(this.wo === 'welt' ? this.welt : this.innen.scene, this.kamera);
     e.endFrame();
   }
