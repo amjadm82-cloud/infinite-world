@@ -1,31 +1,38 @@
 // Service Worker: speichert das ganze Spiel beim ersten Laden. Danach läuft alles ohne Internet.
+// VERSION wird beim Veröffentlichen von tools/build-precache.mjs eingesetzt. Dadurch ändert sich sw.js bei
+// jeder neuen Spielversion – nur so merken Tablet und Browser, dass es ein Update gibt.
+const VERSION = 'entwicklung';
 const PREFIX = 'infinite-world-';
+const CACHE = PREFIX + VERSION;
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const liste = await (await fetch('precache.json', { cache: 'no-store' })).json();
-    const cache = await caches.open(PREFIX + liste.version);
+    const cache = await caches.open(CACHE);
     // einzeln laden, damit eine fehlende Datei nicht alles verhindert
     await Promise.all(liste.files.map(f => cache.add(new Request(f, { cache: 'reload' })).catch(() => console.warn('nicht gespeichert', f))));
-    await cache.put('precache.json', new Response(JSON.stringify(liste)));
-    self.skipWaiting();
+    await self.skipWaiting();
   })());
 });
+
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const liste = await (await caches.match('precache.json'))?.json?.().catch(() => null);
-    const behalten = liste ? PREFIX + liste.version : null;
-    for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== behalten) await caches.delete(k);
+    // alle älteren Spielversionen löschen, nur die eigene behalten
+    for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // fremde Adressen nie anfassen
+  if (url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/precache.json')) return; // Update-Prüfung immer übers Netz
   e.respondWith((async () => {
-    const treffer = await caches.match(e.request, { ignoreSearch: true });
+    const cache = await caches.open(CACHE);
+    const treffer = await cache.match(e.request, { ignoreSearch: true });
     if (treffer) return treffer;
     // Seiten-Aufruf (z. B. ?p=ryan): immer das gespeicherte Spiel liefern
-    if (e.request.mode === 'navigate') { const start = await caches.match('./', { ignoreSearch: true }) || await caches.match('index.html'); if (start) return start; }
+    if (e.request.mode === 'navigate') { const start = await cache.match('./', { ignoreSearch: true }) || await cache.match('index.html'); if (start) return start; }
     try { return await fetch(e.request); } catch { return new Response('', { status: 504 }); }
   })());
 });

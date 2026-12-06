@@ -9,4 +9,6 @@ const h = createHash('sha1'); files.forEach(f => h.update(f).update(readFileSync
 h.update(readFileSync('sw.js'));
 const version = h.digest('hex').slice(0, 12);
 writeFileSync('precache.json', JSON.stringify({ version, files: ['./', ...files] }, null, 0));
+// Version in sw.js einsetzen, damit Geräte das Update erkennen
+writeFileSync('sw.js', readFileSync('sw.js', 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`));
 console.log('precache', version, files.length, 'Dateien');

@@ -26,7 +26,15 @@ const winkelDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.
 const E = ladeEinstellungen({ sprache: defaultLang(), ton: true, zusammen: true, grafik: (navigator.hardwareConcurrency || 4) >= 6 ? 'schoen' : 'schnell' });
 if (!E.arabisch) { E.sprache = 'ar'; E.arabisch = true; speichereEinstellungen(E); } // Wunsch der Familie: Spiel und Rayan auf Arabisch (umstellbar in den Einstellungen)
 setLang(E.sprache); tonAn(E.ton);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // Updates: beim Start und bei jedem Zurückkehren ins Spiel nachsehen; neue Version → einmal neu laden
+  const hatteAlten = !!navigator.serviceWorker.controller; let neuGeladen = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatteAlten && !neuGeladen) { neuGeladen = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
 
 const CFG = {};
 async function laden() {
