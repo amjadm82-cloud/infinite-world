@@ -1,0 +1,625 @@
+// Infinite World – Hauptprogramm.
+import * as THREE from '../vendor/three.module.min.js';
+import { T, t, tn, geld, setLang, getLang, defaultLang } from './i18n.js';
+import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf, setzeKnopf } from './ui.js';
+import { ladeStand, speichereStand, loescheStand, ladeEinstellungen, speichereEinstellungen, letzterSpieler } from './save.js';
+import { Stadt, FREI } from './city.js';
+import { figur, auto as autoModell, tier, mat, autoMasse } from './models.js';
+import { Eingabe } from './input.js';
+import { Innenraum } from './interiors.js';
+import { Navi, Karte } from './gps.js';
+import { bankPanel, reifen } from './bank.js';
+import { wunschPanel } from './wish.js';
+import { Netz } from './net.js';
+import { SFX, sprich, entsperren, tonAn, motorTon, setzeRayan } from './sound.js';
+import { schildTextur, himmelSterne } from './textures.js';
+
+const STADT_ID = 'basel-innenstadt';
+const ladeJSON = async (u, opt = false) => { try { const r = await fetch(u); if (!r.ok) throw new Error(u); return await r.json(); } catch (e) { if (opt) return null; throw e; } };
+const fortschritt = (p, text) => { $('ladebalken-fuell').style.width = Math.round(p * 100) + '%'; if (text) $('laden-text').textContent = text; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const winkelDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+
+// ---------- Start ----------
+const E = ladeEinstellungen({ sprache: defaultLang(), ton: true, zusammen: true, grafik: (navigator.hardwareConcurrency || 4) >= 6 ? 'schoen' : 'schnell' });
+setLang(E.sprache); tonAn(E.ton);
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const CFG = {};
+async function laden() {
+  fortschritt(0.05, t('laden'));
+  [CFG.spieler, CFG.bank, CFG.laeden, CFG.rayan, CFG.wuensche] = await Promise.all(['spieler', 'bank', 'laeden', 'rayan', 'wuensche'].map(n => ladeJSON(`config/${n}.json`)));
+  CFG.audio = await ladeJSON('audio/index.json', true);
+  setzeRayan(CFG.audio, CFG.rayan.saetze);
+  fortschritt(0.2);
+  CFG.stadt = await ladeJSON(`data/staedte/${STADT_ID}.json`);
+  fortschritt(0.5);
+}
+function waehleSpieler() {
+  const p = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
+  const ids = CFG.spieler.spieler.map(s => s.id);
+  if (ids.includes(p)) { letzterSpieler(p); return p; }
+  const l = letzterSpieler(); if (ids.includes(l)) return l;
+  return null;
+}
+
+let G = null; // Spielzustand
+(async () => {
+  try { await laden(); } catch (e) { $('laden-text').textContent = '⚠️ ' + e.message; return; }
+  let id = waehleSpieler();
+  if (!id) {
+    $('laden-text').textContent = t('wer_bist_du'); const w = $('spieler-wahl'); w.hidden = false;
+    id = await new Promise(res => { for (const s of CFG.spieler.spieler) w.append(el('button', { class: 'spieler-karte', style: `background:${s.farbe}`, onclick: () => res(s.id) }, s.name)); });
+    letzterSpieler(id); w.hidden = true;
+  }
+  const sp = CFG.spieler.spieler.find(s => s.id === id);
+  $('laden-gruss').textContent = t('hallo', { name: sp.name });
+  await new Promise(r => setTimeout(r, 30));
+  G = new Spiel(sp);
+  await G.bauen();
+  fortschritt(1, '');
+  const b = $('start-knopf'); b.textContent = '▶ ' + t('start'); b.hidden = false;
+  b.onclick = () => { entsperren(); $('laden-bildschirm').hidden = true; $('hud').hidden = false; G.los(); };
+  window.__iw = G; // für Tests
+})();
+
+class Spiel {
+  constructor(sp) {
+    this.sp = sp; this.stand = ladeStand(sp.id, CFG.bank); this.zeit = 0;
+    this.schoen = E.grafik === 'schoen';
+  }
+  async bauen() {
+    const canvas = $('welt');
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, this.schoen ? 2 : 1.25)); r.setSize(innerWidth, innerHeight);
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    r.shadowMap.enabled = this.schoen; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.kamera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.3, 2500);
+    addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); this.kamera.aspect = innerWidth / innerHeight; this.kamera.updateProjectionMatrix(); if (!$('karte').hidden) this.karte.zeichne(); });
+    const s = this.welt = new THREE.Scene();
+    s.fog = new THREE.Fog('#bfe3ff', 150, this.schoen ? 650 : 380);
+    this.himmelBauen();
+    this.hemi = new THREE.HemisphereLight('#dcefff', '#6b6152', 1.0); s.add(this.hemi);
+    this.sonne = new THREE.DirectionalLight('#fff4e0', 2.4); s.add(this.sonne, this.sonne.target);
+    if (this.schoen) { this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(2048, 2048); Object.assign(this.sonne.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 }); this.sonne.shadow.bias = -0.0005; this.sonne.shadow.normalBias = 0.05; }
+    fortschritt(0.6, t('laden'));
+    await new Promise(r => setTimeout(r, 20));
+    this.stadt = new Stadt(CFG.stadt, s); this.stadt.bauen(this.schoen);
+    fortschritt(0.8);
+    this.orteBauen();
+    this.navi = new Navi(CFG.stadt, s); this.karte = new Karte(CFG.stadt);
+    this.eingabe = new Eingabe(canvas);
+    // Spielerfigur
+    this.fig = figur({ shirt: this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
+    this.namensSchild(this.fig.group, this.sp.name, this.sp.farbe);
+    const st = this.stand; const start = st.pos || { x: CFG.stadt.start.x, z: CFG.stadt.start.z, rot: Math.PI };
+    this.p = { x: start.x, z: start.z, y: 0, vy: 0, rot: start.rot || 0, tempo: 0 };
+    if (!this.stadt.frei(this.p.x, this.p.z)) { const f = this.freierPlatz(this.p.x, this.p.z); this.p.x = f.x; this.p.z = f.z; }
+    this.kam = { yaw: this.p.rot, pitch: 0.38, dist: 9 };
+    this.wo = 'welt'; this.innen = null;
+    this.auto = null; this.imAuto = false; this.autopilot = false;
+    if (st.aktivAuto >= 0 && st.autos[st.aktivAuto]) this.autoSetzen(st.autoPos);
+    this.hausBauen();
+    this.muenzenBauen(); this.verkehrBauen();
+    this.begleiterSetzen();
+    this.freunde = new Map();
+    this.innenraum = new Innenraum();
+    this.knoepfe();
+    this.hudAktualisieren();
+    // Mehrspieler
+    this.netz = new Netz(CFG.spieler.raum, this.sp.id, CFG.spieler.spieler.map(s => s.id), (von, d) => this.netzDaten(von, d), () => this.netzStatus());
+    if (E.zusammen) setTimeout(() => this.netz.start(), 1500);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.speichern(); });
+    addEventListener('pagehide', () => this.speichern());
+    setInterval(() => this.speichern(), 5000);
+    // eine Runde zeichnen, damit die Shader fertig sind
+    this.kameraUpdate(1); r.compile(s, this.kamera);
+  }
+  los() {
+    this.uhr = new THREE.Clock(); this.renderer.setAnimationLoop(() => this.frame());
+    setTimeout(() => { sprich('hallo'); sprechblase(CFG.rayan.saetze.hallo[getLang()]); }, 600);
+  }
+  // ---------- Himmel, Tag und Nacht ----------
+  himmelBauen() {
+    this.himmelMat = new THREE.ShaderMaterial({
+      uniforms: { oben: { value: new THREE.Color('#3b82d6') }, horizont: { value: new THREE.Color('#bfe3ff') } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 oben; uniform vec3 horizont; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); gl_FragColor = vec4(mix(horizont, oben, pow(h, 0.55)), 1.0); }',
+      side: THREE.BackSide, depthWrite: false, fog: false
+    });
+    this.himmel = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), this.himmelMat); this.himmel.renderOrder = -10; this.welt.add(this.himmel);
+    this.sonnenScheibe = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff3c4', fog: false })); this.welt.add(this.sonnenScheibe);
+    this.mond = new THREE.Mesh(new THREE.SphereGeometry(28, 16, 12), new THREE.MeshBasicMaterial({ color: '#e8eef8', fog: false })); this.welt.add(this.mond);
+    const sp = []; for (let i = 0; i < 700; i++) { const a = Math.random() * Math.PI * 2, h = 0.1 + Math.random() * 0.9; const r = 1700; sp.push(Math.cos(a) * Math.sqrt(1 - h * h) * r, h * r, Math.sin(a) * Math.sqrt(1 - h * h) * r); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+    this.sterne = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); this.welt.add(this.sterne);
+  }
+  tagNacht() {
+    const h = this.stand.tageszeit; // 0..24
+    const sonnenWinkel = (h - 6) / 12 * Math.PI; // 6 Uhr Aufgang, 18 Uhr Untergang
+    const hoehe = Math.sin(sonnenWinkel);
+    const tag = THREE.MathUtils.smoothstep(hoehe, -0.12, 0.25), abend = Math.max(0, 1 - Math.abs(hoehe) * 4) * (hoehe > -0.2 ? 1 : 0);
+    const nacht = 1 - tag; this.nacht = nacht;
+    const C = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+    const oben = C('#06102a', '#3b82d6', tag), hor = C('#16233f', '#bfe3ff', tag).lerp(new THREE.Color('#ff9f5a'), abend * 0.6);
+    this.himmelMat.uniforms.oben.value.copy(oben); this.himmelMat.uniforms.horizont.value.copy(hor); this.welt.fog.color.copy(hor);
+    const dir = new THREE.Vector3(Math.cos(sonnenWinkel) * 0.8, Math.max(0.08, hoehe), 0.45).normalize();
+    const mondDir = new THREE.Vector3(-dir.x, Math.max(0.25, -hoehe), -0.3).normalize();
+    this.sonne.intensity = 0.25 + 2.3 * tag; this.sonne.color.copy(C('#9fb6ff', '#fff4e0', tag).lerp(new THREE.Color('#ffb070'), abend * 0.5));
+    this.hemi.intensity = 0.45 + 0.75 * tag; this.hemi.color.copy(C('#5b6fa8', '#dcefff', tag));
+    const ziel = this.wo === 'welt' ? new THREE.Vector3(this.p.x, 0, this.p.z) : new THREE.Vector3();
+    this.sonne.position.copy(ziel).addScaledVector(tag > 0.05 ? dir : mondDir, 150); this.sonne.target.position.copy(ziel);
+    const k = this.kamera.position;
+    this.himmel.position.copy(k); this.sterne.position.copy(k);
+    this.sonnenScheibe.position.copy(k).addScaledVector(dir, 1500); this.sonnenScheibe.visible = hoehe > -0.1;
+    this.mond.position.copy(k).addScaledVector(mondDir, 1500); this.mond.visible = nacht > 0.3;
+    this.sterne.material.opacity = Math.max(0, nacht - 0.3);
+    this.renderer.toneMappingExposure = 1.05 - nacht * 0.25;
+    this.stadt.tagNacht(nacht);
+  }
+  // ---------- Orte (Läden, Bank, Häuser) ----------
+  orteBauen() {
+    const alle = [...CFG.laeden.laeden, ...CFG.laeden.haeuser];
+    this.orte = [];
+    for (const pl of CFG.stadt.places) {
+      const def = alle.find(d => d.id === pl.id); if (!def) continue;
+      const d = pl.door; const o = { id: pl.id, def, x: d.x + d.nx * 1.6, z: d.z + d.nz * 1.6, tx: d.x, tz: d.z, nx: d.nx, nz: d.nz, haus: pl.id.startsWith('haus_') };
+      this.orte.push(o);
+      // Tür, Schild und leuchtender Ring
+      const rot = Math.atan2(d.nx, d.nz);
+      const tuer = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3, 0.3), mat(def.farbe, { e: def.farbe, ei: 0.25 })); tuer.position.set(d.x + d.nx * 0.1, 1.5, d.z + d.nz * 0.1); tuer.rotation.y = rot; this.welt.add(tuer);
+      const b = this.stadt.gebaeudeById.get(pl.building); const hoch = Math.min(b ? b.h - 1 : 6, 7);
+      const schild = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: schildTextur(tn(def.name), def.icon, def.farbe), transparent: true, side: THREE.DoubleSide }));
+      schild.position.set(d.x + d.nx * 0.5, Math.max(4.2, hoch), d.z + d.nz * 0.5); schild.rotation.y = rot; this.welt.add(schild); o.schild = schild;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.7, 32), new THREE.MeshBasicMaterial({ color: def.farbe, transparent: true, opacity: 0.8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(o.x, 0.12, o.z); this.welt.add(ring); o.ring = ring;
+    }
+  }
+  ortFuerGps() {
+    const L = this.orte.map(o => ({ id: o.id, name: tn(o.def.name), icon: o.def.icon, farbe: o.def.farbe, x: o.x, z: o.z, sprach: o.haus ? 'weg_haus' : 'weg_' + o.id }));
+    const h = this.meinHaus(); if (h) L.unshift({ id: 'zuhause', name: t('zuhause'), icon: '⭐', farbe: this.sp.farbe, x: h.x, z: h.z, sprach: 'weg_zuhause' });
+    return L;
+  }
+  meinHaus() { const h = this.stadt.homes[this.sp.haus]; if (!h) return null; const r = h.obj.rotation.y; const v = { x: Math.sin(r), z: Math.cos(r) }; return { x: h.tuer.x + v.x * 1.5, z: h.tuer.z + v.z * 1.5, nx: v.x, nz: v.z }; }
+  hausBauen() {
+    this.stadt.setzeHaus(this.sp.haus, this.stand.hausStufe, t('haus_von', { name: this.sp.name }), this.sp.farbe);
+    for (const s of CFG.spieler.spieler) if (s.id !== this.sp.id) this.stadt.setzeHaus(s.haus, this.freundStufe?.[s.id] || 0, t('haus_von', { name: s.name }), s.farbe);
+  }
+  // ---------- Hilfen ----------
+  freierPlatz(x, z) { for (let r = 1; r < 60; r += 1) for (let a = 0; a < 6.28; a += 0.4) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (this.stadt.frei(px, pz) && this.stadt.frei(px + 1.5, pz) && this.stadt.frei(px - 1.5, pz) && this.stadt.frei(px, pz + 1.5) && this.stadt.frei(px, pz - 1.5)) return { x: px, z: pz }; } return { x: CFG.stadt.start.x, z: CFG.stadt.start.z }; }
+  namensSchild(obj, name, farbe) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: schildTextur(name, '', farbe, '#fff', 320), transparent: true, depthTest: false }));
+    s.scale.set(1.6, 0.64, 1); s.position.y = 2.3; s.renderOrder = 5; obj.add(s); return s;
+  }
+  kleiderAnwenden() {
+    const k = this.stand.kleider; const katalog = CFG.laeden.laeden.flatMap(l => l.artikel);
+    const finde = id => katalog.find(a => a.id === id) || null;
+    const shirt = k.shirt ? (finde(k.shirt)?.farbe || k.shirt) : this.sp.farbe, hose = k.hose ? (finde(k.hose)?.farbe || k.hose) : '#34495e';
+    const hut = k.hut ? (finde(k.hut)?.art || k.hut) : null; const hutFarbe = k.hutFarbe || finde(k.hut)?.farbe;
+    this.fig.setKleider({ shirt, hose, hut, hutFarbe, brille: k.brille });
+  }
+  // ---------- Auto ----------
+  autoSetzen(pos) {
+    const a = this.stand.autos[this.stand.aktivAuto]; if (!a) return;
+    if (this.auto) this.welt.remove(this.auto.obj);
+    const obj = autoModell(a.art, a.farbe); this.welt.add(obj);
+    let x, z, rot;
+    if (pos && this.stadt.frei(pos.x, pos.z)) ({ x, z, rot } = pos);
+    else { const n = this.navi ? this.strassenPlatz(this.p.x, this.p.z) : null; if (n) ({ x, z, rot } = n); else { const f = this.freierPlatz(this.p.x + 3, this.p.z); x = f.x; z = f.z; rot = this.p.rot; } }
+    this.auto = { obj, x, z, rot, v: 0, lenk: 0, M: autoMasse(a.art), art: a.art, farbe: a.farbe };
+    obj.position.set(x, 0, z); obj.rotation.y = rot;
+  }
+  strassenPlatz(x, z) {
+    const nodes = CFG.stadt.graph.nodes; const i = this.navi.naechsterKnoten(x, z); if (i < 0) return null;
+    const [nx, nz] = nodes[i]; if (Math.hypot(nx - x, nz - z) > 60) return null;
+    const nb = this.navi.adj[i][0]; let rot = this.p.rot; if (nb) { const [bx, bz] = nodes[nb[0]]; rot = Math.atan2(bx - nx, bz - nz); }
+    for (const [ox, oz] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]]) if (this.autoPasst(nx + ox, nz + oz, rot)) return { x: nx + ox, z: nz + oz, rot };
+    return null;
+  }
+  autoPasst(x, z, rot, M = this.auto?.M || autoMasse('kleinwagen')) {
+    const fx = Math.sin(rot), fz = Math.cos(rot), rx = -fz, rz = fx; const L = M.L / 2 - 0.1, W = M.W / 2 - 0.1;
+    for (const [a, b] of [[L, W], [L, -W], [-L, W], [-L, -W], [L, 0], [0, W], [0, -W]]) if (!this.stadt.frei(x + fx * a + rx * b, z + fz * a + rz * b)) return false;
+    return true;
+  }
+  einsteigen() {
+    if (!this.auto) return; this.imAuto = true; this.fig.group.visible = false; SFX.tuer();
+    this.kam.yaw = this.auto.rot; if (this.begleiter) this.begleiter.obj.visible = false;
+  }
+  aussteigen() {
+    const a = this.auto; this.imAuto = false; this.autopilot = false; a.v = 0; SFX.tuer();
+    const fx = Math.sin(a.rot), fz = Math.cos(a.rot), rx = -fz, rz = fx; let ok = false;
+    for (const [s, f] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const d = s ? a.M.W / 2 + 0.9 : a.M.L / 2 + 0.9; const x = a.x + (s * rx + f * fx) * d, z = a.z + (s * rz + f * fz) * d; if (this.stadt.frei(x, z)) { this.p.x = x; this.p.z = z; ok = true; break; } }
+    if (!ok) { const p = this.freierPlatz(a.x, a.z); this.p.x = p.x; this.p.z = p.z; }
+    this.p.rot = a.rot; this.fig.group.visible = true; this.fig.sitzen(false); if (this.begleiter) { this.begleiter.obj.visible = true; this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z); }
+    this.stand.autoPos = { x: a.x, z: a.z, rot: a.rot };
+  }
+  autoHolen() {
+    if (!this.stand.autos.length) { sprich('kein_auto'); toast(t('kein_auto')); return; }
+    if (this.stand.aktivAuto < 0) this.stand.aktivAuto = 0;
+    const n = this.strassenPlatz(this.p.x, this.p.z);
+    this.autoSetzen(n || null); this.stand.autoPos = { x: this.auto.x, z: this.auto.z, rot: this.auto.rot }; sprich('auto_hier'); SFX.hupe();
+  }
+  // ---------- Münzen ----------
+  muenzenBauen() {
+    const geo = new THREE.CylinderGeometry(0.45, 0.45, 0.1, 20); geo.rotateX(Math.PI / 2);
+    this.muenzMat = new THREE.MeshStandardMaterial({ color: '#ffd43b', metalness: 0.9, roughness: 0.25, emissive: '#b38700', emissiveIntensity: 0.35 });
+    this.muenzen = []; const N = 45; const nodes = CFG.stadt.graph.nodes;
+    for (let i = 0; i < N; i++) { const m = new THREE.Mesh(geo, this.muenzMat); m.castShadow = true; this.welt.add(m); const c = { m, aktiv: true }; this.muenzeVerteilen(c, nodes); this.muenzen.push(c); }
+  }
+  muenzeVerteilen(c, nodes = CFG.stadt.graph.nodes) {
+    for (let k = 0; k < 20; k++) { const [x, z] = nodes[(Math.random() * nodes.length) | 0]; if (this.stadt.frei(x, z) && Math.hypot(x - this.p?.x, z - this.p?.z) > 20) { c.x = x; c.z = z; break; } }
+    c.m.position.set(c.x, 1, c.z); c.aktiv = true; c.m.visible = true;
+  }
+  // ---------- Verkehr (freundliche Autos und Fussgänger) ----------
+  verkehrBauen() {
+    const nodes = CFG.stadt.graph.nodes; this.npc = [];
+    const farben = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#ecf0f1', '#9b59b6', '#e67e22', '#1abc9c', '#34495e'], arten = ['kleinwagen', 'limousine', 'suv', 'bus', 'cabrio'];
+    const anz = this.schoen ? 14 : 8, fuss = this.schoen ? 16 : 8;
+    for (let i = 0; i < anz + fuss; i++) {
+      const auto = i < anz; let a = (Math.random() * nodes.length) | 0; for (let k = 0; k < 30 && this.navi.adj[a].length < 2; k++) a = (Math.random() * nodes.length) | 0;
+      let obj, fig = null;
+      if (auto) obj = autoModell(arten[i % arten.length], farben[i % farben.length]);
+      else { fig = figur({ shirt: farben[(i * 3) % farben.length], hose: ['#34495e', '#2c3e8f', '#6b4f3a'][i % 3], haare: ['#2b1d14', '#d4a056', '#5a3825', '#111'][i % 4], haut: ['#d9a27a', '#f1c27d', '#8d5524', '#e0ac84'][i % 4] }); obj = fig.group; }
+      this.welt.add(obj);
+      const n = { obj, auto, fig, von: a, nach: this.navi.adj[a][0]?.[0] ?? a, t: Math.random(), v: auto ? 6 + Math.random() * 3 : 1.2 + Math.random() * 0.4, seite: (i % 2 ? 1 : -1) * 0.4 };
+      this.npc.push(n);
+    }
+  }
+  verkehrUpdate(dt) {
+    const nodes = CFG.stadt.graph.nodes; const ich = this.imAuto ? this.auto : this.p;
+    for (const n of this.npc) {
+      const [ax, az] = nodes[n.von], [bx, bz] = nodes[n.nach]; const L = Math.hypot(bx - ax, bz - az) || 0.01;
+      const dx = (bx - ax) / L, dz = (bz - az) / L; const off = n.auto ? 1.6 : n.seite;
+      const x = ax + dx * n.t * L - dz * off, z = az + dz * n.t * L + dx * off;
+      // anhalten, wenn jemand vorne steht
+      let stop = false; const vx = x + dx * (n.auto ? 5 : 1.5), vz = z + dz * (n.auto ? 5 : 1.5);
+      if (this.wo === 'welt' && Math.hypot(vx - ich.x, vz - ich.z) < (n.auto ? 4.5 : 1.4)) stop = true;
+      if (n.auto && !stop) for (const m of this.npc) if (m !== n && Math.hypot(m.obj.position.x - vx, m.obj.position.z - vz) < (m.auto ? 3.2 : 1.6)) { stop = true; break; }
+      if (!stop) n.t += n.v * dt / L;
+      if (n.t >= 1) { const nb = this.navi.adj[n.nach].filter(([u]) => u !== n.von); const w = nb.length ? nb[(Math.random() * nb.length) | 0][0] : n.von; n.von = n.nach; n.nach = w; n.t = 0; }
+      n.obj.position.set(x, 0, z); const ziel = Math.atan2(dx, dz); n.obj.rotation.y += winkelDiff(n.obj.rotation.y, ziel) * Math.min(1, dt * 6);
+      if (n.fig) n.fig.update(dt, stop ? 0 : n.v, false);
+      else if (n.obj.userData.raeder) for (const r of n.obj.userData.raeder) r.rotation.x += (stop ? 0 : n.v) * dt / 0.35;
+    }
+  }
+  // ---------- Begleiter-Tier ----------
+  begleiterSetzen() {
+    if (this.begleiter) { this.welt.remove(this.begleiter.obj); this.begleiter = null; }
+    const tr = this.stand.tiere[this.stand.begleiter]; if (!tr) return;
+    const obj = tier(tr.art, tr.farbe); obj.position.set(this.p.x + 1.2, 0, this.p.z); this.welt.add(obj); this.begleiter = { obj, art: tr.art, phase: 0 };
+  }
+  begleiterUpdate(dt) {
+    const b = this.begleiter; if (!b || this.imAuto) return; const o = b.obj;
+    const zx = this.p.x - Math.sin(this.p.rot) * 1.6 + Math.cos(this.p.rot) * 0.8, zz = this.p.z - Math.cos(this.p.rot) * 1.6 - Math.sin(this.p.rot) * 0.8;
+    const d = Math.hypot(zx - o.position.x, zz - o.position.z);
+    if (d > 25) o.position.set(zx, 0, zz);
+    const sp = d > 0.4 ? Math.min(7, d * 2.5) : 0;
+    if (sp) { o.position.x += (zx - o.position.x) / d * sp * dt; o.position.z += (zz - o.position.z) / d * sp * dt; o.rotation.y = Math.atan2(zx - o.position.x, zz - o.position.z); }
+    b.phase += dt * (sp ? 12 : 0); (o.userData.beine || []).forEach((l, i) => l.rotation.x = Math.sin(b.phase + i * Math.PI) * (sp ? 0.6 : 0));
+    o.position.y = b.art === 'papagei' ? 1.2 + Math.sin(this.zeit * 6) * 0.15 : 0;
+  }
+  // ---------- Knöpfe ----------
+  knoepfe() {
+    const tap = (id, f) => $(id).addEventListener('click', () => { entsperren(); SFX.klick(); f(); });
+    tap('k-gps', () => this.gpsOeffnen());
+    tap('k-rayan', () => this.rayanPanel());
+    tap('k-wunsch', () => this.wunsch());
+    tap('k-tasche', () => this.tasche());
+    tap('k-einst', () => this.einstellungen());
+    tap('k-raus', () => this.raus());
+    tap('k-springen', () => this.springen());
+    tap('k-auto', () => this.autoKnopf());
+    tap('k-aktion', () => this.aktion && this.aktion.f());
+    tap('k-ziel-weg', () => { this.navi.stop(); this.autopilot = false; this.karte.route = null; $('ziel-anzeige').hidden = true; });
+    tap('k-autopilot', () => { if (!this.imAuto) return; this.autopilot = !this.autopilot; if (this.autopilot) sprich('autopilot'); this.hudAktualisieren(); });
+    $('karte-zu').addEventListener('click', () => this.karte.schliesse());
+    $('panel').addEventListener('pointerdown', e => e.stopPropagation());
+  }
+  springen() { if (this.wo === 'welt' && this.imAuto) { SFX.hupe(); return; } if (this.p.y <= 0.001) { this.p.vy = 6.2; SFX.sprung(); } }
+  autoKnopf() {
+    if (this.wo !== 'welt') return;
+    if (this.imAuto) this.aussteigen();
+    else if (this.auto && Math.hypot(this.auto.x - this.p.x, this.auto.z - this.p.z) < 4.5) this.einsteigen();
+    else this.autoHolen();
+  }
+  // ---------- GPS ----------
+  gpsOeffnen() {
+    if (this.wo !== 'welt') { toast('🚪 ' + t('raus')); return; }
+    const freunde = [...this.freunde.values()].filter(f => f.daten?.ort === 'welt').map(f => ({ x: f.daten.x, z: f.daten.z, name: f.name, farbe: f.farbe }));
+    const pos = this.imAuto ? this.auto : this.p;
+    this.karte.oeffne(this.ortFuerGps(), { x: pos.x, z: pos.z, rot: pos.rot, farbe: this.sp.farbe }, freunde, o => { this.navigiere(o); this.karte.zeichne(); setTimeout(() => this.karte.schliesse(), 900); });
+  }
+  navigiere(o) {
+    if (typeof o === 'string') o = this.ortFuerGps().find(x => x.id === o); if (!o) return;
+    const pos = this.imAuto ? this.auto : this.p;
+    if (this.navi.starte(pos.x, pos.z, o)) { this.karte.route = this.navi.route; this.zielOrt = o; sprich(o.sprach); $('ziel-anzeige').hidden = false; $('ziel-text').textContent = `${o.icon} ${o.name}`; this.hudAktualisieren(); }
+  }
+  naviUpdate() {
+    if (!this.navi.route || this.wo !== 'welt') return;
+    const pos = this.imAuto ? this.auto : this.p; this.navi.update(pos.x, pos.z, this.imAuto ? 0.6 : this.p.y, this.zeit);
+    const z = this.zielOrt; const d = Math.hypot(z.x - pos.x, z.z - pos.z);
+    $('ziel-dist').textContent = Math.round(this.navi.restDistanz(pos.x, pos.z)) + ' ' + t('meter');
+    const ab = this.navi.abbiegung(pos.x, pos.z);
+    if (ab && ab.weg < 22 && this.letzteAbb !== ab.knoten) { this.letzteAbb = ab.knoten; sprich(ab.richtung); }
+    if (d < (this.imAuto ? 9 : 4)) { sprich('angekommen'); toast('🎉 ' + t('angekommen')); this.navi.stop(); this.karte.route = null; this.autopilot = false; if (this.imAuto) this.auto.v = 0; $('ziel-anzeige').hidden = true; this.hudAktualisieren(); }
+  }
+  // ---------- Rayan ----------
+  rayanPanel() {
+    const inhalt = el('div');
+    const zeige = (antwortId, ziel) => {
+      const text = CFG.rayan.saetze[antwortId][getLang()] || CFG.rayan.saetze[antwortId].de; sprich(antwortId);
+      inhalt.querySelector('#rayan-antwort').textContent = text;
+      if (ziel) { schliessePanel(); if (this.wo !== 'welt') { sprechblase(text); return; } this.navigiere(ziel); sprechblase(text, 7000); }
+    };
+    inhalt.append(el('div', { class: 'rayan-kopf' }, el('div', { class: 'rayan-gesicht' }), el('div', { class: 'info-zeile', id: 'rayan-antwort' }, CFG.rayan.saetze.hallo[getLang()])),
+      el('div', { class: 'knopf-reihe' }, ...CFG.rayan.fragen.map(f => knopf((f.ziel ? '🧭 ' : '💬 ') + (f.frage[getLang()] || f.frage.de), () => zeige(f.antwort, f.ziel), f.ziel ? 'gruen' : ''))));
+    panel(t('fragen'), inhalt);
+  }
+  // ---------- Wunsch ----------
+  wunsch() {
+    wunschPanel(this.stand, CFG.wuensche, CFG.bank.wunschPreis, (d, farbe) => {
+      const name = d.icon;
+      if (d.typ === 'auto') { this.stand.autos.push({ id: 'wunsch_' + d.id, art: d.art, farbe: farbe || d.farbe }); if (!this.imAuto) { this.stand.aktivAuto = this.stand.autos.length - 1; if (this.wo === 'welt') this.autoSetzen(null); } }
+      else if (d.typ === 'tier') { this.stand.tiere.push({ art: d.art, farbe: d.farbe }); this.stand.begleiter = this.stand.tiere.length - 1; if (this.wo === 'welt') this.begleiterSetzen(); }
+      else if (d.typ === 'kleid') { if (d.art === 'shirt') this.stand.kleider.shirt = farbe || d.farbe; else if (d.art === 'kappe' || d.art === 'krone') { this.stand.kleider.hut = d.art; this.stand.kleider.hutFarbe = farbe || d.farbe; } else if (d.art === 'brille') this.stand.kleider.brille = true; this.kleiderAnwenden(); }
+      else if (d.typ === 'hausstufe') { if (this.stand.hausStufe < d.stufe) { this.stand.hausStufe = d.stufe; this.hausBauen(); } }
+      else if (d.typ === 'moebel') this.stand.moebel.push({ art: d.art, farbe: d.farbe });
+      else if (d.typ === 'spielzeug') this.stand.sachen.push({ art: d.art, farbe: d.farbe });
+      this.speichern(); this.hudAktualisieren(); return name;
+    });
+  }
+  // ---------- Tasche ----------
+  tasche() {
+    const st = this.stand, inhalt = el('div'); const katalog = CFG.laeden.laeden.flatMap(l => l.artikel);
+    const render = () => {
+      inhalt.innerHTML = '';
+      inhalt.append(el('div', { class: 'h2' }, '🚗 ' + t('autos')));
+      inhalt.append(st.autos.length ? el('div', { class: 'knopf-reihe' }, ...st.autos.map((a, i) => knopf(`${'🚗'} ${tn(katalog.find(k => k.id === a.id)?.name) || a.art}`, () => { if (this.imAuto) return; st.aktivAuto = i; if (this.wo === 'welt') { const alt = this.auto ? { x: this.auto.x, z: this.auto.z, rot: this.auto.rot } : null; this.autoSetzen(alt); } render(); }, i === st.aktivAuto ? 'blau' : ''))) : el('div', {}, t('nichts')));
+      inhalt.append(el('div', { class: 'h2' }, '👕 ' + t('kleider')));
+      const kl = st.kleiderBesitz.map(id => katalog.find(k => k.id === id)).filter(Boolean);
+      inhalt.append(kl.length ? el('div', { class: 'knopf-reihe' }, ...kl.map(a => { const an = st.kleider.shirt === a.id || st.kleider.hose === a.id || st.kleider.hut === a.id || (a.art === 'brille' && st.kleider.brille);
+        return knopf(`${an ? '✅ ' : ''}${tn(a.name)}`, () => { this.anziehen(a, !an); render(); }, an ? 'gruen' : ''); })) : el('div', {}, t('nichts')));
+      inhalt.append(el('div', { class: 'h2' }, '🐾 ' + t('tiere')));
+      inhalt.append(st.tiere.length ? el('div', { class: 'knopf-reihe' }, ...st.tiere.map((tr, i) => knopf(`${{ hund: '🐶', katze: '🐱', hase: '🐰', papagei: '🦜', schildkroete: '🐢', pony: '🐴' }[tr.art] || '🐾'} ${i === st.begleiter ? t('zuhause_lassen') : t('mitnehmen')}`, () => { st.begleiter = i === st.begleiter ? -1 : i; this.begleiterSetzen(); render(); }, i === st.begleiter ? 'gruen' : ''))) : el('div', {}, t('nichts')));
+      inhalt.append(el('div', { class: 'h2' }, '🏠 ' + t('haeuser')));
+      inhalt.append(el('div', { class: 'knopf-reihe' }, el('div', { class: 'p-knopf' }, `⭐ ${tn(CFG.laeden.eigenesHaus.stufen[st.hausStufe].name)}`), ...st.haeuser.map(id => el('div', { class: 'p-knopf' }, `${CFG.laeden.haeuser.find(h => h.id === id)?.icon || '🏠'} ${tn(CFG.laeden.haeuser.find(h => h.id === id)?.name)}`))));
+      inhalt.append(el('div', { class: 'h2' }, '🧸 ' + t('sachen')), el('div', { style: 'font-size:34px' }, [...st.sachen, ...st.moebel].map(s => ({ teddy: '🧸', ball: '⚽', drachen: '🪁', bausteine: '🧱', zug: '🚂', rakete: '🚀', puppe: '🪆', sofa: '🛋️', bett: '🛏️', tisch: '🪵', stuhl: '🪑', lampe: '💡', fernseher: '📺', aquarium: '🐠', pflanze: '🪴', thron: '👑', blumen: '💐', kaktus: '🌵' }[s.art] || '📦')).join(' ') || t('nichts')));
+    };
+    render(); panel('🎒 ' + t('tasche_titel'), inhalt);
+  }
+  anziehen(a, an) {
+    const k = this.stand.kleider;
+    if (a.art === 'shirt') k.shirt = an ? a.id : null; else if (a.art === 'hose') k.hose = an ? a.id : null;
+    else if (a.art === 'brille') k.brille = an; else { k.hut = an ? a.id : null; k.hutFarbe = an ? a.farbe : null; }
+    this.kleiderAnwenden(); this.speichern();
+  }
+  // ---------- Einstellungen ----------
+  einstellungen() {
+    const inhalt = el('div');
+    const render = () => {
+      inhalt.innerHTML = '';
+      inhalt.append(el('div', { class: 'h2' }, t('sprache')), el('div', { class: 'knopf-reihe' }, ...[['de', 'Deutsch'], ['en', 'English'], ['ar', 'العربية']].map(([l, n]) => knopf(n, () => { E.sprache = l; speichereEinstellungen(E); setLang(l); this.sprachWechsel(); render(); $('panel-titel').textContent = '⚙️ ' + t('einst_titel'); }, getLang() === l ? 'blau' : ''))));
+      inhalt.append(el('div', { class: 'h2' }, t('ton')), el('div', { class: 'knopf-reihe' }, knopf('🔊 ' + t('an'), () => { E.ton = true; tonAn(true); speichereEinstellungen(E); render(); }, E.ton ? 'blau' : ''), knopf('🔇 ' + t('aus'), () => { E.ton = false; tonAn(false); speichereEinstellungen(E); render(); }, !E.ton ? 'blau' : '')));
+      inhalt.append(el('div', { class: 'h2' }, t('zusammen')), el('div', { class: 'knopf-reihe' }, knopf('👫 ' + t('an'), () => { E.zusammen = true; speichereEinstellungen(E); this.netz.start(); render(); }, E.zusammen ? 'blau' : ''), knopf(t('aus'), () => { E.zusammen = false; speichereEinstellungen(E); this.netz.stop(); render(); }, !E.zusammen ? 'blau' : '')));
+      inhalt.append(el('div', { class: 'h2' }, t('grafik')), el('div', { class: 'knopf-reihe' }, knopf('✨ ' + t('schoen'), () => { E.grafik = 'schoen'; speichereEinstellungen(E); this.speichern(); location.reload(); }, E.grafik === 'schoen' ? 'blau' : ''), knopf('⚡ ' + t('schnell'), () => { E.grafik = 'schnell'; speichereEinstellungen(E); this.speichern(); location.reload(); }, E.grafik !== 'schoen' ? 'blau' : '')));
+      inhalt.append(el('div', { class: 'h2' }, t('spieler')), el('div', { class: 'knopf-reihe' }, ...CFG.spieler.spieler.map(s => knopf(s.name, () => { if (s.id === this.sp.id) return; this.speichern(); letzterSpieler(s.id); location.href = location.pathname + '?p=' + s.id; }, s.id === this.sp.id ? 'blau' : ''))));
+      inhalt.append(el('div', { class: 'info-zeile', style: 'font-size:14px;margin-top:16px' }, t('quelle')));
+      inhalt.append(el('div', { class: 'knopf-reihe' }, knopf('🗑️ ' + t('neu_starten'), () => { if (confirm(t('sicher'))) { loescheStand(this.sp.id); this.stand = null; location.reload(); } }, 'rot')));
+    };
+    render(); panel('⚙️ ' + t('einst_titel'), inhalt);
+  }
+  sprachWechsel() {
+    for (const o of this.orte) o.schild.material.map = schildTextur(tn(o.def.name), o.def.icon, o.def.farbe);
+    this.hausBauen(); this.hudAktualisieren();
+  }
+  // ---------- Läden betreten / verlassen ----------
+  betreten(o) {
+    const st = this.stand;
+    if (o.haus && !st.haeuser.includes(o.id)) { this.hausKaufen(o); return; }
+    if (this.imAuto) this.aussteigen();
+    this.navi.stop(); $('ziel-anzeige').hidden = true; this.autopilot = false;
+    const def = o.eigen ? { id: 'haus', name: CFG.laeden.eigenesHaus.stufen[st.hausStufe].name, icon: '⭐', farbe: this.sp.farbe, raum: CFG.laeden.eigenesHaus.stufen[st.hausStufe].raum } : o.def;
+    this.innen = this.innenraum.bauen(def, { stand: st, haus: o.haus || o.eigen, eigenes: !!o.eigen, stufe: st.hausStufe, stufen: CFG.laeden.eigenesHaus.stufen, farbe: this.sp.farbe });
+    this.innenOrt = o; this.wo = 'innen'; this.aussenPos = { x: o.x + o.nx * 1.5, z: o.z + o.nz * 1.5, rot: Math.atan2(o.nx, o.nz) };
+    this.innen.scene.add(this.fig.group); this.p.x = this.innen.start.x; this.p.z = this.innen.start.z; this.p.rot = this.innen.startRot; this.p.y = 0; this.kam.yaw = this.p.rot; this.kam.dist = 7;
+    if (this.begleiter) { this.innen.scene.add(this.begleiter.obj); this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z); }
+    SFX.tuer(); if (!o.haus && !o.eigen && o.id !== 'bank') sprich('willkommen_laden');
+    this.hudAktualisieren();
+  }
+  raus() {
+    if (this.wo !== 'innen') return; schliessePanel();
+    this.welt.add(this.fig.group); if (this.begleiter) this.welt.add(this.begleiter.obj);
+    const a = this.aussenPos; let { x, z } = a; if (!this.stadt.frei(x, z)) ({ x, z } = this.freierPlatz(x, z));
+    this.p.x = x; this.p.z = z; this.p.rot = a.rot; this.kam.yaw = a.rot; this.kam.dist = 9; this.wo = 'welt'; this.innen = null;
+    if (this.begleiter) this.begleiter.obj.position.set(x + 1, 0, z);
+    SFX.tuer(); this.hudAktualisieren(); this.speichern();
+  }
+  hausKaufen(o) {
+    const st = this.stand, preis = o.def.preis;
+    panel(`${o.def.icon} ${tn(o.def.name)}`, [el('div', { style: 'font-size:90px;text-align:center' }, o.def.icon), el('div', { class: 'info-zeile', style: 'text-align:center' }, `${t('haus_kaufen')}: 🪙 ${geld(preis)}`), el('div', { id: 'haus-meldung' }),
+      el('div', { class: 'knopf-reihe' }, knopf('✅ ' + t('kaufen'), () => {
+        if (st.geld < preis) { SFX.fehler(); sprich('nicht_genug'); $('haus-meldung').replaceChildren(el('div', { class: 'meldung rot' }, t('nicht_genug', { x: geld(st.geld) }))); return; }
+        st.geld -= preis; st.haeuser.push(o.id); SFX.kauf(); sprich('gekauft'); schliessePanel(); this.hudAktualisieren(); this.speichern(); this.betreten(o);
+      }, 'gruen bank-gross'), knopf('🚪 ' + t('raus'), schliessePanel, 'rot bank-gross'))]);
+  }
+  kaufen(a) {
+    const st = this.stand;
+    if ((a.typ === 'auto' && st.autos.some(x => x.id === a.id)) || (a.typ === 'kleid' && st.kleiderBesitz.includes(a.id))) { if (a.typ === 'kleid') this.anziehen(a, true); toast('✅ ' + t('gekauft_schon')); return; }
+    if (st.geld < a.preis) { SFX.fehler(); sprich('nicht_genug'); toast(t('nicht_genug', { x: geld(st.geld) }), 3200); return; }
+    st.geld -= a.preis; SFX.kauf();
+    if (a.typ === 'auto') { st.autos.push({ id: a.id, art: a.art, farbe: a.farbe }); st.aktivAuto = st.autos.length - 1; this.stand.autoPos = null; this.autoNeu = true; }
+    else if (a.typ === 'kleid') { st.kleiderBesitz.push(a.id); this.anziehen(a, true); }
+    else if (a.typ === 'tier') { st.tiere.push({ art: a.art, farbe: a.farbe }); st.begleiter = st.tiere.length - 1; this.begleiterSetzen(); if (this.begleiter && this.wo === 'innen') { this.innen.scene.add(this.begleiter.obj); this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z); } }
+    else if (a.typ === 'moebel') st.moebel.push({ art: a.art, farbe: a.farbe });
+    else if (a.typ === 'spielzeug') st.sachen.push({ art: a.art, farbe: a.farbe });
+    if (a.typ === 'essen') { toast('😋 ' + t('essen_lecker')); } else { toast('🎉 ' + t('gekauft', { x: tn(a.name) })); sprich('gekauft'); }
+    this.hudAktualisieren(); this.speichern();
+  }
+  umbauen() {
+    const st = this.stand, stufen = CFG.laeden.eigenesHaus.stufen, n = stufen[st.hausStufe + 1];
+    if (!n) { toast('🏰 ' + t('schon_schloss')); return; }
+    if (st.geld < n.preis) { SFX.fehler(); sprich('nicht_genug'); toast(t('nicht_genug', { x: geld(st.geld) }), 3200); return; }
+    st.geld -= n.preis; st.hausStufe++; SFX.wunsch(); sprich('umbau'); this.hausBauen(); this.speichern();
+    const o = this.innenOrt; this.raus(); const h = this.meinHaus(); this.betreten({ ...o, x: h.x, z: h.z, nx: h.nx, nz: h.nz, eigen: true });
+  }
+  // ---------- Aktionsknopf je nach Ort ----------
+  aktionBestimmen() {
+    let a = null; const st = this.stand;
+    if (this.wo === 'welt') {
+      const pos = this.imAuto ? this.auto : this.p; const r = this.imAuto ? 7 : 3.2;
+      for (const o of this.orte) if (Math.hypot(o.x - pos.x, o.z - pos.z) < r) {
+        const name = tn(o.def.name);
+        a = o.haus && !st.haeuser.includes(o.id) ? { text: `${o.def.icon} ${t('haus_kaufen')}`, f: () => this.betreten(o) } : { text: `${o.def.icon} ${t('hinein')}: ${name}`, f: () => this.betreten(o) };
+      }
+      const h = this.meinHaus(); if (h && Math.hypot(h.x - pos.x, h.z - pos.z) < r) a = { text: `⭐ ${t('hinein')}: ${t('zuhause')}`, f: () => this.betreten({ id: 'zuhause', eigen: true, ...h, def: { name: {}, icon: '⭐' } }) };
+    } else if (this.innen) {
+      const pkt = this.innen.naechsterPunkt(this.p.x, this.p.z);
+      if (pkt?.artikel) { const ar = pkt.artikel; const hat = (ar.typ === 'auto' && st.autos.some(x => x.id === ar.id)) || (ar.typ === 'kleid' && st.kleiderBesitz.includes(ar.id)); a = { text: hat ? `✅ ${tn(ar.name)}` : `🛒 ${t('kaufen')}: ${tn(ar.name)} · ${geld(ar.preis)}`, f: () => this.kaufen(ar) }; }
+      else if (pkt?.bank) a = { text: '🏦 ' + t('bank_oeffnen'), f: () => bankPanel(st, CFG.bank, () => this.hudAktualisieren()) };
+      else if (pkt?.umbau) { const n = CFG.laeden.eigenesHaus.stufen[st.hausStufe + 1]; a = n ? { text: `🔨 ${t('umbauen', { x: tn(n.name) })} · ${geld(n.preis)}`, f: () => this.umbauen() } : { text: '🏰 ' + t('schon_schloss'), f: () => {} }; }
+    }
+    this.aktion = a; setzeKnopf('k-aktion', a?.text, !!a);
+    // Auto-Knopf
+    let autoText = null;
+    if (this.wo === 'welt') {
+      if (this.imAuto) autoText = '🚶 ' + t('aussteigen');
+      else if (this.auto && Math.hypot(this.auto.x - this.p.x, this.auto.z - this.p.z) < 4.5) autoText = '🚗 ' + t('einsteigen');
+      else if (st.autos.length) autoText = '🚗 ' + t('auto_holen');
+    }
+    setzeKnopf('k-auto', autoText, !!autoText);
+  }
+  hudAktualisieren() {
+    const st = this.stand; $('geld').textContent = geld(st.geld); $('konto').textContent = geld(st.konto) + (st.anlagen.length ? ' ⏳' : ''); $('bank-chip').hidden = !(st.konto || st.anlagen.length);
+    $('spieler-chip').innerHTML = ''; $('spieler-chip').append(el('span', { class: 'punkt', style: `background:${this.sp.farbe}` }), this.sp.name);
+    $('k-raus').hidden = this.wo !== 'innen';
+    $('k-springen').firstElementChild.textContent = this.imAuto ? t('hupen') : t('springen');
+    const ap = $('k-autopilot'); ap.hidden = !(this.imAuto && this.navi?.route); ap.textContent = this.autopilot ? '🙌 ' + t('autopilot_aus') : '🤖 ' + t('autopilot');
+  }
+  // ---------- Bewegung ----------
+  zuFuss(dt) {
+    const e = this.eingabe, p = this.p; const frei = this.wo === 'welt' ? (x, z) => this.stadt.frei(x, z) : (x, z) => this.innen.frei(x, z);
+    const fx = Math.sin(this.kam.yaw), fz = Math.cos(this.kam.yaw);
+    let mx = fx * e.y - fz * e.x, mz = fz * e.y + fx * e.x; // vorwärts + rechts (relativ zur Kamera)
+    const l = Math.hypot(mx, mz); const tempo = Math.min(1, l) * (this.wo === 'welt' ? 6 : 4);
+    if (l > 0.05) {
+      mx /= l; mz /= l; const nx = p.x + mx * tempo * dt, nz = p.z + mz * tempo * dt; const R = 0.35;
+      const ok = (x, z) => frei(x + R, z) && frei(x - R, z) && frei(x, z + R) && frei(x, z - R);
+      if (ok(nx, nz)) { p.x = nx; p.z = nz; } else if (ok(nx, p.z)) p.x = nx; else if (ok(p.x, nz)) p.z = nz;
+      p.rot += winkelDiff(p.rot, Math.atan2(mx, mz)) * Math.min(1, dt * 12);
+    }
+    p.vy -= 18 * dt; p.y = Math.max(0, p.y + p.vy * dt); if (p.y === 0) p.vy = 0;
+    p.tempo = l > 0.05 ? tempo : 0;
+    this.fig.group.position.set(p.x, p.y, p.z); this.fig.group.rotation.y = p.rot; this.fig.update(dt, p.tempo, p.y > 0.05);
+    if (this.wo === 'innen' && this.innen.amAusgang(p.x, p.z)) this.raus();
+  }
+  fahren(dt) {
+    const a = this.auto, e = this.eingabe; let gas = e.y, lenk = e.x;
+    if (this.autopilot && this.navi.route) {
+      if (Math.abs(e.x) > 0.5 || e.y < -0.5) { this.autopilot = false; this.hudAktualisieren(); }
+      else { const z = this.navi.vorausPunkt(a.x, a.z, 9); if (z) { const dw = winkelDiff(a.rot, Math.atan2(z.x - a.x, z.z - a.z)); lenk = THREE.MathUtils.clamp(-dw * 2.2, -1, 1); const soll = Math.abs(dw) > 0.6 ? 4 : 9; gas = a.v < soll ? 0.8 : 0;
+        if (Math.abs(a.v) < 0.3) { a.steck = (a.steck || 0) + dt; if (a.steck > 1.5) { const q = this.navi.vorausPunkt(a.x, a.z, 4); if (q && this.autoPasst(q.x, q.z, Math.atan2(q.x - a.x, q.z - a.z))) { a.rot = Math.atan2(q.x - a.x, q.z - a.z); a.x = q.x; a.z = q.z; } a.steck = 0; } } else a.steck = 0; } }
+    }
+    const max = 16, rueck = -5;
+    if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 6) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
+    a.v = THREE.MathUtils.clamp(a.v, rueck, max);
+    const lenkKraft = Math.min(1, Math.abs(a.v) / 4) * Math.sign(a.v);
+    a.lenk = lerp(a.lenk, lenk, Math.min(1, dt * 8)); a.rot -= a.lenk * 1.5 * lenkKraft * dt;
+    const nx = a.x + Math.sin(a.rot) * a.v * dt, nz = a.z + Math.cos(a.rot) * a.v * dt;
+    let npcHit = false; for (const n of this.npc) if (Math.hypot(n.obj.position.x - nx, n.obj.position.z - nz) < (n.auto ? 3.2 : 1.6)) { npcHit = true; break; }
+    if (!npcHit && this.autoPasst(nx, nz, a.rot)) { a.x = nx; a.z = nz; }
+    else if (!npcHit && this.autoPasst(nx, a.z, a.rot)) { a.x = nx; a.v *= 0.9; }
+    else if (!npcHit && this.autoPasst(a.x, nz, a.rot)) { a.z = nz; a.v *= 0.9; }
+    else { if (Math.abs(a.v) > 3) SFX.bums(); a.v = -a.v * 0.15; }
+    a.obj.position.set(a.x, 0, a.z); a.obj.rotation.y = a.rot;
+    a.obj.userData.body.rotation.z = -a.lenk * Math.min(1, Math.abs(a.v) / 10) * 0.04; a.obj.userData.body.rotation.x = -THREE.MathUtils.clamp(gas, -1, 1) * 0.015;
+    a.obj.userData.raeder.forEach((r, i) => { r.rotation.x += a.v * dt / 0.35; if (i < 2) r.rotation.y = -a.lenk * 0.4; });
+    this.p.x = a.x; this.p.z = a.z; this.p.rot = a.rot; this.fig.group.position.set(a.x, 0, a.z);
+    motorTon(true, a.v);
+  }
+  kameraUpdate(dt) {
+    const e = this.eingabe, k = this.kam;
+    k.yaw -= e.kamDx * 0.006; k.pitch = THREE.MathUtils.clamp(k.pitch + e.kamDy * 0.004, 0.1, 1.2); k.dist = THREE.MathUtils.clamp(k.dist + e.zoom, 4, this.wo === 'welt' ? 30 : 10);
+    if (this.imAuto && Math.abs(this.auto.v) > 1) k.yaw += winkelDiff(k.yaw, this.auto.rot) * Math.min(1, dt * 2.5);
+    else if (!this.imAuto && Math.abs(e.y) > 0.3 && Math.abs(e.x) < 0.3 && this.wo === 'welt') k.yaw += winkelDiff(k.yaw, this.p.rot) * Math.min(1, dt * 1.2);
+    const ziel = new THREE.Vector3(this.p.x, (this.imAuto ? 1.6 : 1.5) + (this.imAuto ? 0 : this.p.y * 0.5), this.p.z);
+    let dist = k.dist * (this.imAuto ? 1.25 : 1);
+    const fx = Math.sin(k.yaw), fz = Math.cos(k.yaw);
+    const cp = Math.cos(k.pitch), spch = Math.sin(k.pitch);
+    if (this.wo === 'welt') { for (let d = 1.5; d < dist; d += 0.5) { const x = ziel.x - fx * cp * d, z = ziel.z - fz * cp * d, y = ziel.y + spch * d; const zl = this.stadt.zelle(x, z); if (zl === 1 && y < 14) { dist = Math.max(2.5, d - 0.5); break; } } }
+    let cx = ziel.x - fx * cp * dist, cz = ziel.z - fz * cp * dist, cy = ziel.y + spch * dist;
+    if (this.wo === 'innen') { const W = this.innen.W / 2 - 0.6, D = this.innen.D / 2 - 0.6; cx = THREE.MathUtils.clamp(cx, -W, W); cz = THREE.MathUtils.clamp(cz, -D, D); cy = Math.min(cy, 4.6); }
+    const kp = this.kamera.position; const glatt = dt >= 1 ? 1 : Math.min(1, dt * 10);
+    kp.set(lerp(kp.x, cx, glatt), lerp(kp.y, cy, glatt), lerp(kp.z, cz, glatt)); this.kamera.lookAt(ziel);
+  }
+  // ---------- Mehrspieler ----------
+  netzDaten(von, d) {
+    const s = CFG.spieler.spieler.find(x => x.id === von); if (!s) return;
+    let f = this.freunde.get(von);
+    if (!f) { const fig = figur({ shirt: s.farbe, haare: s.haare, haut: s.haut }); this.namensSchild(fig.group, s.name, s.farbe); this.welt.add(fig.group); f = { fig, name: s.name, farbe: s.farbe, auto: null, autoKey: '' }; this.freunde.set(von, f); sprich('freund_da'); toast('👋 ' + t('freund_online', { name: s.name })); }
+    f.daten = d; f.zuletzt = performance.now();
+    if (d.kl) f.fig.setKleider(d.kl);
+    if ((this.freundStufe ||= {})[von] !== d.haus) { this.freundStufe[von] = d.haus || 0; this.stadt.setzeHaus(s.haus, d.haus || 0, t('haus_von', { name: s.name }), s.farbe); }
+    const key = d.imAuto ? d.auto.art + d.auto.farbe : '';
+    if (key !== f.autoKey) { if (f.auto) this.welt.remove(f.auto); f.auto = key ? autoModell(d.auto.art, d.auto.farbe) : null; if (f.auto) this.welt.add(f.auto); f.autoKey = key; }
+  }
+  netzStatus() {
+    const v = this.netz.verbunden(); const chip = $('freund-chip');
+    chip.hidden = !v.length; chip.textContent = '👫 ' + v.map(id => CFG.spieler.spieler.find(s => s.id === id)?.name).join(', ');
+    for (const [id, f] of this.freunde) if (!v.includes(id)) { this.welt.remove(f.fig.group); if (f.auto) this.welt.remove(f.auto); this.freunde.delete(id); }
+  }
+  freundeUpdate(dt) {
+    for (const f of this.freunde.values()) {
+      const d = f.daten; if (!d) continue; const sichtbar = d.ort === 'welt';
+      const o = f.auto && d.imAuto ? f.auto : f.fig.group; f.fig.group.visible = sichtbar && !d.imAuto; if (f.auto) f.auto.visible = sichtbar && d.imAuto;
+      const k = Math.min(1, dt * 8); o.position.x = lerp(o.position.x, d.x, k); o.position.z = lerp(o.position.z, d.z, k); o.position.y = d.imAuto ? 0 : lerp(o.position.y, d.y || 0, k);
+      o.rotation.y += winkelDiff(o.rotation.y, d.rot) * k;
+      if (!d.imAuto) f.fig.update(dt, d.tempo || 0, (d.y || 0) > 0.05);
+    }
+  }
+  // ---------- Hauptschleife ----------
+  frame() {
+    const dt = Math.min(0.05, this.uhr.getDelta()); this.zeit += dt; const st = this.stand;
+    if (!document.hidden) { st.spielzeit += dt; st.tageszeit = (st.tageszeit + dt * 24 / (20 * 60)) % 24; }
+    this.eingabe.frame();
+    const blockiert = panelOffen() || !$('karte').hidden;
+    if (blockiert) { this.eingabe.x = this.eingabe.y = 0; }
+    // Tastatur-Kürzel
+    const e = this.eingabe;
+    if (e.taste('Space')) this.springen();
+    if (e.taste('KeyE') || e.taste('Enter')) { if (this.aktion) this.aktion.f(); }
+    if (e.taste('KeyF')) this.autoKnopf();
+    if (e.taste('KeyG')) $('karte').hidden ? this.gpsOeffnen() : this.karte.schliesse();
+    if (e.taste('KeyH')) this.rayanPanel();
+    if (e.taste('KeyM')) this.wunsch();
+    if (e.taste('KeyI')) this.tasche();
+    if (e.taste('Escape')) { if (!$('karte').hidden) this.karte.schliesse(); else if (panelOffen()) schliessePanel(); else this.raus(); }
+    if (this.autoNeu && this.wo === 'welt') { this.autoNeu = false; this.autoSetzen(null); }
+    if (this.wo === 'welt') {
+      if (this.imAuto) this.fahren(dt); else { this.zuFuss(dt); motorTon(false, 0); }
+      if (this.auto && !this.imAuto) { this.auto.obj.position.set(this.auto.x, 0, this.auto.z); }
+      this.verkehrUpdate(dt); this.begleiterUpdate(dt); this.naviUpdate();
+      // Münzen
+      const r = this.imAuto ? 3.2 : 1.8;
+      for (const c of this.muenzen) { if (!c.aktiv) continue; c.m.rotation.y += dt * 3; c.m.position.y = 1 + Math.sin(this.zeit * 3 + c.x) * 0.15;
+        if (Math.abs(c.x - this.p.x) < r && Math.abs(c.z - this.p.z) < r && this.p.y < 2.5) { c.aktiv = false; c.m.visible = false; st.geld += CFG.bank.muenzeWert; st.gesammelt++; SFX.muenze(); toast(t('muenze', { x: CFG.bank.muenzeWert }), 900); this.hudAktualisieren(); setTimeout(() => this.muenzeVerteilen(c), 60000); } }
+      for (const o of this.orte) o.ring.material.opacity = 0.5 + Math.sin(this.zeit * 4) * 0.3;
+      this.stadt.update(dt, this.zeit); this.freundeUpdate(dt); this.tagNacht();
+    } else {
+      this.zuFuss(dt); motorTon(false, 0); this.innen.update(dt, this.zeit, this.kamera); this.begleiterUpdate(dt);
+    }
+    if (reifen(st)) { sprich('fertig'); toast('🏦 ' + t('bereit'), 1500); }
+    if ((this.hudT = (this.hudT || 0) + dt) > 0.25) { this.hudT = 0; this.hudAktualisieren(); this.aktionBestimmen(); const h = Math.floor(st.tageszeit), m = Math.floor((st.tageszeit - h) * 60); $('uhr').textContent = `${h}:${String(m).padStart(2, '0')}`; }
+    // Netz: Position senden
+    if ((this.netzT = (this.netzT || 0) + dt) > 0.12 && this.netz.verbunden().length) { this.netzT = 0; const k = st.kleider; const kat = CFG.laeden.laeden.flatMap(l => l.artikel); const fa = id => kat.find(a => a.id === id);
+      this.netz.senden({ x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
+        kl: { shirt: k.shirt ? (fa(k.shirt)?.farbe || k.shirt) : this.sp.farbe, hose: k.hose ? (fa(k.hose)?.farbe || k.hose) : '#34495e', hut: k.hut ? (fa(k.hut)?.art || k.hut) : null, hutFarbe: k.hutFarbe, brille: k.brille } }); }
+    this.kameraUpdate(dt);
+    this.renderer.render(this.wo === 'welt' ? this.welt : this.innen.scene, this.kamera);
+    e.endFrame();
+  }
+  speichern() {
+    if (!this.stand) return; const st = this.stand;
+    if (this.wo === 'welt') st.pos = { x: this.p.x, z: this.p.z, rot: this.p.rot }; else if (this.aussenPos) st.pos = { ...this.aussenPos };
+    if (this.auto && !this.imAuto) st.autoPos = { x: this.auto.x, z: this.auto.z, rot: this.auto.rot }; else if (this.auto) st.autoPos = { x: this.auto.x, z: this.auto.z, rot: this.auto.rot };
+    speichereStand(this.sp.id, st);
+  }
+}

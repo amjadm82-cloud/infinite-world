@@ -67,6 +67,7 @@ export class Stadt {
   bauen(schoen) {
     const d = this.d;
     for (const w of d.water) this.fuellePoly(w.p, WASSER);
+    for (const [ax, az, bx, bz] of d.waterRects || []) for (let j = Math.max(0, Math.floor(az - this.z0)); j < Math.min(this.H, Math.ceil(bz - this.z0)); j++) this.grid.fill(WASSER, j * this.W + Math.max(0, Math.floor(ax - this.x0)), j * this.W + Math.min(this.W, Math.ceil(bx - this.x0)));
     for (const r of d.roads) if (r.b) this.fuelleLinie(r.p, r.w + 1, FREI, WASSER);
     for (const b of d.buildings) this.fuellePoly(b.p, HAUS);
     this.boden(); this.gruen(); this.wasser(); this.strassen(); this.haeuser(); this.baeume(schoen); this.lampen(); this.tram(); this.platz();
@@ -99,6 +100,7 @@ export class Stadt {
       let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts, []); } catch { continue; }
       for (const [a, b, c] of tris) { const A = w.p[a], Bp = w.p[b], Cp = w.p[c]; g.tri([A[0], 0.04, A[1]], [Bp[0], 0.04, Bp[1]], [Cp[0], 0.04, Cp[1]], [A[0] / 25, A[1] / 25], [Bp[0] / 25, Bp[1] / 25], [Cp[0] / 25, Cp[1] / 25], [0, 1, 0]); }
     }
+    for (const [ax, az, bx, bz] of this.d.waterRects || []) g.quad([ax, 0.04, az], [bx, 0.04, az], [bx, 0.04, bz], [ax, 0.04, bz], [ax / 25, az / 25], [bx / 25, az / 25], [bx / 25, bz / 25], [ax / 25, bz / 25], [0, 1, 0]);
     this.wasserTex = TX.wasserTextur();
     const m = g.mesh(new THREE.MeshStandardMaterial({ map: this.wasserTex, roughness: 0.15, metalness: 0.3, color: '#cfe8ff' }), false); m.castShadow = false; this.gruppe.add(m);
   }
@@ -243,15 +245,18 @@ export class Stadt {
   }
   // Eigene Häuser (je nach Spieler und Ausbaustufe)
   setzeHaus(slot, stufe, name, farbe) {
-    const P = this.d.platz, h = P.homes[slot]; if (!h) return null;
+    const P = this.d.platz, h0 = P.homes[slot]; if (!h0) return null;
+    // Häuser stehen im Kreis um den Brunnen und schauen zur Platzmitte
+    const ang = Math.atan2(h0.z - P.z, h0.x - P.x), rad = P.r - 10; const h = { x: P.x + Math.cos(ang) * rad, z: P.z + Math.sin(ang) * rad, rot: Math.atan2(P.x - h0.x, P.z - h0.z) };
     const alt = this.homes[slot]; if (alt) { this.homeGruppe.remove(alt.obj); this.rechteck(h.x, h.z, alt.fw, alt.fd, h.rot, FREI); }
-    const obj = eigenesHaus(stufe, farbe); obj.position.set(h.x, 0, h.z); obj.rotation.y = h.rot; this.homeGruppe.add(obj);
-    const fw = [8, 14, 22][stufe], fd = [7, 10, 14][stufe];
+    const obj = eigenesHaus(stufe, farbe); const sk = [1, 0.85, 0.7][stufe]; obj.scale.setScalar(sk); obj.position.set(h.x, 0, h.z); obj.rotation.y = h.rot; this.homeGruppe.add(obj);
+    obj.userData.tuer.multiplyScalar(sk);
+    const fw = [8, 14, 22][stufe] * sk, fd = [7, 10, 14][stufe] * sk;
     // Häuser schauen zur Platzmitte; Grundfläche blockieren
     this.rechteck(h.x, h.z, fw, fd, h.rot, HAUS);
     const tl = obj.userData.tuer.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), h.rot).add(obj.position);
     const schild = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 1.1), new THREE.MeshBasicMaterial({ map: TX.schildTextur(name, '🏠', farbe), transparent: true, side: THREE.DoubleSide }));
-    schild.position.set(tl.x, [4.2, 8.2, 12][stufe], tl.z); schild.rotation.y = h.rot; obj.parent.add(schild);
+    schild.position.set(tl.x, [4.2, 7, 8.6][stufe], tl.z); schild.rotation.y = h.rot; obj.parent.add(schild);
     obj.userData.schild = schild;
     if (alt && alt.schild) this.homeGruppe.remove(alt.schild);
     this.homes[slot] = { obj, fw, fd, tuer: tl, schild, stufe };
