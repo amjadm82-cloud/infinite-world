@@ -26,8 +26,7 @@ jobs:
         run: |
           for id in $(node -e "console.log(require('./tools/osm/staedte.json').staedte.map(s=>s.id).join(' '))"); do
             if [ ! -f "data/staedte/$id.json" ]; then
-              node tools/osm/fetch.mjs "$id" || OVERPASS_URL=https://overpass.kumi.systems/api/interpreter node tools/osm/fetch.mjs "$id"
-              node tools/osm/build-city.mjs "$id"
+              node tools/osm/fetch.mjs "$id" && node tools/osm/build-city.mjs "$id" || echo "::error::OSM für $id fehlgeschlagen"
             fi
           done
 

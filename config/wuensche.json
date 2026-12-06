@@ -1,0 +1,41 @@
+{
+  "_info": "Erlaubte Wünsche (nur Dinge aus dem Spiel). 'woerter' = Erkennungswörter pro Sprache. Alles andere wird freundlich abgelehnt und es wird nichts abgezogen.",
+  "farben": [
+    { "id": "rot", "hex": "#e74c3c", "woerter": { "de": ["rot", "rote", "roter", "rotes", "roten"], "en": ["red"], "ar": ["أحمر", "حمراء", "الحمراء", "الأحمر"] } },
+    { "id": "blau", "hex": "#2f80ed", "woerter": { "de": ["blau", "blaue", "blauer", "blaues", "blauen"], "en": ["blue"], "ar": ["أزرق", "زرقاء", "الزرقاء", "الأزرق"] } },
+    { "id": "gruen", "hex": "#27ae60", "woerter": { "de": ["grün", "grüne", "grüner", "grünes", "grünen"], "en": ["green"], "ar": ["أخضر", "خضراء", "الخضراء", "الأخضر"] } },
+    { "id": "gelb", "hex": "#f1c40f", "woerter": { "de": ["gelb", "gelbe", "gelber", "gelbes", "gelben"], "en": ["yellow"], "ar": ["أصفر", "صفراء", "الصفراء", "الأصفر"] } },
+    { "id": "schwarz", "hex": "#1d1d1f", "woerter": { "de": ["schwarz", "schwarze", "schwarzer", "schwarzes", "schwarzen"], "en": ["black"], "ar": ["أسود", "سوداء", "السوداء", "الأسود"] } },
+    { "id": "weiss", "hex": "#f4f4f4", "woerter": { "de": ["weiss", "weiß", "weisse", "weiße", "weisses", "weißes", "weissen", "weißen"], "en": ["white"], "ar": ["أبيض", "بيضاء", "البيضاء", "الأبيض"] } },
+    { "id": "rosa", "hex": "#ff7eb6", "woerter": { "de": ["rosa", "pink"], "en": ["pink"], "ar": ["وردي", "وردية", "زهري"] } },
+    { "id": "lila", "hex": "#8e44ad", "woerter": { "de": ["lila", "violett"], "en": ["purple", "violet"], "ar": ["بنفسجي", "بنفسجية"] } },
+    { "id": "orange", "hex": "#f2994a", "woerter": { "de": ["orange", "orangen", "orangenes"], "en": ["orange"], "ar": ["برتقالي", "برتقالية"] } },
+    { "id": "gold", "hex": "#f5c542", "woerter": { "de": ["gold", "goldene", "goldenes", "goldener", "goldenen"], "en": ["gold", "golden"], "ar": ["ذهبي", "ذهبية"] } }
+  ],
+  "dinge": [
+    { "id": "rennauto", "icon": "🏎️", "typ": "auto", "art": "rennwagen", "farbe": "#c0392b", "woerter": { "de": ["rennauto", "rennwagen", "sportwagen", "formel"], "en": ["race car", "racecar", "racing car", "sports car"], "ar": ["سيارة سباق", "سيارة رياضية"] } },
+    { "id": "bus", "icon": "🚐", "typ": "auto", "art": "bus", "farbe": "#9b59b6", "woerter": { "de": ["bus", "camper", "wohnmobil"], "en": ["bus", "van", "camper"], "ar": ["حافلة", "باص"] } },
+    { "id": "jeep", "icon": "🚙", "typ": "auto", "art": "jeep", "farbe": "#d35400", "woerter": { "de": ["jeep", "geländewagen", "suv"], "en": ["jeep", "suv", "truck"], "ar": ["جيب", "سيارة دفع رباعي"] } },
+    { "id": "auto", "icon": "🚗", "typ": "auto", "art": "kleinwagen", "farbe": "#e74c3c", "woerter": { "de": ["auto", "autos", "wagen", "car"], "en": ["car", "auto"], "ar": ["سيارة", "سياره", "السيارة"] } },
+    { "id": "schloss", "icon": "🏰", "typ": "hausstufe", "stufe": 2, "woerter": { "de": ["schloss", "burg", "palast"], "en": ["castle", "palace"], "ar": ["قلعة", "قصر"] } },
+    { "id": "villa", "icon": "🏡", "typ": "hausstufe", "stufe": 1, "woerter": { "de": ["villa", "haus", "grosses haus", "großes haus"], "en": ["villa", "house", "big house", "home"], "ar": ["فيلا", "بيت", "منزل"] } },
+    { "id": "hund", "icon": "🐶", "typ": "tier", "art": "hund", "farbe": "#c69c6d", "woerter": { "de": ["hund", "hündchen", "welpe"], "en": ["dog", "puppy"], "ar": ["كلب", "جرو"] } },
+    { "id": "katze", "icon": "🐱", "typ": "tier", "art": "katze", "farbe": "#f0a35e", "woerter": { "de": ["katze", "kätzchen", "mieze"], "en": ["cat", "kitten", "kitty"], "ar": ["قطة", "قط", "بسة"] } },
+    { "id": "hase", "icon": "🐰", "typ": "tier", "art": "hase", "farbe": "#f5f5f5", "woerter": { "de": ["hase", "häschen", "kaninchen"], "en": ["bunny", "rabbit"], "ar": ["أرنب"] } },
+    { "id": "pony", "icon": "🐴", "typ": "tier", "art": "pony", "farbe": "#8b5a2b", "woerter": { "de": ["pony", "pferd"], "en": ["pony", "horse"], "ar": ["حصان", "مهر"] } },
+    { "id": "papagei", "icon": "🦜", "typ": "tier", "art": "papagei", "farbe": "#27ae60", "woerter": { "de": ["papagei", "vogel"], "en": ["parrot", "bird"], "ar": ["ببغاء", "عصفور", "طائر"] } },
+    { "id": "schildkroete", "icon": "🐢", "typ": "tier", "art": "schildkroete", "farbe": "#6b8e23", "woerter": { "de": ["schildkröte"], "en": ["turtle", "tortoise"], "ar": ["سلحفاة"] } },
+    { "id": "krone", "icon": "👑", "typ": "kleid", "art": "krone", "farbe": "#f5c542", "woerter": { "de": ["krone"], "en": ["crown"], "ar": ["تاج"] } },
+    { "id": "shirt", "icon": "👕", "typ": "kleid", "art": "shirt", "farbe": "#2ecc71", "woerter": { "de": ["t-shirt", "tshirt", "shirt", "pulli", "kleid", "kleider", "jacke"], "en": ["shirt", "t-shirt", "clothes", "dress", "jacket"], "ar": ["قميص", "ملابس", "فستان", "سترة"] } },
+    { "id": "kappe", "icon": "🧢", "typ": "kleid", "art": "kappe", "farbe": "#e67e22", "woerter": { "de": ["kappe", "mütze", "hut"], "en": ["cap", "hat"], "ar": ["قبعة"] } },
+    { "id": "brille", "icon": "🕶️", "typ": "kleid", "art": "brille", "farbe": "#111111", "woerter": { "de": ["brille", "sonnenbrille"], "en": ["glasses", "sunglasses"], "ar": ["نظارة"] } },
+    { "id": "teddy", "icon": "🧸", "typ": "spielzeug", "art": "teddy", "farbe": "#a0522d", "woerter": { "de": ["teddy", "teddybär", "kuscheltier", "bär"], "en": ["teddy", "teddy bear", "bear"], "ar": ["دبدوب", "دب"] } },
+    { "id": "rakete", "icon": "🚀", "typ": "spielzeug", "art": "rakete", "farbe": "#ecf0f1", "woerter": { "de": ["rakete"], "en": ["rocket"], "ar": ["صاروخ"] } },
+    { "id": "ball", "icon": "⚽", "typ": "spielzeug", "art": "ball", "farbe": "#e74c3c", "woerter": { "de": ["ball", "fussball", "fußball"], "en": ["ball", "football", "soccer"], "ar": ["كرة"] } },
+    { "id": "torte", "icon": "🎂", "typ": "essen", "art": "torte", "woerter": { "de": ["torte", "kuchen"], "en": ["cake"], "ar": ["كعكة", "كيكة"] } },
+    { "id": "eis", "icon": "🍦", "typ": "essen", "art": "eis", "farbe": "#ff8fab", "woerter": { "de": ["eis", "glace", "glacé"], "en": ["ice cream"], "ar": ["بوظة", "آيس كريم", "مثلجات"] } },
+    { "id": "aquarium", "icon": "🐠", "typ": "moebel", "art": "aquarium", "woerter": { "de": ["aquarium", "fische", "fisch"], "en": ["aquarium", "fish"], "ar": ["حوض سمك", "سمك"] } },
+    { "id": "fernseher", "icon": "📺", "typ": "moebel", "art": "fernseher", "woerter": { "de": ["fernseher", "tv"], "en": ["tv", "television"], "ar": ["تلفاز", "تلفزيون"] } },
+    { "id": "thron", "icon": "🪑", "typ": "moebel", "art": "thron", "farbe": "#f5c542", "woerter": { "de": ["thron"], "en": ["throne"], "ar": ["عرش"] } }
+  ]
+}

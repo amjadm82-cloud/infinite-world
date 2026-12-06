@@ -21,10 +21,22 @@ const q = `[out:json][timeout:180];
 out body;
 >;
 out skel qt;`;
-const url = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
-const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'infinite-world-build' } });
-if (!res.ok) throw new Error('Overpass ' + res.status);
-const txt = await res.text();
+const urls = process.env.OVERPASS_URL ? [process.env.OVERPASS_URL] : [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter'
+];
+let txt = null;
+for (const url of urls) {
+  try {
+    const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'infinite-world-build/1.0 (offline kids game)' } });
+    const body = await res.text();
+    if (res.ok && body.trim().startsWith('{')) { txt = body; console.log('ok von', url); break; }
+    console.log(`::warning::Overpass ${url} → ${res.status} ${body.slice(0, 200).replace(/\s+/g, ' ')}`);
+  } catch (e) { console.log(`::warning::Overpass ${url} → ${e.message} ${e.cause?.code || ''}`); }
+}
+if (!txt) { console.log('::error::Kein Overpass-Server hat geantwortet'); process.exit(1); }
 mkdirSync(new URL('./raw/', import.meta.url), { recursive: true });
 writeFileSync(new URL(`./raw/${id}.json`, import.meta.url), txt);
 console.log('gespeichert', id, (txt.length / 1e6).toFixed(1), 'MB');

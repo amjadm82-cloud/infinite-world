@@ -1,0 +1,105 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a41; font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", "Geeza Pro", sans-serif; color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
+#welt { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font-family: inherit; cursor: pointer; border: none; color: inherit; touch-action: manipulation; }
+[hidden] { display: none !important; }
+
+#laden-bildschirm { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(circle at 50% 30%, #3a6ea5, #1b2a41 70%); z-index: 50; text-align: center; padding: 20px; }
+.titel { font-size: clamp(40px, 9vw, 84px); font-weight: 900; letter-spacing: 1px; text-shadow: 0 6px 0 #0d1726, 0 0 30px #7cc4ff; background: linear-gradient(#fff, #bfe3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#laden-gruss { font-size: 28px; font-weight: 700; }
+.ladebalken { width: min(420px, 80vw); height: 18px; border-radius: 9px; background: #0d1726; overflow: hidden; border: 2px solid #4a7bb0; }
+#ladebalken-fuell { height: 100%; width: 0; background: linear-gradient(90deg, #4cd964, #a8ff78); transition: width .2s; }
+#laden-text { opacity: .8; font-size: 16px; }
+#spieler-wahl { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.gross-knopf { font-size: 30px; font-weight: 800; padding: 20px 46px; border-radius: 22px; background: linear-gradient(#4cd964, #2fa84a); box-shadow: 0 6px 0 #1d6b2f; }
+.gross-knopf:active { transform: translateY(4px); box-shadow: 0 2px 0 #1d6b2f; }
+.spieler-karte { font-size: 30px; font-weight: 800; padding: 26px 40px; border-radius: 24px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#hud > * { pointer-events: auto; }
+#oben-links { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none; }
+#oben-links > div { background: rgba(15, 25, 45, .72); padding: 6px 14px; border-radius: 16px; font-size: 20px; font-weight: 800; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#geld-chip { font-size: 26px !important; color: #ffe066; }
+#spieler-chip { display: flex; align-items: center; gap: 8px; }
+#spieler-chip .punkt { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 2px solid #fff; }
+#uhr-chip, #bank-chip { font-size: 16px !important; }
+#freund-chip { font-size: 16px !important; color: #9dffb0; }
+#oben-rechts { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; }
+.rund-knopf { width: 74px; height: 74px; border-radius: 20px; background: rgba(15, 25, 45, .78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.rund-knopf:active { transform: translateY(3px); }
+.rund-knopf .ico { font-size: 32px; line-height: 1; }
+.rund-knopf .lbl { font-size: 12px; font-weight: 700; }
+.rayan-ico, .rayan-gesicht { width: 36px; height: 36px; background: url(rayan.svg) center/contain no-repeat; display: inline-block; }
+.raus-knopf { position: absolute; top: max(96px, calc(env(safe-area-inset-top) + 86px)); left: 50%; transform: translateX(-50%); font-size: 30px; font-weight: 900; padding: 14px 40px; border-radius: 20px; background: linear-gradient(#2ecc71, #1e9e55); box-shadow: 0 6px 0 #146b39; z-index: 30; }
+.raus-knopf:active { transform: translateX(-50%) translateY(4px); }
+#ziel-anzeige { position: absolute; top: max(96px, calc(env(safe-area-inset-top) + 86px)); left: 50%; transform: translateX(-50%); background: rgba(20, 120, 60, .9); padding: 8px 10px 8px 18px; border-radius: 18px; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.mini-knopf { background: rgba(255,255,255,.2); padding: 8px 14px; border-radius: 12px; font-size: 18px; font-weight: 800; }
+#joystick { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: max(24px, env(safe-area-inset-bottom)); width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.18), rgba(255,255,255,.06)); border: 3px solid rgba(255,255,255,.35); touch-action: none; }
+#joy-knauf { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c9d6e8); box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+#rechts-unten { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.aktion-knopf { min-width: 128px; min-height: 84px; padding: 10px 20px; border-radius: 26px; font-size: 22px; font-weight: 900; background: linear-gradient(#ff8a3d, #e8590c); box-shadow: 0 6px 0 #9c3d08; max-width: 46vw; }
+.aktion-knopf.blau { background: linear-gradient(#4aa3ff, #1e6fd9); box-shadow: 0 6px 0 #124a94; }
+.aktion-knopf.gelb { background: linear-gradient(#ffd43b, #f0a800); box-shadow: 0 6px 0 #a87400; color: #3b2a00; border-radius: 50%; width: 110px; height: 110px; min-width: 0; }
+.aktion-knopf:active { transform: translateY(4px); }
+#sprechblase { position: absolute; left: 50%; bottom: max(210px, calc(env(safe-area-inset-bottom) + 200px)); transform: translateX(-50%); width: min(640px, 90vw); background: #fff; color: #1b2a41; border-radius: 22px; padding: 14px 18px; display: flex; gap: 12px; align-items: center; font-size: 20px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); pointer-events: none; }
+#sprechblase .rayan-gesicht { width: 56px; height: 56px; flex: none; }
+#toast { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background: rgba(15, 25, 45, .9); padding: 18px 28px; border-radius: 20px; font-size: 26px; font-weight: 900; text-align: center; pointer-events: none; max-width: 86vw; }
+#osm-hinweis { position: absolute; right: 8px; bottom: 2px; font-size: 10px; opacity: .75; pointer-events: none; text-shadow: 0 1px 2px #000; }
+
+.panel { position: fixed; z-index: 40; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, 94vw); max-height: 88vh; background: #f4f7fb; color: #1b2a41; border-radius: 26px; box-shadow: 0 18px 60px rgba(0,0,0,.5); display: flex; flex-direction: column; overflow: hidden; }
+.panel-kopf { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #1b2a41; color: #fff; font-size: 26px; font-weight: 900; }
+.panel-zu { width: 56px; height: 56px; border-radius: 16px; background: #e74c3c; font-size: 28px; font-weight: 900; color: #fff; }
+#panel-inhalt { padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.knopf-reihe { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.p-knopf { font-size: 22px; font-weight: 800; padding: 16px 22px; border-radius: 18px; background: #fff; color: #1b2a41; box-shadow: 0 4px 0 #c3cfdf; text-align: start; }
+.p-knopf:active { transform: translateY(3px); box-shadow: 0 1px 0 #c3cfdf; }
+.p-knopf.gruen { background: #2ecc71; color: #fff; box-shadow: 0 4px 0 #1e8449; }
+.p-knopf.blau { background: #2f80ed; color: #fff; box-shadow: 0 4px 0 #1a4f9c; }
+.p-knopf.rot { background: #e74c3c; color: #fff; box-shadow: 0 4px 0 #922b21; }
+.p-knopf.aktiv { outline: 4px solid #2f80ed; }
+.p-knopf[disabled] { opacity: .45; }
+.bank-gross { flex: 1 1 200px; font-size: 30px; padding: 24px; text-align: center; }
+.zahlenfeld { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; direction: ltr; }
+.zahlenfeld button { font-size: 32px; font-weight: 900; padding: 14px 0; border-radius: 16px; background: #fff; color: #1b2a41; box-shadow: 0 4px 0 #c3cfdf; }
+.betrag-anzeige { font-size: 44px; font-weight: 900; text-align: center; background: #fff; border-radius: 16px; padding: 10px; border: 3px solid #2f80ed; direction: ltr; min-height: 76px; }
+.info-zeile { font-size: 20px; font-weight: 700; margin: 6px 0; }
+.meldung { font-size: 22px; font-weight: 900; padding: 12px 16px; border-radius: 14px; margin: 8px 0; }
+.meldung.rot { background: #fde2e0; color: #a3261a; }
+.meldung.gruen { background: #dcf7e5; color: #186a3b; }
+.bilder-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.bild-knopf { background: #fff; border-radius: 18px; padding: 10px 6px; font-size: 52px; box-shadow: 0 4px 0 #c3cfdf; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1b2a41; }
+.bild-knopf span { font-size: 15px; font-weight: 800; }
+.farb-reihe { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.farb-knopf { width: 60px; height: 60px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.farb-knopf.aktiv { border-color: #1b2a41; }
+.rayan-kopf { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.rayan-kopf .rayan-gesicht { width: 84px; height: 84px; }
+.mikro-gross { width: 150px; height: 150px; border-radius: 50%; font-size: 70px; background: linear-gradient(#ff6b6b, #e03131); color: #fff; box-shadow: 0 8px 0 #9b1c1c; display: block; margin: 10px auto; }
+.mikro-gross.hoert { animation: puls 1s infinite; }
+@keyframes puls { 50% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(224,49,49,.25); } }
+.h2 { font-size: 22px; font-weight: 900; margin: 14px 0 6px; }
+
+#karte { position: fixed; inset: 0; z-index: 35; background: #dfe6dc; }
+#karte-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#karte-oben { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#karte-oben > span { background: rgba(15,25,45,.85); padding: 10px 16px; border-radius: 16px; font-size: 20px; font-weight: 800; }
+#karte-liste { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; right: 10px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; touch-action: pan-x; }
+#karte-liste button { flex: none; font-size: 18px; font-weight: 800; padding: 10px 14px; border-radius: 16px; background: #fff; color: #1b2a41; box-shadow: 0 4px 0 #a9b6c8; display: flex; flex-direction: column; align-items: center; min-width: 96px; }
+#karte-liste button .gi { font-size: 34px; }
+#karte-osm { position: absolute; right: 8px; bottom: 120px; font-size: 12px; color: #333; background: rgba(255,255,255,.7); padding: 2px 6px; border-radius: 6px; }
+
+[dir="rtl"] #oben-links > div, [dir="rtl"] .panel { direction: rtl; }
+@media (max-width: 700px), (max-height: 500px) {
+  .rund-knopf { width: 58px; height: 58px; border-radius: 16px; }
+  .rund-knopf .ico { font-size: 26px; }
+  .rund-knopf .lbl { display: none; }
+  #oben-links > div { font-size: 16px; padding: 4px 10px; }
+  #geld-chip { font-size: 20px !important; }
+  #joystick { width: 140px; height: 140px; }
+  #joy-knauf { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .aktion-knopf { min-height: 64px; min-width: 100px; font-size: 18px; border-radius: 20px; }
+  .aktion-knopf.gelb { width: 88px; height: 88px; }
+  .raus-knopf { font-size: 24px; padding: 10px 28px; top: max(76px, calc(env(safe-area-inset-top) + 70px)); }
+  #ziel-anzeige { top: max(76px, calc(env(safe-area-inset-top) + 70px)); font-size: 16px; }
+  #sprechblase { font-size: 16px; bottom: 170px; }
+}

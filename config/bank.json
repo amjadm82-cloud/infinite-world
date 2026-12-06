@@ -1,0 +1,15 @@
+{
+  "_info": "Ryans Bank-Regeln. Einzahlen: Betrag wächst nach der Wartezeit (Spielzeit) auf den Wert der Stufe, alle anderen Beträge werden mal 'sonstFaktor' gerechnet.",
+  "stufen": [
+    { "von": 16, "auf": 50 },
+    { "von": 50, "auf": 100 },
+    { "von": 100, "auf": 1000 },
+    { "von": 1000, "auf": 1000000 },
+    { "von": 1000000, "auf": 2000000 }
+  ],
+  "sonstFaktor": 2,
+  "wartezeitSekunden": 60,
+  "startgeld": 100,
+  "wunschPreis": 1000,
+  "muenzeWert": 10
+}
