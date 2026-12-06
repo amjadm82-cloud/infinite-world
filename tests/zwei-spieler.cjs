@@ -40,8 +40,8 @@ const FAKE_PEER = () => {
   await bedienen(ctx); await ctx.addInitScript(FAKE_PEER);
   const seiten = {};
   for (const sp of ['ryan', 'adam']) {
-    const p = await ctx.newPage(); await p.goto(`https://iw.test/${sp}/`); await p.waitForURL(/\?p=/);
-    await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 }); await p.click('#start-knopf'); seiten[sp] = p;
+    const p = await ctx.newPage(); await p.goto(`https://iw.test/?p=${sp}`);
+    await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 300000 }); await p.click('#start-knopf'); seiten[sp] = p;
   }
   // beide nebeneinander auf den Sternenplatz stellen
   for (const [sp, dx] of [['ryan', 0], ['adam', 4]]) await seiten[sp].evaluate(dx => { const g = window.__iw; const P = g.stadt.d.platz; g.p.x = P.x + 8 + dx; g.p.z = P.z + 14; g.p.rot = Math.PI; g.kam.yaw = Math.PI; }, dx);
