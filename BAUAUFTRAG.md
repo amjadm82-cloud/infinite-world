@@ -6,7 +6,7 @@ OHNE Waffen, ohne Blut, ohne Kämpfen/Boxen, OHNE Werbung, OHNE Internet (allein
 Sprachen: Deutsch, Englisch, Arabisch (inkl. Rechts-nach-links).
 
 ## Technik
-- Dieses Repo `amjadm82-cloud/infinite-world` (öffentlich). Im Repo `luno` nichts ändern, ausser den Kurzlinks (siehe unten).
+- Dieses Repo `amjadm82-cloud/infinite-world` (öffentlich). Im Repo `luno` nichts ändern.
 - Web-Spiel mit three.js (oder Babylon.js) als PWA mit Service Worker: Nach dem ersten Laden ist es komplett offline spielbar.
 - Veröffentlichung über GitHub Pages (Workflow in diesem Repo).
 - Flüssig auf iPad, iPhone und Samsung-Tablet (Touch: Joystick links, Knöpfe rechts), auch am Mac mit Tastatur.
@@ -17,7 +17,9 @@ Sprachen: Deutsch, Englisch, Arabisch (inkl. Rechts-nach-links).
 - Kurzlinks, die man leicht von Hand tippen kann:
   - **mynalingua.com/ryan** → startet als Ryan
   - **mynalingua.com/adam** → startet als Adam
-  - Umsetzung: kleine Weiterleitungsseiten auf mynalingua.com (dort, wo die Webseite liegt), mit `noindex`, nicht in der Sitemap. Sie leiten auf die GitHub-Pages-Adresse dieses Spiels mit `?p=ryan` bzw. `?p=adam` weiter.
+  - Umsetzung: In diesem Repo den Ordner `kurzlinks/` mit `ryan/index.html` und `adam/index.html` anlegen: kleine Weiterleitungsseiten mit `noindex`, die auf die GitHub-Pages-Adresse dieses Spiels mit `?p=ryan` bzw. `?p=adam` weiterleiten. Amjad lädt sie danach auf mynalingua.com hoch.
+  - Bis dahin sollen auch die GitHub-Pages-Adressen funktionieren: `…/infinite-world/ryan/` und `…/infinite-world/adam/`.
+  - Später kommt ein drittes Kind dazu: dafür nur einen weiteren Namen in `config/spieler.json` und einen weiteren Kurzlink ergänzen.
 - Jeder Spieler hat seinen eigenen Spielstand (Geld, Autos, Haus/Schloss) auf seinem Gerät.
 - Sind beide Geräte im selben WLAN online, sehen sich Ryan und Adam in derselben Stadt (Mehrspieler wie bei MynaLingua, z. B. PeerJS). Ohne Internet spielt jeder allein weiter. Kein Fehler, keine Wartemeldung.
 
