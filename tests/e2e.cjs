@@ -26,6 +26,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.tap('#start-knopf'); await warte(1500);
   const G = (f, arg) => p.evaluate(f, arg);
   ok('Start als Ryan über /ryan/', await G(() => window.__iw.sp.id === 'ryan'));
+  ok('Startauto geschenkt: Auto-Knopf sofort da', await G(() => window.__iw.stand.autos.length === 1 && !!window.__iw.auto) && await p.isVisible('#k-auto'));
   const cdp = await ctx.newCDPSession(p);
   const touchDrag = async (sel, dx, dy, ms) => {
     const r = await p.locator(sel).boundingBox(); const x = r.x + r.width / 2, y = r.y + r.height / 2;
@@ -52,6 +53,22 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await warte(1200);
   ok('Route zur Bank berechnet', await G(() => !!window.__iw.navi.route && window.__iw.zielOrt.id === 'bank'), await G(() => window.__iw.navi.route ? Math.round(window.__iw.navi.restDistanz(window.__iw.p.x, window.__iw.p.z)) + ' m' : ''));
   ok('Pfeil auf der Strasse sichtbar', await G(() => window.__iw.navi.pfeil.visible && !!window.__iw.navi.band));
+  // --- Beamen über das GPS ---
+  { const vor = await G(() => ({ x: window.__iw.p.x, z: window.__iw.p.z }));
+    await p.tap('#k-gps'); await warte(300); await p.tap('#km-beam'); await warte(100);
+    await p.locator('#karte-liste button', { hasText: 'Eisdiele' }).tap(); await warte(500);
+    const n = await G(() => { const g = window.__iw, o = g.orte.find(o => o.id === 'eisdiele'); return { d: Math.hypot(g.p.x - o.x, g.p.z - o.z), zu: document.getElementById('karte').hidden }; });
+    ok('GPS: Beamen zur Eisdiele sofort', n.d < 12 && n.zu, `${n.d.toFixed(1)} m vor der Tür`);
+    await p.screenshot({ path: `${out}/04b-gebeamt.png` });
+    await p.tap('#k-gps'); await warte(300); await p.tap('#km-weg'); await warte(100); await p.tap('#karte-zu'); await warte(100);
+    // zurück zur Bank-Route für die nächsten Schritte
+    await G(() => { const g = window.__iw; g.navigiere('bank'); }); }
+  // --- Befreien: Figur in eine Hauswand stellen, Knopf drücken ---
+  { await G(() => { const g = window.__iw, st = g.stadt; const b = st.d.buildings.find(b => b.p.length > 3 && Math.abs(b.p[0][0] - g.p.x) < 400); const cx = b.p.reduce((s, q) => s + q[0], 0) / b.p.length, cz = b.p.reduce((s, q) => s + q[1], 0) / b.p.length; g.p.x = cx; g.p.z = cz; });
+    const drin = await G(() => !window.__iw.stadt.frei(window.__iw.p.x, window.__iw.p.z));
+    await p.tap('#k-befreien'); await warte(300);
+    ok('Befreien-Knopf: aus einer Wand zurück auf die Strasse', drin && await G(() => window.__iw.stadt.frei(window.__iw.p.x, window.__iw.p.z)));
+    await G(() => window.__iw.navigiere('bank')); }
   await p.screenshot({ path: `${out}/04-route-3d.png` });
   // --- Wunsch 1000 (ohne Mikrofon: Bildauswahl) ---
   await G(() => { window.__iw.stand.geld = 1500; });
@@ -61,7 +78,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.screenshot({ path: `${out}/05-wunsch.png` });
   await p.locator('.p-knopf', { hasText: '1’000' }).or(p.locator('.p-knopf', { hasText: '1000' })).or(p.locator('.p-knopf', { hasText: "1'000" })).first().tap(); await warte(300);
   let st = await G(() => ({ geld: window.__iw.stand.geld, autos: window.__iw.stand.autos.length }));
-  ok('Wunsch kostet 1000 und erfüllt sich (rotes Auto)', st.geld === 500 && st.autos === 1, `Geld ${st.geld}, Autos ${st.autos}`);
+  ok('Wunsch kostet 1000 und erfüllt sich (rotes Auto)', st.geld === 500 && st.autos === 2, `Geld ${st.geld}, Autos ${st.autos}`);
   await p.locator('.bild-knopf', { hasText: '🐶' }).first().tap(); await warte(100);
   await p.locator('.p-knopf.gruen').first().tap(); await warte(200);
   const wm = await p.textContent('#wunsch-meldung').catch(() => '');

@@ -66,6 +66,7 @@ let G = null; // Spielzustand
 class Spiel {
   constructor(sp) {
     this.sp = sp; this.stand = ladeStand(sp.id, CFG.bank); this.zeit = 0;
+    if (!this.stand.autos.length) { this.stand.autos.push({ id: 'start_kometa', art: 'kleinwagen', farbe: sp.farbe, name: { de: 'Kometa Mini (Geschenk)', en: 'Kometa Mini (gift)', ar: 'كوميتا ميني (هدية)' } }); this.stand.aktivAuto = 0; } // Startauto: jeder kann sofort fahren
     this.schoen = E.grafik === 'schoen';
   }
   async bauen() {
@@ -90,11 +91,11 @@ class Spiel {
     this.navi = new Navi(CFG.stadt, s); this.karte = new Karte(CFG.stadt);
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
-    this.fig = figur({ shirt: this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
+    this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
     const st = this.stand; const start = st.pos || { x: CFG.stadt.start.x, z: CFG.stadt.start.z, rot: Math.PI };
     this.p = { x: start.x, z: start.z, y: 0, vy: 0, rot: start.rot || 0, tempo: 0 };
     if (!this.stadt.frei(this.p.x, this.p.z)) { const f = this.freierPlatz(this.p.x, this.p.z); this.p.x = f.x; this.p.z = f.z; }
-    this.kam = { yaw: this.p.rot, pitch: 0.38, dist: 9 };
+    this.kam = { yaw: this.p.rot, pitch: 0.22, dist: 6 };
     this.wo = 'welt'; this.innen = null;
     this.auto = null; this.imAuto = false; this.autopilot = false;
     if (st.aktivAuto >= 0 && st.autos[st.aktivAuto]) this.autoSetzen(st.autoPos);
@@ -192,9 +193,49 @@ class Spiel {
   kleiderAnwenden() {
     const k = this.stand.kleider; const katalog = CFG.laeden.laeden.flatMap(l => l.artikel);
     const finde = id => katalog.find(a => a.id === id) || null;
-    const shirt = k.shirt ? (finde(k.shirt)?.farbe || k.shirt) : this.sp.farbe, hose = k.hose ? (finde(k.hose)?.farbe || k.hose) : '#34495e';
+    const shirt = k.shirt ? (finde(k.shirt)?.farbe || k.shirt) : (this.sp.jacke || this.sp.farbe), hose = k.hose ? (finde(k.hose)?.farbe || k.hose) : '#22262e';
     const hut = k.hut ? (finde(k.hut)?.art || k.hut) : null; const hutFarbe = k.hutFarbe || finde(k.hut)?.farbe;
     this.fig.setKleider({ shirt, hose, hut, hutFarbe, brille: k.brille });
+  }
+  // ---------- Beamen und Befreien ----------
+  // Nächste Stelle auf dem Strassennetz, an der man stehen kann (bzw. das Auto passt). weg = so viele nächste Kandidaten überspringen.
+  strassenStelle(x, z, auto = false, weg = 0) {
+    const nodes = CFG.stadt.graph.nodes, kand = [];
+    for (let i = 0; i < nodes.length; i++) if (this.navi.adj[i].length) kand.push([(nodes[i][0] - x) ** 2 + (nodes[i][1] - z) ** 2, i]);
+    kand.sort((a, b) => a[0] - b[0]);
+    const R = 0.6, steht = (x, z) => this.stadt.frei(x, z) && this.stadt.frei(x + R, z) && this.stadt.frei(x - R, z) && this.stadt.frei(x, z + R) && this.stadt.frei(x, z - R);
+    for (const [, i] of kand.slice(0, 600)) {
+      const [nx, nz] = nodes[i]; const nb = this.navi.adj[i][0]; const rot = nb ? Math.atan2(nodes[nb[0]][0] - nx, nodes[nb[0]][1] - nz) : 0;
+      if (auto ? this.autoPasst(nx, nz, rot) : steht(nx, nz)) { if (weg-- > 0) continue; return { x: nx, z: nz, rot }; }
+    }
+    return null;
+  }
+  // Sofort an einen Ort springen (mit dem Auto, wenn man drin sitzt)
+  beamen(o) {
+    if (this.wo !== 'welt') return;
+    const ziel = o.tuer ? { x: o.x, z: o.z } : o; const s = this.strassenStelle(ziel.x, ziel.z, this.imAuto); if (!s) return;
+    if (this.imAuto) { const a = this.auto; a.x = s.x; a.z = s.z; a.rot = s.rot; a.v = 0; this.p.x = a.x; this.p.z = a.z; this.kam.yaw = a.rot; this.stand.autoPos = { x: a.x, z: a.z, rot: a.rot }; }
+    else {
+      let { x, z } = s; if (o.name) { const d = Math.hypot(o.x - x, o.z - z); if (d > 1 && this.stadt.frei(o.x, o.z)) ({ x, z } = { x: o.x, z: o.z }); }
+      this.p.x = x; this.p.z = z; this.p.y = 0; this.p.vy = 0;
+      if (o.name) { this.p.rot = Math.atan2(o.x - x, o.z - z) || this.p.rot; }
+      this.kam.yaw = this.p.rot;
+      if (this.begleiter) this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z);
+    }
+    this.navi.stop(); this.karte.route = null; this.autopilot = false; $('ziel-anzeige').hidden = true;
+    SFX.muenze?.(); toast('✨ ' + t('gebeamt', { ort: o.name ? `${o.icon || ''} ${o.name}` : '📍' })); this.hudAktualisieren();
+  }
+  // Steckt fest? Auf die nächste freie Stelle der Strasse setzen. Mehrmals hintereinander = jeweils weiter weg.
+  befreien(automatisch = false) {
+    if (this.wo !== 'welt') { this.raus(); return; }
+    const jetzt = performance.now(), pos = this.imAuto ? this.auto : this.p;
+    const nah = this.letztesBefreien && jetzt - this.letztesBefreien.t < 8000 && Math.hypot(this.letztesBefreien.x - pos.x, this.letztesBefreien.z - pos.z) < 4;
+    this.befreiStufe = nah ? (this.befreiStufe || 0) + 2 : 0;
+    const s = this.strassenStelle(pos.x, pos.z, this.imAuto, this.befreiStufe) || (this.imAuto ? null : this.freierPlatz(pos.x, pos.z));
+    if (this.imAuto) { if (s) { const a = this.auto; a.x = s.x; a.z = s.z; a.rot = s.rot; a.v = 0; this.kam.yaw = a.rot; } else this.aussteigen(); }
+    else if (s) { this.p.x = s.x; this.p.z = s.z; this.p.y = 0; this.p.vy = 0; }
+    this.letztesBefreien = { t: jetzt, x: (s || pos).x, z: (s || pos).z }; this.steckZeit = 0;
+    toast('🛟 ' + t('befreit'));
   }
   // ---------- Auto ----------
   autoSetzen(pos) {
@@ -304,6 +345,7 @@ class Spiel {
     tap('k-wunsch', () => this.wunsch());
     tap('k-tasche', () => this.tasche());
     tap('k-einst', () => this.einstellungen());
+    tap('k-befreien', () => this.befreien());
     tap('k-raus', () => this.raus());
     tap('k-springen', () => this.springen());
     tap('k-auto', () => this.autoKnopf());
@@ -325,7 +367,7 @@ class Spiel {
     if (this.wo !== 'welt') { toast('🚪 ' + t('raus')); return; }
     const freunde = [...this.freunde.values()].filter(f => f.daten?.ort === 'welt').map(f => ({ x: f.daten.x, z: f.daten.z, name: f.name, farbe: f.farbe }));
     const pos = this.imAuto ? this.auto : this.p;
-    this.karte.oeffne(this.ortFuerGps(), { x: pos.x, z: pos.z, rot: pos.rot, farbe: this.sp.farbe }, freunde, o => { this.navigiere(o); this.karte.zeichne(); setTimeout(() => this.karte.schliesse(), 900); });
+    this.karte.oeffne(this.ortFuerGps(), { x: pos.x, z: pos.z, rot: pos.rot, farbe: this.sp.farbe }, freunde, o => { this.navigiere(o); this.karte.zeichne(); setTimeout(() => this.karte.schliesse(), 900); }, o => { this.karte.schliesse(); this.beamen(o); }, t);
   }
   navigiere(o) {
     if (typeof o === 'string') o = this.ortFuerGps().find(x => x.id === o); if (!o) return;
@@ -372,7 +414,7 @@ class Spiel {
     const render = () => {
       inhalt.innerHTML = '';
       inhalt.append(el('div', { class: 'h2' }, '🚗 ' + t('autos')));
-      inhalt.append(st.autos.length ? el('div', { class: 'knopf-reihe' }, ...st.autos.map((a, i) => knopf(`${'🚗'} ${tn(katalog.find(k => k.id === a.id)?.name) || a.art}`, () => { if (this.imAuto) return; st.aktivAuto = i; if (this.wo === 'welt') { const alt = this.auto ? { x: this.auto.x, z: this.auto.z, rot: this.auto.rot } : null; this.autoSetzen(alt); } render(); }, i === st.aktivAuto ? 'blau' : ''))) : el('div', {}, t('nichts')));
+      inhalt.append(st.autos.length ? el('div', { class: 'knopf-reihe' }, ...st.autos.map((a, i) => knopf(`${'🚗'} ${tn(katalog.find(k => k.id === a.id)?.name) || tn(a.name) || a.art}`, () => { if (this.imAuto) return; st.aktivAuto = i; if (this.wo === 'welt') { const alt = this.auto ? { x: this.auto.x, z: this.auto.z, rot: this.auto.rot } : null; this.autoSetzen(alt); } render(); }, i === st.aktivAuto ? 'blau' : ''))) : el('div', {}, t('nichts')));
       inhalt.append(el('div', { class: 'h2' }, '👕 ' + t('kleider')));
       const kl = st.kleiderBesitz.map(id => katalog.find(k => k.id === id)).filter(Boolean);
       inhalt.append(kl.length ? el('div', { class: 'knopf-reihe' }, ...kl.map(a => { const an = st.kleider.shirt === a.id || st.kleider.hose === a.id || st.kleider.hut === a.id || (a.art === 'brille' && st.kleider.brille);
@@ -502,7 +544,14 @@ class Spiel {
     if (l > 0.05) {
       mx /= l; mz /= l; const nx = p.x + mx * tempo * dt, nz = p.z + mz * tempo * dt; const R = 0.35;
       const ok = (x, z) => frei(x + R, z) && frei(x - R, z) && frei(x, z + R) && frei(x, z - R);
+      const vx = p.x, vz = p.z;
       if (ok(nx, nz)) { p.x = nx; p.z = nz; } else if (ok(nx, p.z)) p.x = nx; else if (ok(p.x, nz)) p.z = nz;
+      else if (!ok(p.x, p.z) && frei(nx, nz)) { p.x = nx; p.z = nz; } // schon eingeklemmt: Herausgehen immer erlauben
+      // Eingeklemmt (in keine Richtung frei) und man drückt weiter: nach 1 Sekunde automatisch befreien
+      if (this.wo === 'welt' && l > 0.5 && Math.hypot(p.x - vx, p.z - vz) < 0.002) {
+        this.steckZeit = (this.steckZeit || 0) + dt;
+        if (this.steckZeit > 1) { let raus = false; for (let k = 0; k < 8 && !raus; k++) { const w = k * Math.PI / 4; raus = ok(p.x + Math.sin(w) * 0.5, p.z + Math.cos(w) * 0.5); } this.steckZeit = 0; if (!raus) this.befreien(true); }
+      } else this.steckZeit = 0;
       p.rot += winkelDiff(p.rot, Math.atan2(mx, mz)) * Math.min(1, dt * 12);
     }
     p.vy -= 18 * dt; p.y = Math.max(0, p.y + p.vy * dt); if (p.y === 0) p.vy = 0;
@@ -528,6 +577,12 @@ class Spiel {
     else if (!npcHit && this.autoPasst(nx, a.z, a.rot)) { a.x = nx; a.v *= 0.9; }
     else if (!npcHit && this.autoPasst(a.x, nz, a.rot)) { a.z = nz; a.v *= 0.9; }
     else { if (Math.abs(a.v) > 3) SFX.bums(); a.v = -a.v * 0.15; }
+    if (!this.autopilot && Math.abs(gas) > 0.4 && Math.abs(a.v) < 0.6) {
+      a.klemm = (a.klemm || 0) + dt;
+      if (a.klemm > 2) { a.klemm = 0; const v = 1.2, vor = this.autoPasst(a.x + Math.sin(a.rot) * v, a.z + Math.cos(a.rot) * v, a.rot), zur = this.autoPasst(a.x - Math.sin(a.rot) * v, a.z - Math.cos(a.rot) * v, a.rot);
+        const drehbar = this.autoPasst(a.x, a.z, a.rot + 0.4) || this.autoPasst(a.x, a.z, a.rot - 0.4);
+        if (!vor && !zur && !drehbar) this.befreien(true); }
+    } else a.klemm = 0;
     a.obj.position.set(a.x, 0, a.z); a.obj.rotation.y = a.rot;
     a.obj.userData.body.rotation.z = -a.lenk * Math.min(1, Math.abs(a.v) / 10) * 0.04; a.obj.userData.body.rotation.x = -THREE.MathUtils.clamp(gas, -1, 1) * 0.015;
     a.obj.userData.raeder.forEach((r, i) => { r.rotation.x += a.v * dt / 0.35; if (i < 2) r.rotation.y = -a.lenk * 0.4; });
@@ -536,10 +591,10 @@ class Spiel {
   }
   // Autopilot steckt fest: Auto ein Stück weiter vorne auf die Route stellen (kinderfreundlich, kein Schaden)
   aufRouteSetzen(a) {
-    for (const d of [5, 9, 14, 20, 28]) {
+    for (const d of [5, 9, 14, 20, 28, 38, 50, 65, 80, 100]) {
       const q = this.navi.vorausPunkt(a.x, a.z, d), q2 = this.navi.vorausPunkt(a.x, a.z, d + 3); if (!q || !q2) continue;
-      const rot = Math.atan2(q2.x - q.x, q2.z - q.z);
-      if (this.autoPasst(q.x, q.z, rot)) { a.x = q.x; a.z = q.z; a.rot = rot; a.v = 2; return true; }
+      const rot = Math.atan2(q2.x - q.x, q2.z - q.z), rx = -Math.cos(rot), rz = Math.sin(rot);
+      for (const o of [0, 1.5, -1.5, 3, -3]) { const x = q.x + rx * o, z = q.z + rz * o; if (this.autoPasst(x, z, rot)) { a.x = x; a.z = z; a.rot = rot; a.v = 2; return true; } }
     }
     return false;
   }
@@ -548,7 +603,7 @@ class Spiel {
     k.yaw -= e.kamDx * 0.006; k.pitch = THREE.MathUtils.clamp(k.pitch + e.kamDy * 0.004, 0.1, 1.2); k.dist = THREE.MathUtils.clamp(k.dist + e.zoom, 4, this.wo === 'welt' ? 30 : 10);
     if (this.imAuto && Math.abs(this.auto.v) > 1) k.yaw += winkelDiff(k.yaw, this.auto.rot) * Math.min(1, dt * 2.5);
     else if (!this.imAuto && Math.abs(e.y) > 0.3 && Math.abs(e.x) < 0.3 && this.wo === 'welt') k.yaw += winkelDiff(k.yaw, this.p.rot) * Math.min(1, dt * 1.2);
-    const ziel = new THREE.Vector3(this.p.x, (this.imAuto ? 1.6 : 1.5) + (this.imAuto ? 0 : this.p.y * 0.5), this.p.z);
+    const ziel = new THREE.Vector3(this.p.x, (this.imAuto ? 1.6 : 1.7) + (this.imAuto ? 0 : this.p.y * 0.5), this.p.z);
     let dist = k.dist * (this.imAuto ? 1.25 : 1);
     const fx = Math.sin(k.yaw), fz = Math.cos(k.yaw);
     const cp = Math.cos(k.pitch), spch = Math.sin(k.pitch);
@@ -562,7 +617,7 @@ class Spiel {
   netzDaten(von, d) {
     const s = CFG.spieler.spieler.find(x => x.id === von); if (!s) return;
     let f = this.freunde.get(von);
-    if (!f) { const fig = figur({ shirt: s.farbe, haare: s.haare, haut: s.haut }); this.namensSchild(fig.group, s.name, s.farbe); this.welt.add(fig.group); f = { fig, name: s.name, farbe: s.farbe, auto: null, autoKey: '' }; this.freunde.set(von, f); sprich('freund_da'); toast('👋 ' + t('freund_online', { name: s.name })); }
+    if (!f) { const fig = figur({ shirt: s.jacke || s.farbe, haare: s.haare, haut: s.haut }); this.namensSchild(fig.group, s.name, s.farbe); this.welt.add(fig.group); f = { fig, name: s.name, farbe: s.farbe, auto: null, autoKey: '' }; this.freunde.set(von, f); sprich('freund_da'); toast('👋 ' + t('freund_online', { name: s.name })); }
     f.daten = d; f.zuletzt = performance.now();
     if (d.kl) f.fig.setKleider(d.kl);
     if ((this.freundStufe ||= {})[von] !== d.haus) { this.freundStufe[von] = d.haus || 0; this.stadt.setzeHaus(s.haus, d.haus || 0, t('haus_von', { name: s.name }), s.farbe); }
@@ -627,7 +682,7 @@ class Spiel {
     // Netz: Position senden
     if ((this.netzT = (this.netzT || 0) + echt) > 0.12 && this.netz.verbunden().length) { this.netzT = 0; const k = st.kleider; const kat = CFG.laeden.laeden.flatMap(l => l.artikel); const fa = id => kat.find(a => a.id === id);
       this.netz.senden({ x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
-        kl: { shirt: k.shirt ? (fa(k.shirt)?.farbe || k.shirt) : this.sp.farbe, hose: k.hose ? (fa(k.hose)?.farbe || k.hose) : '#34495e', hut: k.hut ? (fa(k.hut)?.art || k.hut) : null, hutFarbe: k.hutFarbe, brille: k.brille } }); }
+        kl: { shirt: k.shirt ? (fa(k.shirt)?.farbe || k.shirt) : (this.sp.jacke || this.sp.farbe), hose: k.hose ? (fa(k.hose)?.farbe || k.hose) : '#22262e', hut: k.hut ? (fa(k.hut)?.art || k.hut) : null, hutFarbe: k.hutFarbe, brille: k.brille } }); }
     this.kameraUpdate(echt);
     this.renderer.render(this.wo === 'welt' ? this.welt : this.innen.scene, this.kamera);
     e.endFrame();

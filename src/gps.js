@@ -80,12 +80,20 @@ export class Karte {
   constructor(daten) {
     this.d = daten; this.cv = $('karte-canvas'); this.g = this.cv.getContext('2d'); this.orte = [];
     this.cv.addEventListener('pointerdown', e => this.tipp(e));
+    try { this.modus = localStorage.getItem('iw-karte-modus') || 'weg'; } catch { this.modus = 'weg'; }
+    $('km-weg').addEventListener('click', () => this.setzeModus('weg')); $('km-beam').addEventListener('click', () => this.setzeModus('beam'));
   }
-  oeffne(orte, spieler, freunde, beiWahl) {
-    this.orte = orte; this.spieler = spieler; this.freunde = freunde; this.beiWahl = beiWahl;
-    $('karte').hidden = false; this.zeichne();
+  setzeModus(m) {
+    this.modus = m; try { localStorage.setItem('iw-karte-modus', m); } catch {}
+    $('km-weg').classList.toggle('an', m === 'weg'); $('km-beam').classList.toggle('an', m === 'beam'); $('karte').classList.toggle('beam', m === 'beam');
+    $('karte-tipp').dataset.t = m === 'beam' ? 'beam_tipp' : 'karte_tipp'; $('karte-tipp').textContent = this.text ? this.text($('karte-tipp').dataset.t) : '';
+  }
+  waehle(o) { (this.modus === 'beam' ? this.beiBeam : this.beiWahl)?.(o); }
+  oeffne(orte, spieler, freunde, beiWahl, beiBeam, text) {
+    this.orte = orte; this.spieler = spieler; this.freunde = freunde; this.beiWahl = beiWahl; this.beiBeam = beiBeam; this.text = text;
+    $('karte').hidden = false; this.setzeModus(this.modus); this.zeichne();
     const liste = $('karte-liste'); liste.innerHTML = '';
-    for (const o of orte) { const b = document.createElement('button'); b.innerHTML = `<span class="gi">${o.icon}</span>${o.name}`; b.style.borderBottom = `5px solid ${o.farbe}`; b.onclick = () => this.beiWahl(o); liste.append(b); }
+    for (const o of orte) { const b = document.createElement('button'); b.innerHTML = `<span class="gi">${o.icon}</span>${o.name}`; b.style.borderBottom = `5px solid ${o.farbe}`; b.onclick = () => this.waehle(o); liste.append(b); }
   }
   schliesse() { $('karte').hidden = true; }
   zeichne() {
@@ -93,7 +101,7 @@ export class Karte {
     const g = this.g, [x0, z0, x1, z1] = this.d.bounds; const pad = 20 * dpr, oben = 70 * dpr, unten = 150 * dpr;
     const s = Math.min((cv.width - 2 * pad) / (x1 - x0), (cv.height - oben - unten) / (z1 - z0));
     const ox = (cv.width - (x1 - x0) * s) / 2, oz = oben + (cv.height - oben - unten - (z1 - z0) * s) / 2;
-    this.P = (x, z) => [ox + (x - x0) * s, oz + (z - z0) * s]; this.s = s; this.dpr = dpr;
+    this.P = (x, z) => [ox + (x - x0) * s, oz + (z - z0) * s]; this.Pinv = (a, b) => [x0 + (a - ox) / s, z0 + (b - oz) / s]; this.s = s; this.dpr = dpr;
     g.fillStyle = '#eef0e6'; g.fillRect(0, 0, cv.width, cv.height);
     g.fillStyle = '#f7f4ec'; const [a0, b0] = this.P(x0, z0); g.fillRect(a0, b0, (x1 - x0) * s, (z1 - z0) * s);
     const poly = (p, fill) => { g.beginPath(); p.forEach(([x, z], i) => { const [a, b] = this.P(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); g.fillStyle = fill; g.fill(); };
@@ -116,6 +124,7 @@ export class Karte {
   tipp(e) {
     const r = this.cv.getBoundingClientRect(); const x = (e.clientX - r.left) * this.dpr, y = (e.clientY - r.top) * this.dpr;
     let best = null, bd = 40 * this.dpr; for (const o of this.orte) { const [a, b] = this.P(o.x, o.z); const d = Math.hypot(a - x, b - y); if (d < bd) { bd = d; best = o; } }
-    if (best) this.beiWahl(best);
+    if (best) return this.waehle(best);
+    if (this.modus === 'beam') { const [wx, wz] = this.Pinv(x, y); const [x0, z0, x1, z1] = this.d.bounds; if (wx > x0 && wx < x1 && wz > z0 && wz < z1) this.beiBeam?.({ x: wx, z: wz, name: null }); }
   }
 }

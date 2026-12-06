@@ -68,8 +68,9 @@ export class Stadt {
     const d = this.d;
     for (const w of d.water) this.fuellePoly(w.p, WASSER);
     for (const [ax, az, bx, bz] of d.waterRects || []) for (let j = Math.max(0, Math.floor(az - this.z0)); j < Math.min(this.H, Math.ceil(bz - this.z0)); j++) this.grid.fill(WASSER, j * this.W + Math.max(0, Math.floor(ax - this.x0)), j * this.W + Math.min(this.W, Math.ceil(bx - this.x0)));
-    for (const r of d.roads) if (r.b) this.fuelleLinie(r.p, r.w + 1, FREI, WASSER);
+    for (const r of d.roads) this.fuelleLinie(r.p, r.b ? r.w + 1 : r.w, FREI, WASSER); // Strassen sind nie Wasser (Brücken, unterirdische Bäche)
     for (const b of d.buildings) this.fuellePoly(b.p, HAUS);
+    for (const r of d.roads) this.fuelleLinie(r.p, Math.min(r.w, 2.8), FREI, HAUS); // Durchgänge unter Häusern bleiben begehbar
     this.boden(); this.gruen(); this.wasser(); this.strassen(); this.haeuser(); this.baeume(schoen); this.lampen(); this.tram(); this.platz();
   }
   boden() {

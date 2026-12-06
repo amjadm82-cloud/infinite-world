@@ -103,3 +103,7 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; to
   #ziel-anzeige { top: max(76px, calc(env(safe-area-inset-top) + 70px)); font-size: 16px; }
   #sprechblase { font-size: 16px; bottom: 170px; }
 }
+#karte-oben > #karte-modus { display: flex; gap: 6px; padding: 6px; }
+.modus-knopf { font-size: 19px; font-weight: 800; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,.15); color: #fff; }
+.modus-knopf.an { background: #ffd43b; color: #1b2a41; box-shadow: 0 3px 0 #b38700; }
+#karte.beam #karte-liste button { border-color: #ffd43b; box-shadow: 0 4px 0 #ffd43b; }

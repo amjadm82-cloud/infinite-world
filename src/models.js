@@ -21,50 +21,67 @@ function m(geo, material, sx = 1, sy = 1, sz = 1, x = 0, y = 0, z = 0, parent) {
 const B = (...a) => m(G.box, ...a), S = (...a) => m(G.sph, ...a), C = (...a) => m(G.cyl, ...a), K = (...a) => m(G.cone, ...a);
 
 // ---------- Figur ----------
-export function figur({ haut = '#d9a27a', haare = '#2b1d14', shirt = '#2f80ed', hose = '#34495e', hut = null, brille = false } = {}) {
-  const g = new THREE.Group();
-  const huefte = new THREE.Group(); huefte.position.y = 0.72; g.add(huefte);
+const GH = { kaps: new THREE.CapsuleGeometry(0.5, 1, 6, 14), torso: new THREE.CylinderGeometry(0.5, 0.4, 1, 18), kopf: new THREE.SphereGeometry(0.5, 20, 16) };
+const KA = (...a) => m(GH.kaps, ...a);
+// Grosser, starker Mann (ca. 1,85 m): Lederjacke, dunkles T-Shirt, Jeans, Stiefel, kurze Haare.
+export function figur({ haut = '#d9a27a', haare = '#2b1d14', shirt = '#6b3f22', hose = '#22262e', hut = null, brille = false, tee = '#1d1f24' } = {}) {
+  const g = new THREE.Group(); const H = 0.98;
+  const jackeMat = c => mat(c, { r: 0.42, m: 0.08 });
+  const huefte = new THREE.Group(); huefte.position.y = H; g.add(huefte);
   const beine = [];
   for (const s of [-1, 1]) {
-    const bein = new THREE.Group(); bein.position.set(0.11 * s, 0, 0); huefte.add(bein);
-    const hb = C(mat(hose), 0.15, 0.66, 0.15, 0, -0.33, 0, bein); hb.userData.hose = true;
-    B(mat('#2d2d2d'), 0.17, 0.1, 0.27, 0, -0.68, 0.04, bein);
+    const bein = new THREE.Group(); bein.position.set(0.12 * s, 0, 0); huefte.add(bein);
+    const ob = KA(mat(hose, { r: 0.85 }), 0.19, 0.4, 0.19, 0, -0.24, 0, bein); ob.userData.hose = true;
+    const ub = KA(mat(hose, { r: 0.85 }), 0.15, 0.36, 0.15, 0, -0.62, 0, bein); ub.userData.hose = true;
+    B(mat('#3b2a1e', { r: 0.5 }), 0.16, 0.16, 0.3, 0, -0.9, 0.04, bein);   // Stiefel
+    B(mat('#1a1410'), 0.17, 0.04, 0.31, 0, -0.97, 0.04, bein);            // Sohle
     beine.push(bein);
   }
-  const koerper = new THREE.Group(); koerper.position.y = 0.72; g.add(koerper);
-  const torso = B(mat(shirt), 0.42, 0.5, 0.26, 0, 0.27, 0, koerper); torso.userData.shirt = true;
+  const koerper = new THREE.Group(); koerper.position.y = H; g.add(koerper);
+  B(mat('#2b2118'), 0.4, 0.07, 0.24, 0, 0.03, 0, koerper);                  // Gürtel
+  const torso = m(GH.torso, jackeMat(shirt), 0.58, 0.62, 0.32, 0, 0.36, 0, koerper); torso.userData.shirt = true;
+  B(mat(tee, { r: 0.9 }), 0.13, 0.5, 0.02, 0, 0.36, 0.165, koerper);          // offene Jacke: T-Shirt
+  for (const s of [-1, 1]) {
+    const k = B(jackeMat(shirt), 0.09, 0.2, 0.03, 0.085 * s, 0.6, 0.15, koerper); k.rotation.z = 0.35 * s; k.userData.shirt = true; // Kragen
+    const sch = S(jackeMat(shirt), 0.22, 0.2, 0.26, 0.27 * s, 0.6, 0, koerper); sch.userData.shirt = true;                            // Schultern
+  }
+  C(mat(haut), 0.12, 0.14, 0.12, 0, 0.72, 0, koerper);                       // Hals
   const arme = [];
   for (const s of [-1, 1]) {
-    const arm = new THREE.Group(); arm.position.set(0.27 * s, 0.48, 0); koerper.add(arm);
-    const ob = C(mat(shirt), 0.12, 0.22, 0.12, 0, -0.1, 0, arm); ob.userData.shirt = true;
-    C(mat(haut), 0.1, 0.3, 0.1, 0, -0.33, 0, arm);
-    S(mat(haut), 0.11, 0.11, 0.11, 0, -0.5, 0, arm);
+    const arm = new THREE.Group(); arm.position.set(0.33 * s, 0.6, 0); koerper.add(arm);
+    const oa = KA(jackeMat(shirt), 0.15, 0.27, 0.15, 0, -0.17, 0, arm); oa.userData.shirt = true;
+    const ua = KA(jackeMat(shirt), 0.13, 0.25, 0.13, 0, -0.45, 0.01, arm); ua.userData.shirt = true;
+    S(mat(haut), 0.1, 0.13, 0.08, 0, -0.66, 0.01, arm);
     arme.push(arm);
   }
-  const kopf = new THREE.Group(); kopf.position.y = 0.62 + 0.15; koerper.add(kopf);
-  C(mat(haut), 0.12, 0.08, 0.12, 0, -0.04, 0, kopf);
-  S(mat(haut), 0.36, 0.38, 0.34, 0, 0.17, 0, kopf);
-  S(mat(haare), 0.38, 0.24, 0.36, 0, 0.27, -0.02, kopf);
-  for (const s of [-1, 1]) { S(mat('#ffffff'), 0.07, 0.08, 0.04, 0.075 * s, 0.19, 0.16, kopf); S(mat('#1b2a41'), 0.04, 0.05, 0.03, 0.075 * s, 0.19, 0.18, kopf); }
-  B(mat('#b5523b'), 0.09, 0.025, 0.02, 0, 0.08, 0.17, kopf);
+  // Kopf (in alten Einheiten gebaut und verkleinert, damit Hüte und Brillen weiter passen)
+  const kopf = new THREE.Group(); kopf.position.y = 0.8; kopf.scale.setScalar(0.66); koerper.add(kopf);
+  m(GH.kopf, mat(haut), 0.33, 0.42, 0.36, 0, 0.19, 0, kopf);
+  B(mat(haut), 0.26, 0.12, 0.26, 0, 0.03, 0.03, kopf);                       // Kinn
+  for (const s of [-1, 1]) S(mat(haut), 0.07, 0.12, 0.06, 0.17 * s, 0.17, -0.01, kopf); // Ohren
+  S(mat(haare, { r: 0.9 }), 0.36, 0.22, 0.39, 0, 0.32, -0.02, kopf);          // kurze Haare
+  S(mat(haare, { r: 0.9 }), 0.34, 0.3, 0.18, 0, 0.24, -0.11, kopf);
+  for (const s of [-1, 1]) { S(mat('#f4f1ea'), 0.065, 0.045, 0.03, 0.07 * s, 0.22, 0.165, kopf); S(mat('#3a2a1c'), 0.032, 0.035, 0.02, 0.07 * s, 0.22, 0.178, kopf); B(mat(haare), 0.09, 0.022, 0.02, 0.07 * s, 0.27, 0.17, kopf); }
+  B(mat(haut), 0.05, 0.1, 0.06, 0, 0.16, 0.18, kopf);                         // Nase
+  B(mat('#9c5444'), 0.08, 0.018, 0.02, 0, 0.07, 0.17, kopf);                   // Mund
   const extras = new THREE.Group(); kopf.add(extras);
   const f = { group: g, beine, arme, koerper, kopf, extras, phase: 0, haut, hut: null, brille: false };
   f.setKleider = (k) => {
-    g.traverse(o => { if (o.userData.shirt && k.shirt) o.material = mat(k.shirt); if (o.userData.hose && k.hose) o.material = mat(k.hose); });
+    g.traverse(o => { if (o.userData.shirt && k.shirt) o.material = jackeMat(k.shirt); if (o.userData.hose && k.hose) o.material = mat(k.hose, { r: 0.85 }); });
     extras.clear();
-    if (k.hut === 'kappe') { S(mat(k.hutFarbe || '#e67e22'), 0.4, 0.2, 0.38, 0, 0.3, -0.01, extras); B(mat(k.hutFarbe || '#e67e22'), 0.3, 0.03, 0.18, 0, 0.29, 0.2, extras); }
-    if (k.hut === 'krone') { const kr = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.14, 8, 1, true), mat('#f5c542', { m: 0.7, r: 0.3 })); kr.position.y = 0.43; extras.add(kr); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; K(mat('#f5c542', { m: 0.7, r: 0.3 }), 0.06, 0.1, 0.06, Math.sin(a) * 0.16, 0.54, Math.cos(a) * 0.16, extras); } S(mat('#e74c3c', { r: 0.2 }), 0.05, 0.05, 0.05, 0, 0.45, 0.17, extras); }
-    if (k.brille) { B(mat('#111', { r: 0.2 }), 0.32, 0.07, 0.03, 0, 0.19, 0.19, extras); }
+    if (k.hut === 'kappe') { S(mat(k.hutFarbe || '#e67e22'), 0.4, 0.2, 0.38, 0, 0.36, -0.01, extras); B(mat(k.hutFarbe || '#e67e22'), 0.3, 0.03, 0.18, 0, 0.35, 0.2, extras); }
+    if (k.hut === 'krone') { const kr = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.14, 8, 1, true), mat('#f5c542', { m: 0.7, r: 0.3 })); kr.position.y = 0.47; extras.add(kr); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; K(mat('#f5c542', { m: 0.7, r: 0.3 }), 0.06, 0.1, 0.06, Math.cos(a) * 0.16, 0.58, Math.sin(a) * 0.16, extras); } }
+    if (k.brille) { B(mat('#111', { r: 0.2 }), 0.32, 0.07, 0.03, 0, 0.22, 0.19, extras); }
   };
   f.update = (dt, speed, inAir) => {
-    f.phase += dt * (4 + speed * 2.2);
-    const sw = Math.min(1, speed / 3) * 0.7;
+    f.phase += dt * (3.2 + speed * 1.5);
+    const sw = Math.min(1, speed / 3) * 0.6;
     const a = Math.sin(f.phase) * sw;
     beine[0].rotation.x = a; beine[1].rotation.x = -a;
-    arme[0].rotation.x = -a * 0.9; arme[1].rotation.x = a * 0.9;
-    koerper.position.y = 0.72 + Math.abs(Math.cos(f.phase)) * 0.04 * sw;
+    arme[0].rotation.x = -a * 0.8; arme[1].rotation.x = a * 0.8;
+    arme[0].rotation.z = -0.1; arme[1].rotation.z = 0.1;
+    koerper.position.y = H + Math.abs(Math.cos(f.phase)) * 0.035 * sw; koerper.rotation.y = a * 0.12;
     if (inAir) { beine[0].rotation.x = 0.5; beine[1].rotation.x = -0.3; arme[0].rotation.x = arme[1].rotation.x = -2.6; }
-    else if (speed < 0.1) { arme[0].rotation.z = 0.05; arme[1].rotation.z = -0.05; }
   };
   f.sitzen = (ja) => { beine[0].rotation.x = beine[1].rotation.x = ja ? -1.4 : 0; arme[0].rotation.x = arme[1].rotation.x = ja ? -1.1 : 0; };
   f.winken = (t) => { arme[1].rotation.z = -2.6 + Math.sin(t * 8) * 0.3; };

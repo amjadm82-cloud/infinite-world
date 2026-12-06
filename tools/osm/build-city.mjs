@@ -1,6 +1,7 @@
 // Wandelt einen Overpass-Export in eine kompakte Spieldatei um (data/staedte/<id>.json).
 // Läuft nur beim Bauen. Aufruf: node tools/osm/build-city.mjs basel-innenstadt
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { rechteckeAusUfer } from './rhein-aus-ufer.mjs';
 const id = process.argv[2] || 'basel-innenstadt';
 const cfg = JSON.parse(readFileSync(new URL('./staedte.json', import.meta.url))).staedte.find(s => s.id === id);
 const raw = JSON.parse(readFileSync(new URL(`./raw/${id}.json`, import.meta.url)));
@@ -176,7 +177,7 @@ const out = {
   bounds: [r1(minX), r1(minZ), r1(maxX), r1(maxZ)], origin: [lat0, lon0],
   roads: roads.map(r => ({ p: r.p, w: r.w, t: r.t, b: r.b, name: r.name })),
   buildings: keptB.map(b => ({ id: b.id, p: b.p, h: b.h, k: b.k, ...(b.shop ? { shop: b.shop } : {}) })),
-  green: green.filter(g => Math.abs(area(g.p)) > 30), water, waterRects, trees, tram,
+  green: green.filter(g => Math.abs(area(g.p)) > 30), water, waterRects: rechteckeAusUfer(water, [r1(minX), r1(minZ), r1(maxX), r1(maxZ)]) || waterRects, trees, tram,
   graph: { nodes: nodesOut, edges: edgesOut },
   places, platz: { name: cfg.platz.name, x: r1(px), z: r1(pz), r: pr, homes }, start: { x: r1(start.x), z: r1(start.z) }
 };
