@@ -27,16 +27,28 @@ const urls = process.env.OVERPASS_URL ? [process.env.OVERPASS_URL] : [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter'
 ];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 let txt = null;
-for (const url of urls) {
-  try {
-    const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'infinite-world-build/1.0 (offline kids game)' } });
-    const body = await res.text();
-    if (res.ok && body.trim().startsWith('{')) { txt = body; console.log('ok von', url); break; }
-    console.log(`::warning::Overpass ${url} → ${res.status} ${body.slice(0, 200).replace(/\s+/g, ' ')}`);
-  } catch (e) { console.log(`::warning::Overpass ${url} → ${e.message} ${e.cause?.code || ''}`); }
+for (let runde = 0; runde < 4 && !txt; runde++) {
+  if (runde) { console.log('Warte', 20 * runde, 's …'); await sleep(20000 * runde); }
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'infinite-world-build/1.0 (offline kids game)' }, signal: AbortSignal.timeout(200000) });
+      const body = await res.text();
+      if (res.ok && body.trim().startsWith('{')) { txt = body; console.log('ok von', url); break; }
+      console.log(`::warning::Overpass ${url} → ${res.status} ${body.slice(0, 120).replace(/\s+/g, ' ')}`);
+    } catch (e) { console.log(`::warning::Overpass ${url} → ${e.message} ${e.cause?.code || ''}`); }
+  }
 }
-if (!txt) { console.log('::error::Kein Overpass-Server hat geantwortet'); process.exit(1); }
+if (!txt) { // Ersatz: OSM-API (gleiches JSON-Format, liefert alles im Ausschnitt)
+  const [s, w, n, e] = cfg.bbox;
+  try {
+    const res = await fetch(`https://api.openstreetmap.org/api/0.6/map.json?bbox=${w},${s},${e},${n}`, { headers: { 'user-agent': 'infinite-world-build/1.0 (offline kids game)' } });
+    const body = await res.text();
+    if (res.ok && body.trim().startsWith('{')) { txt = body; console.log('ok von OSM-API'); } else console.log(`::warning::OSM-API → ${res.status} ${body.slice(0, 120)}`);
+  } catch (e) { console.log(`::warning::OSM-API → ${e.message}`); }
+}
+if (!txt) { console.log('::error::Kein OSM-Server hat geantwortet'); process.exit(1); }
 mkdirSync(new URL('./raw/', import.meta.url), { recursive: true });
 writeFileSync(new URL(`./raw/${id}.json`, import.meta.url), txt);
 console.log('gespeichert', id, (txt.length / 1e6).toFixed(1), 'MB');

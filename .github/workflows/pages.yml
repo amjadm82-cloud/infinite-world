@@ -39,6 +39,7 @@ jobs:
 
       - name: Erzeugte Dateien ins Repo zurückschreiben
         run: |
+          git pull --rebase origin ${GITHUB_REF_NAME} || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data audio 2>/dev/null || true
@@ -53,8 +54,9 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          cp -r index.html sw.js precache.json manifest.webmanifest src vendor config data assets ryan adam kurzlinks _site/
-          [ -d audio ] && cp -r audio _site/ || true
+          for f in index.html sw.js precache.json manifest.webmanifest src vendor config data assets audio ryan adam kurzlinks; do
+            [ -e "$f" ] && cp -r "$f" _site/ || echo "fehlt: $f"
+          done
           touch _site/.nojekyll
           printf '<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Infinite World</title><meta http-equiv=refresh content="0;url=./">' > _site/404.html
 
