@@ -17,10 +17,10 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const errs = [], ext = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/audio\/index\.json|404/.test(m.text())) errs.push(m.text()); });
-  ctx.on('request', r => { const u = r.url(); if (!u.startsWith('http://iw.test/') && !u.startsWith('data:') && !u.startsWith('blob:')) ext.push(u); });
+  ctx.on('request', r => { const u = r.url(); if (!u.startsWith('https://iw.test/') && !u.startsWith('data:') && !u.startsWith('blob:')) ext.push(u); });
   // Allein spielen: "Zusammen spielen" aus → es darf keine einzige externe Anfrage geben
   await p.addInitScript(() => { if (!localStorage.getItem('iw-einstellungen')) localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: false, sprache: 'de' })); });
-  await p.goto('http://iw.test/ryan/');
+  await p.goto('https://iw.test/ryan/');
   await p.waitForURL(/\?p=ryan/);
   await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });
   await p.tap('#start-knopf'); await warte(1500);
@@ -163,7 +163,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const swBereit = await G(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; });
   await warte(4000);
   await ctx.setOffline(true);
-  await p.goto('http://iw.test/?p=adam').catch(e => errs.push('offline goto: ' + e.message));
+  await p.goto('https://iw.test/?p=adam').catch(e => errs.push('offline goto: ' + e.message));
   const offStart = await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 }).then(() => true).catch(() => false);
   ok('Offline: Spiel lädt ohne Netz (Service Worker)', swBereit && offStart);
   if (offStart) { await p.tap('#start-knopf'); await warte(1500); }

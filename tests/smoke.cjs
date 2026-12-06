@@ -4,9 +4,9 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
-// Ohne eigenen Server: Anfragen an http://iw.test/ werden direkt aus dem Repo beantwortet.
+// Ohne eigenen Server: Anfragen an https://iw.test/ werden direkt aus dem Repo beantwortet.
 async function bedienen(ctx) {
-  await ctx.route('http://iw.test/**', async route => {
+  await ctx.route(/^https?:\/\/iw\.test\//, async route => {
     let f = decodeURIComponent(new URL(route.request().url()).pathname); if (f.endsWith('/')) f += 'index.html';
     const fp = path.join(ROOT, f);
     if (!fp.startsWith(ROOT) || !fs.existsSync(fp)) return route.fulfill({ status: 404, body: 'nicht da' });
@@ -14,7 +14,7 @@ async function bedienen(ctx) {
   });
 }
 module.exports = { bedienen };
-const url = process.argv[2] || 'http://iw.test/?p=ryan';
+const url = process.argv[2] || 'https://iw.test/?p=ryan';
 const out = process.argv[3] || '.';
 (async () => {
   if (require.main !== module) return;

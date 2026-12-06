@@ -91,7 +91,6 @@ class Spiel {
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
     this.fig = figur({ shirt: this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
-    this.namensSchild(this.fig.group, this.sp.name, this.sp.farbe);
     const st = this.stand; const start = st.pos || { x: CFG.stadt.start.x, z: CFG.stadt.start.z, rot: Math.PI };
     this.p = { x: start.x, z: start.z, y: 0, vy: 0, rot: start.rot || 0, tempo: 0 };
     if (!this.stadt.frei(this.p.x, this.p.z)) { const f = this.freierPlatz(this.p.x, this.p.z); this.p.x = f.x; this.p.z = f.z; }
@@ -145,8 +144,8 @@ class Spiel {
     this.himmelMat.uniforms.oben.value.copy(oben); this.himmelMat.uniforms.horizont.value.copy(hor); this.welt.fog.color.copy(hor);
     const dir = new THREE.Vector3(Math.cos(sonnenWinkel) * 0.8, Math.max(0.08, hoehe), 0.45).normalize();
     const mondDir = new THREE.Vector3(-dir.x, Math.max(0.25, -hoehe), -0.3).normalize();
-    this.sonne.intensity = 0.25 + 2.3 * tag; this.sonne.color.copy(C('#9fb6ff', '#fff4e0', tag).lerp(new THREE.Color('#ffb070'), abend * 0.5));
-    this.hemi.intensity = 0.45 + 0.75 * tag; this.hemi.color.copy(C('#5b6fa8', '#dcefff', tag));
+    this.sonne.intensity = 0.5 + 2.0 * tag; this.sonne.color.copy(C('#9fb6ff', '#fff4e0', tag).lerp(new THREE.Color('#ffb070'), abend * 0.5));
+    this.hemi.intensity = 0.9 + 0.3 * tag; this.hemi.color.copy(C('#5b6fa8', '#dcefff', tag));
     const ziel = this.wo === 'welt' ? new THREE.Vector3(this.p.x, 0, this.p.z) : new THREE.Vector3();
     this.sonne.position.copy(ziel).addScaledVector(tag > 0.05 ? dir : mondDir, 150); this.sonne.target.position.copy(ziel);
     const k = this.kamera.position;
@@ -154,7 +153,7 @@ class Spiel {
     this.sonnenScheibe.position.copy(k).addScaledVector(dir, 1500); this.sonnenScheibe.visible = hoehe > -0.1;
     this.mond.position.copy(k).addScaledVector(mondDir, 1500); this.mond.visible = nacht > 0.3;
     this.sterne.material.opacity = Math.max(0, nacht - 0.3);
-    this.renderer.toneMappingExposure = 1.05 - nacht * 0.25;
+    this.renderer.toneMappingExposure = 1.05 - nacht * 0.1;
     this.stadt.tagNacht(nacht);
   }
   // ---------- Orte (Läden, Bank, Häuser) ----------
@@ -420,7 +419,7 @@ class Spiel {
     const def = o.eigen ? { id: 'haus', name: CFG.laeden.eigenesHaus.stufen[st.hausStufe].name, icon: '⭐', farbe: this.sp.farbe, raum: CFG.laeden.eigenesHaus.stufen[st.hausStufe].raum } : o.def;
     this.innen = this.innenraum.bauen(def, { stand: st, haus: o.haus || o.eigen, eigenes: !!o.eigen, stufe: st.hausStufe, stufen: CFG.laeden.eigenesHaus.stufen, farbe: this.sp.farbe });
     this.innenOrt = o; this.wo = 'innen'; this.aussenPos = { x: o.x + o.nx * 1.5, z: o.z + o.nz * 1.5, rot: Math.atan2(o.nx, o.nz) };
-    this.innen.scene.add(this.fig.group); this.p.x = this.innen.start.x; this.p.z = this.innen.start.z; this.p.rot = this.innen.startRot; this.p.y = 0; this.kam.yaw = this.p.rot; this.kam.dist = 7;
+    this.innen.scene.add(this.fig.group); this.p.x = this.innen.start.x; this.p.z = this.innen.start.z; this.p.rot = this.innen.startRot; this.p.y = 0; this.kam.yaw = this.p.rot; this.kam.dist = 6; this.kam.pitch = 0.32;
     if (this.begleiter) { this.innen.scene.add(this.begleiter.obj); this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z); }
     SFX.tuer(); if (!o.haus && !o.eigen && o.id !== 'bank') sprich('willkommen_laden');
     this.hudAktualisieren();

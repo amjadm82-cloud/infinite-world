@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import * as TX from './textures.js';
 import { mat, eigenesHaus } from './models.js';
 
-export const FREI = 0, HAUS = 1, WASSER = 2, RAND = 3;
+export const FREI = 0, HAUS = 1, WASSER = 2, RAND = 3, KLEIN = 4; // KLEIN: Baum/Laterne (sperrt Laufen, nicht die Kamera)
 
 class Geo { // Sammelt Dreiecke für eine zusammengeführte Geometrie
   constructor() { this.p = []; this.n = []; this.uv = []; }
@@ -208,7 +208,7 @@ export class Stadt {
       M.compose(new THREE.Vector3(x, 1.5 * s, z), q, sc.set(s, s, s)); stamm.setMatrixAt(i, M);
       q.setFromEuler(new THREE.Euler(0, r() * 6, 0)); M.compose(new THREE.Vector3(x, 3.6 * s + 1, z), q, sc.set(s, s * (0.9 + r() * 0.4), s)); krone.setMatrixAt(i, M); q.identity();
       krone.setColorAt(i, col.setHSL(0.25 + r() * 0.08, 0.45, 0.32 + r() * 0.12));
-      this.fuellePoly([[x - 0.3, z - 0.3], [x + 0.3, z - 0.3], [x + 0.3, z + 0.3], [x - 0.3, z + 0.3]], HAUS);
+      this.fuellePoly([[x - 0.3, z - 0.3], [x + 0.3, z - 0.3], [x + 0.3, z + 0.3], [x - 0.3, z + 0.3]], KLEIN);
     });
     stamm.castShadow = krone.castShadow = true; krone.receiveShadow = true; this.gruppe.add(stamm, krone);
   }
@@ -223,7 +223,7 @@ export class Stadt {
     this.lampenMat = new THREE.MeshStandardMaterial({ color: '#fffbe6', emissive: '#ffd27a', emissiveIntensity: 0 });
     const kopf = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 10, 8), this.lampenMat, pos.length);
     const M = new THREE.Matrix4();
-    pos.forEach(([x, z], i) => { M.makeTranslation(x, 2.25, z); pole.setMatrixAt(i, M); M.makeTranslation(x, 4.6, z); kopf.setMatrixAt(i, M); this.fuellePoly([[x - 0.2, z - 0.2], [x + 0.2, z - 0.2], [x + 0.2, z + 0.2], [x - 0.2, z + 0.2]], HAUS); });
+    pos.forEach(([x, z], i) => { M.makeTranslation(x, 2.25, z); pole.setMatrixAt(i, M); M.makeTranslation(x, 4.6, z); kopf.setMatrixAt(i, M); this.fuellePoly([[x - 0.2, z - 0.2], [x + 0.2, z - 0.2], [x + 0.2, z + 0.2], [x - 0.2, z + 0.2]], KLEIN); });
     pole.castShadow = true; this.gruppe.add(pole, kopf);
   }
   platz() {
