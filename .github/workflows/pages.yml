@@ -26,7 +26,8 @@ jobs:
         run: |
           for id in $(node -e "console.log(require('./tools/osm/staedte.json').staedte.map(s=>s.id).join(' '))"); do
             if [ ! -f "data/staedte/$id.json" ]; then
-              node tools/osm/fetch.mjs "$id" && node tools/osm/build-city.mjs "$id" || echo "::error::OSM für $id fehlgeschlagen"
+              mkdir -p tools/osm/log
+              (node tools/osm/fetch.mjs "$id" && node tools/osm/build-city.mjs "$id") 2>&1 | tee "tools/osm/log/$id.txt" || true
             fi
           done
 
@@ -42,7 +43,7 @@ jobs:
           git pull --rebase origin ${GITHUB_REF_NAME} || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data audio 2>/dev/null || true
+          git add data audio tools/osm/raw tools/osm/log 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "Erzeugt: OSM-Stadt und/oder Rayan-Audio [skip ci]"
             git push origin HEAD:${GITHUB_REF_NAME}
@@ -54,11 +55,10 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          for f in index.html sw.js precache.json manifest.webmanifest src vendor config data assets audio ryan adam kurzlinks; do
+          for f in index.html 404.html sw.js precache.json manifest.webmanifest src vendor config data assets audio ryan adam kurzlinks; do
             [ -e "$f" ] && cp -r "$f" _site/ || echo "fehlt: $f"
           done
           touch _site/.nojekyll
-          printf '<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Infinite World</title><meta http-equiv=refresh content="0;url=./">' > _site/404.html
 
       - name: Auf gh-pages veröffentlichen
         run: |

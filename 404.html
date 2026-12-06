@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Infinite World</title></head>
+<body style="background:#1b2a41;color:#fff;font:24px sans-serif;text-align:center;padding-top:20vh">
+<a id="l" href="/infinite-world/" style="color:#9dffb0">Infinite World →</a>
+<script>
+// …/infinite-world/<name>/ → Spiel als <name> starten (für weitere Kinder ohne eigenen Ordner)
+var teile = location.pathname.split('/').filter(Boolean);
+var basis = teile[0] === 'infinite-world' ? '/infinite-world/' : '/';
+var name = (teile[0] === 'infinite-world' ? teile[1] : teile[0]) || '';
+var ziel = basis + (/^[a-z0-9_-]{2,20}$/i.test(name) ? '?p=' + name.toLowerCase() : '');
+document.getElementById('l').href = ziel; location.replace(ziel);
+</script></body></html>

@@ -56,6 +56,7 @@ function joinRings(segs) { // Multipolygon-Ränder zusammensetzen
   return rings;
 }
 
+const bankIdsEarly = new Set(); for (const r of rels) for (const m of r.members || []) if (m.type === 'way') bankIdsEarly.add(m.ref);
 const ROADW = { motorway: 12, trunk: 11, primary: 10, secondary: 9, tertiary: 8, unclassified: 6.5, residential: 6.5, living_street: 6, service: 4.5, pedestrian: 7, footway: 3, path: 2.5, cycleway: 3, track: 3.5, bridleway: 2.5 };
 const roads = [], buildings = [], green = [], water = [], trees = [], tram = [];
 for (const wy of ways.values()) {
@@ -76,18 +77,42 @@ for (const wy of ways.values()) {
   } else if (t.leisure || t.landuse || (t.natural && t.natural !== 'water')) {
     let poly = closedPoly(wayPts(wy)); if (poly.length < 3) continue; poly = clipRect(poly); if (poly.length < 3) continue;
     green.push({ p: ccw(poly), t: t.leisure || t.landuse || t.natural });
-  } else if (t.natural === 'water' || t.waterway === 'riverbank') {
+  } else if ((t.natural === 'water' || t.waterway === 'riverbank') && wy.nodes[0] === wy.nodes.at(-1) && !bankIdsEarly.has(wy.id)) {
     let poly = closedPoly(wayPts(wy)); if (poly.length < 3) continue; poly = clipRect(poly); if (poly.length >= 3) water.push({ p: ccw(poly) });
   } else if (t.railway === 'tram') {
     const pts = wayPts(wy); if (pts.length >= 2) tram.push(pts);
   }
 }
-for (const r of rels) {
-  const segs = r.members.filter(m => m.type === 'way' && m.role !== 'inner' && ways.has(m.ref)).map(m => ways.get(m.ref).nodes.filter(id => nodes.has(id)));
-  for (const ring of joinRings(segs)) {
-    let poly = closedPoly(ring.map(P).filter(Boolean)); if (poly.length < 3) continue;
-    poly = clipRect(poly); if (poly.length >= 3 && Math.abs(area(poly)) > 50) water.push({ p: ccw(poly) });
+// Fluss (Rhein): Uferlinien als Sperre zeichnen und vom Fluss-Mittellauf aus füllen.
+const bankIds = new Set();
+for (const r of rels) if (r.tags && (r.tags.natural === 'water' || r.tags.waterway === 'riverbank')) for (const m of r.members) if (m.type === 'way' && m.role !== 'inner') bankIds.add(m.ref);
+const usedTags = t => t.highway || t.building || t.leisure || t.landuse || t.natural || t.waterway || t.railway;
+for (const wy of ways.values()) if (!wy.tags || !usedTags(wy.tags)) bankIds.add(wy.id);
+const riverLines = [...ways.values()].filter(w => w.tags && w.tags.waterway === 'river').map(wayPts);
+let waterRects = [];
+if (riverLines.length) {
+  const GW = Math.ceil(maxX - minX), GH = Math.ceil(maxZ - minZ); const g = new Uint8Array(GW * GH);
+  const plot = (x, z, v) => { const i = Math.floor(x - minX), j = Math.floor(z - minZ); if (i >= 0 && j >= 0 && i < GW && j < GH) g[j * GW + i] = v; };
+  const line = (pts, v, w = 0) => { for (let k = 1; k < pts.length; k++) { const [ax, az] = pts[k - 1], [bx, bz] = pts[k]; const n = Math.ceil(Math.hypot(bx - ax, bz - az) * 2) || 1; for (let s2 = 0; s2 <= n; s2++) { const x = ax + (bx - ax) * s2 / n, z = az + (bz - az) * s2 / n; for (let dx = -w; dx <= w; dx++) for (let dz = -w; dz <= w; dz++) plot(x + dx, z + dz, v); } } };
+  for (const id of bankIds) { const wy = ways.get(id); if (wy) line(wayPts(wy), 1, 1); }
+  const stack = [];
+  for (const pts of riverLines) for (let k = 1; k < pts.length; k++) { const [ax, az] = pts[k - 1], [bx, bz] = pts[k]; const n = Math.ceil(Math.hypot(bx - ax, bz - az)); for (let s2 = 0; s2 <= n; s2 += 5) { const x = ax + (bx - ax) * s2 / n, z = az + (bz - az) * s2 / n; const i = Math.floor(x - minX), j = Math.floor(z - minZ); if (i >= 0 && j >= 0 && i < GW && j < GH && !g[j * GW + i]) stack.push(j * GW + i); } }
+  let filled = 0;
+  while (stack.length) { const c = stack.pop(); if (g[c]) continue; g[c] = 2; filled++; const i = c % GW, j = (c / GW) | 0; if (i > 0) stack.push(c - 1); if (i < GW - 1) stack.push(c + 1); if (j > 0) stack.push(c - GW); if (j < GH - 1) stack.push(c + GW); }
+  // Falls die Ufer fehlen und alles geflutet wurde: Mittellauf als 160 m breites Band
+  if (filled > GW * GH * 0.6) { g.fill(0); for (const pts of riverLines) line(pts, 2, 80); console.warn('Ufer unvollständig – Fluss als Band'); }
+  // Uferlinien-Zellen neben Wasser auch als Wasser zählen
+  for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) { const c = j * GW + i; if (g[c] === 1 && (g[c - 1] === 2 || g[c + 1] === 2 || g[c - GW] === 2 || g[c + GW] === 2)) g[c] = 3; }
+  // Rechtecke zusammenfassen (Zeilen-Läufe, vertikal verschmolzen)
+  const open = new Map();
+  for (let j = 0; j <= GH; j++) {
+    const runs = [];
+    if (j < GH) { let i = 0; while (i < GW) { const v = g[j * GW + i]; if (v === 2 || v === 3) { let e = i; while (e < GW && (g[j * GW + e] === 2 || g[j * GW + e] === 3)) e++; runs.push(i + ',' + e); i = e; } else i++; } }
+    const now = new Set(runs);
+    for (const [k, j0] of open) if (!now.has(k)) { const [a, e] = k.split(',').map(Number); waterRects.push([r1(minX + a), r1(minZ + j0), r1(minX + e), r1(minZ + j)]); open.delete(k); }
+    for (const k of runs) if (!open.has(k)) open.set(k, j);
   }
+  console.log('Fluss-Zellen', filled, 'Rechtecke', waterRects.length);
 }
 for (const nd of nodes.values()) if (nd.tags && nd.tags.natural === 'tree') { const p = proj(nd.lat, nd.lon); if (inside(p)) trees.push(p); }
 
@@ -151,7 +176,7 @@ const out = {
   bounds: [r1(minX), r1(minZ), r1(maxX), r1(maxZ)], origin: [lat0, lon0],
   roads: roads.map(r => ({ p: r.p, w: r.w, t: r.t, b: r.b, name: r.name })),
   buildings: keptB.map(b => ({ id: b.id, p: b.p, h: b.h, k: b.k, ...(b.shop ? { shop: b.shop } : {}) })),
-  green: green.filter(g => Math.abs(area(g.p)) > 30), water, trees, tram,
+  green: green.filter(g => Math.abs(area(g.p)) > 30), water, waterRects, trees, tram,
   graph: { nodes: nodesOut, edges: edgesOut },
   places, platz: { name: cfg.platz.name, x: r1(px), z: r1(pz), r: pr, homes }, start: { x: r1(start.x), z: r1(start.z) }
 };

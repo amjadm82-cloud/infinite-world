@@ -6,15 +6,17 @@ const cfg = JSON.parse(readFileSync(new URL('./staedte.json', import.meta.url)))
 if (!cfg) throw new Error('unbekannte Stadt ' + id);
 const b = cfg.bbox.join(',');
 const q = `[out:json][timeout:180];
+relation["natural"="water"](${b})->.rw;
+relation["waterway"="riverbank"](${b})->.rb;
 (
   way["highway"](${b});
   way["building"](${b});
   way["leisure"~"park|garden|playground|pitch"](${b});
   way["landuse"~"grass|park|forest|meadow|recreation_ground|cemetery"](${b});
   way["natural"~"water|wood|scrub|grassland"](${b});
-  way["waterway"="riverbank"](${b});
-  relation["natural"="water"](${b});
-  relation["waterway"="riverbank"](${b});
+  way["waterway"~"riverbank|river"](${b});
+  way(r.rw)(${b});
+  way(r.rb)(${b});
   way["railway"="tram"](${b});
   node["natural"="tree"](${b});
 );
