@@ -1,0 +1,68 @@
+name: Bauen und veröffentlichen
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: OSM-Daten (einmalig, falls noch nicht im Repo)
+        run: |
+          for id in $(node -e "console.log(require('./tools/osm/staedte.json').staedte.map(s=>s.id).join(' '))"); do
+            if [ ! -f "data/staedte/$id.json" ]; then
+              node tools/osm/fetch.mjs "$id" || OVERPASS_URL=https://overpass.kumi.systems/api/interpreter node tools/osm/fetch.mjs "$id"
+              node tools/osm/build-city.mjs "$id"
+            fi
+          done
+
+      - name: Rayans Stimme (Text-to-Speech, nur geänderte Sätze)
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+        run: |
+          if [ -f config/rayan.json ]; then node tools/tts/generate.mjs; fi
+          if [ -z "$GOOGLE_TTS_KEY" ]; then echo "::warning::Secret GOOGLE_TTS_KEY fehlt – Rayan nutzt die Gerätestimme."; fi
+
+      - name: Erzeugte Dateien ins Repo zurückschreiben
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data audio 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Erzeugt: OSM-Stadt und/oder Rayan-Audio [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
+
+      - name: Offline-Liste erzeugen
+        run: node tools/build-precache.mjs
+
+      - name: Seite zusammenstellen
+        run: |
+          mkdir _site
+          cp -r index.html sw.js precache.json manifest.webmanifest src vendor config data assets ryan adam kurzlinks _site/
+          [ -d audio ] && cp -r audio _site/ || true
+          touch _site/.nojekyll
+          printf '<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Infinite World</title><meta http-equiv=refresh content="0;url=./">' > _site/404.html
+
+      - name: Auf gh-pages veröffentlichen
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Veröffentlichung ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

@@ -1,0 +1,18 @@
+{
+  "name": "infinite-world",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Infinite World – offline 3D city game for kids (PWA)",
+  "type": "module",
+  "scripts": {
+    "vendor": "node tools/vendor.mjs",
+    "city": "node tools/osm/build-city.mjs",
+    "tts": "node tools/tts/generate.mjs",
+    "precache": "node tools/build-precache.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "three": "0.170.0",
+    "peerjs": "1.5.4"
+  }
+}
