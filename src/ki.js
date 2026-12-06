@@ -10,7 +10,11 @@ const ERKENNUNG = { de: 'de-CH', en: 'en-US', ar: 'ar-SA' };
 let verlauf = [], cfg = { modelle: ['gemini-flash-latest', 'gemini-2.5-flash'], stimmModelle: ['gemini-2.5-flash-preview-tts'], stimme: 'Puck' }, orteText = '';
 
 export function kiEinrichten(c, orte) { if (c) cfg = { ...cfg, ...c }; orteText = orte.map(o => `${o.id}: ${o.name}`).join(', '); }
-export const kiSchluessel = (neu) => { try { if (neu !== undefined) { neu ? localStorage.setItem(KEY, neu.trim()) : localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+// Schlüssel: zuerst ein auf diesem Gerät eingetragener, sonst der beim Veröffentlichen eingebaute (GitHub-Secret GEMINI_KEY)
+let eingebaut = '';
+export const kiEingebaut = (k) => { if (k !== undefined) eingebaut = (k || '').trim(); return eingebaut; };
+export const kiGeraeteSchluessel = (neu) => { try { if (neu !== undefined) { neu ? localStorage.setItem(KEY, neu.trim()) : localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+export const kiSchluessel = () => kiGeraeteSchluessel() || eingebaut;
 export const kiBereit = () => !!kiSchluessel() && navigator.onLine !== false;
 export const kannHoeren = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
