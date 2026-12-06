@@ -10,19 +10,20 @@ const ERKENNUNG = { de: 'de-CH', en: 'en-US', ar: 'ar-SA' };
 let verlauf = [], cfg = { modelle: ['gemini-flash-latest', 'gemini-2.5-flash'], stimmModelle: ['gemini-2.5-flash-preview-tts'], stimme: 'Puck' }, orteText = '';
 
 export function kiEinrichten(c, orte) { if (c) cfg = { ...cfg, ...c }; orteText = orte.map(o => `${o.id}: ${o.name}`).join(', '); }
-// Schlüssel: zuerst ein auf diesem Gerät eingetragener, sonst der beim Veröffentlichen eingebaute (GitHub-Secret GEMINI_KEY)
-let eingebaut = '';
-export const kiEingebaut = (k) => { if (k !== undefined) eingebaut = (k || '').trim(); return eingebaut; };
+// Normalfall: Vermittler (Schlüssel geheim bei Cloudflare). Nur falls keiner eingerichtet ist: Schlüssel auf dem Gerät.
 export const kiGeraeteSchluessel = (neu) => { try { if (neu !== undefined) { neu ? localStorage.setItem(KEY, neu.trim()) : localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ''; } catch { return ''; } };
-export const kiSchluessel = () => kiGeraeteSchluessel() || eingebaut;
-export const kiBereit = () => !!kiSchluessel() && navigator.onLine !== false;
+export const kiSchluessel = () => kiGeraeteSchluessel();
+export const kiVermittler = () => (cfg.vermittler || '').replace(/\/$/, '');
+export const kiBereit = () => !!(kiVermittler() || kiSchluessel()) && navigator.onLine !== false;
 export const kannHoeren = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
 async function rufe(modelle, body) {
   let fehler;
   for (const m of modelle) {
     try {
-      const r = await fetch(HOST + m + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kiSchluessel() }, body: JSON.stringify(body) });
+      // Mit Vermittler (empfohlen): kein Schlüssel im Spiel. Sonst direkt mit einem Schlüssel.
+      const v = kiVermittler(), eigen = kiSchluessel(), ueber = v && !eigen;
+      const r = await fetch(ueber ? `${v}/modell/${m}` : HOST + m + ':generateContent', { method: 'POST', headers: ueber ? { 'content-type': 'application/json' } : { 'content-type': 'application/json', 'x-goog-api-key': eigen }, body: JSON.stringify(body) });
       if (r.ok) return await r.json();
       fehler = new Error('HTTP ' + r.status); if (r.status === 400 || r.status === 401 || r.status === 403) break;
     } catch (e) { fehler = e; }

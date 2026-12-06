@@ -4,7 +4,7 @@ import { T, t, tn, geld, setLang, getLang, defaultLang } from './i18n.js';
 import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf, setzeKnopf } from './ui.js';
 import { Strassen } from './strassen.js';
 import { Ampeln, Polizei } from './polizei.js';
-import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiEingebaut, kiBereit, kannHoeren, kiFrage, kiSprich, hoere } from './ki.js';
+import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiBereit, kiVermittler, kannHoeren, kiFrage, kiSprich, hoere } from './ki.js';
 import { ladeStand, speichereStand, loescheStand, ladeEinstellungen, speichereEinstellungen, letzterSpieler } from './save.js';
 import { Stadt, FREI } from './city.js';
 import { figur, auto as autoModell, tier, mat, autoMasse } from './models.js';
@@ -33,7 +33,7 @@ async function laden() {
   fortschritt(0.05, t('laden'));
   [CFG.spieler, CFG.bank, CFG.laeden, CFG.rayan, CFG.wuensche, CFG.polizei] = await Promise.all(['spieler', 'bank', 'laeden', 'rayan', 'wuensche', 'polizei'].map(n => ladeJSON(`config/${n}.json`)));
   CFG.audio = await ladeJSON('audio/index.json', true);
-  kiEingebaut((await ladeJSON('config/ki.json', true))?.schluessel); // nur auf der veröffentlichten Seite vorhanden
+  kiEinrichten(CFG.rayan.ki, []);
   setzeRayan(CFG.audio, CFG.rayan.saetze);
   fortschritt(0.2);
   const wahl = await ladeJSON('config/stadt.json', true) || {};
@@ -505,8 +505,8 @@ class Spiel {
       inhalt.append(el('div', { class: 'h2' }, t('grafik')), el('div', { class: 'knopf-reihe' }, knopf('✨ ' + t('schoen'), () => { E.grafik = 'schoen'; speichereEinstellungen(E); this.speichern(); location.reload(); }, E.grafik === 'schoen' ? 'blau' : ''), knopf('⚡ ' + t('schnell'), () => { E.grafik = 'schnell'; speichereEinstellungen(E); this.speichern(); location.reload(); }, E.grafik !== 'schoen' ? 'blau' : '')));
       inhalt.append(el('div', { class: 'h2' }, t('spieler')), el('div', { class: 'knopf-reihe' }, ...CFG.spieler.spieler.map(s => knopf(s.name, () => { if (s.id === this.sp.id) return; this.speichern(); letzterSpieler(s.id); location.href = location.pathname + '?p=' + s.id; }, s.id === this.sp.id ? 'blau' : ''))));
       { const f = el('input', { type: 'password', class: 'rayan-feld', placeholder: '••••••••', autocomplete: 'off' }); f.addEventListener('keydown', e => e.stopPropagation());
-        inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_info')), el('div', { class: 'info-zeile' }, kiSchluessel() ? t('ki_ok') : t('ki_aus')),
-          ...(kiEingebaut() ? [] : [el('div', { class: 'knopf-reihe' }, f, knopf('💾 ' + t('ki_speichern'), () => { if (f.value.trim()) { kiGeraeteSchluessel(f.value); render(); } }, 'blau'), ...(kiGeraeteSchluessel() ? [knopf(t('ki_loeschen'), () => { kiGeraeteSchluessel(''); render(); }, 'rot')] : []))])); }
+        inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_info')), el('div', { class: 'info-zeile' }, kiBereit() ? t('ki_ok') : t('ki_aus')),
+          ...(kiVermittler() ? [] : [el('div', { class: 'knopf-reihe' }, f, knopf('💾 ' + t('ki_speichern'), () => { if (f.value.trim()) { kiGeraeteSchluessel(f.value); render(); } }, 'blau'), ...(kiGeraeteSchluessel() ? [knopf(t('ki_loeschen'), () => { kiGeraeteSchluessel(''); render(); }, 'rot')] : []))])); }
       inhalt.append(el('div', { class: 'info-zeile', style: 'font-size:14px;margin-top:16px' }, t('quelle')));
       inhalt.append(el('div', { class: 'knopf-reihe' }, knopf('🗑️ ' + t('neu_starten'), () => { if (confirm(t('sicher'))) { loescheStand(this.sp.id); this.stand = null; location.reload(); } }, 'rot')));
     };
