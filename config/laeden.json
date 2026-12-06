@@ -104,7 +104,7 @@
   ],
   "haeuser": [
     { "id": "haus_stadthaus", "icon": "🏠", "farbe": "#5d8aa8", "preis": 20000, "raum": [16, 12], "name": { "de": "Stadthaus", "en": "Town House", "ar": "بيت المدينة" } },
-    { "id": "haus_rheinvilla", "icon": "🏡", "farbe": "#3d9970", "preis": 250000, "raum": [22, 16], "name": { "de": "Rhein-Villa", "en": "Rhine Villa", "ar": "فيلا الراين" } },
+    { "id": "haus_rheinvilla", "icon": "🏡", "farbe": "#3d9970", "preis": 250000, "raum": [22, 16], "name": { "de": "Garten-Villa", "en": "Garden Villa", "ar": "فيلا الحديقة" } },
     { "id": "haus_turmhaus", "icon": "🏰", "farbe": "#b9770e", "preis": 800000, "raum": [20, 20], "name": { "de": "Turmhaus", "en": "Tower House", "ar": "بيت البرج" } }
   ],
   "eigenesHaus": {

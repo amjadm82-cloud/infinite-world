@@ -71,6 +71,7 @@ class Spiel {
   constructor(sp) {
     this.sp = sp; this.stand = ladeStand(sp.id, CFG.bank); this.zeit = 0;
     if (!this.stand.autos.length) { this.stand.autos.push({ id: 'start_kometa', art: 'kleinwagen', farbe: sp.farbe, name: { de: 'Kometa Mini (Geschenk)', en: 'Kometa Mini (gift)', ar: 'كوميتا ميني (هدية)' } }); this.stand.aktivAuto = 0; } // Startauto: jeder kann sofort fahren
+    if (this.stand.stadt !== CFG.stadt.id) { this.stand.pos = null; this.stand.autoPos = null; this.stand.imAuto = false; this.stand.stadt = CFG.stadt.id; } // andere Karte: auf dem Platz neu starten
     this.schoen = E.grafik === 'schoen';
   }
   async bauen() {
