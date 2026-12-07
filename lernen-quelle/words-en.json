@@ -1,0 +1,2580 @@
+{
+ "WORDS_SHORT": [
+  "Mum",
+  "Dad",
+  "Nan",
+  "baby",
+  "boy",
+  "girl",
+  "dog",
+  "cat",
+  "pig",
+  "cow",
+  "hen",
+  "duck",
+  "fish",
+  "bird",
+  "lion",
+  "milk",
+  "egg",
+  "cake",
+  "jam",
+  "head"
+ ],
+ "WORDS_LONG": [
+  "Grandad",
+  "brother",
+  "sister",
+  "friend",
+  "sheep",
+  "apple",
+  "bread",
+  "cheese",
+  "banana",
+  "water",
+  "juice",
+  "mouth",
+  "tummy",
+  "teddy",
+  "block",
+  "rocket",
+  "robot",
+  "house",
+  "table",
+  "chair"
+ ],
+ "ROBO_POOL": [
+  "Mum",
+  "Dad",
+  "Nan",
+  "baby",
+  "boy",
+  "girl",
+  "dog",
+  "cat",
+  "pig",
+  "cow",
+  "hen",
+  "duck",
+  "fish",
+  "bird",
+  "sheep",
+  "lion"
+ ],
+ "ROBO_S2": [
+  "Mum is happy.",
+  "The dog can jump.",
+  "I eat an apple.",
+  "The car is red.",
+  "Dad reads a book.",
+  "The sun is hot.",
+  "I drink milk.",
+  "The cat is asleep.",
+  "We play ball.",
+  "The ball is blue."
+ ],
+ "ROBO_S3": [
+  "The little dog plays in the garden.",
+  "Today we go to the park.",
+  "The rocket flies to the moon.",
+  "My brother builds a big tower.",
+  "In winter white snow falls.",
+  "I like to drink cold milk.",
+  "The train goes fast over the bridge.",
+  "We build a castle out of sand."
+ ],
+ "LR_W1": [
+  "Mum",
+  "Dad",
+  "Nan",
+  "boy",
+  "girl",
+  "friend",
+  "dog",
+  "cat",
+  "pig",
+  "cow",
+  "hen",
+  "duck"
+ ],
+ "LR_W2": [
+  "Grand-dad",
+  "ba-by",
+  "broth-er",
+  "sis-ter",
+  "li-on",
+  "ap-ple",
+  "ba-na-na",
+  "wa-ter",
+  "tum-my",
+  "ted-dy",
+  "rock-et",
+  "ro-bot"
+ ],
+ "LR_S": [
+  "Mum is happy.",
+  "The dog can jump.",
+  "I eat an apple.",
+  "The car is red.",
+  "Dad reads a book.",
+  "The sun is hot.",
+  "I drink milk.",
+  "The cat is asleep."
+ ],
+ "LR_LET": "AMOSLEINUTRHBD",
+ "DE_LETTER": {
+  "A": "Ay",
+  "B": "Bee",
+  "C": "See",
+  "D": "Dee",
+  "E": "Ee",
+  "F": "Eff",
+  "G": "Gee",
+  "H": "Aitch",
+  "I": "Eye",
+  "J": "Jay",
+  "K": "Kay",
+  "L": "Ell",
+  "M": "Em",
+  "N": "En",
+  "O": "Oh",
+  "P": "Pee",
+  "Q": "Cue",
+  "R": "Ar",
+  "S": "Ess",
+  "T": "Tee",
+  "U": "You",
+  "V": "Vee",
+  "W": "Double you",
+  "X": "Ex",
+  "Y": "Why",
+  "Z": "Zee"
+ },
+ "LETTER_TRY": {
+  "A": [
+   "A.",
+   "Ay!",
+   "The letter A."
+  ],
+  "E": [
+   "E.",
+   "Ee!",
+   "The letter E."
+  ],
+  "I": [
+   "I.",
+   "Eye!",
+   "The letter I."
+  ],
+  "O": [
+   "O.",
+   "Oh!",
+   "The letter O."
+  ],
+  "U": [
+   "U.",
+   "You!",
+   "The letter U."
+  ],
+  "Y": [
+   "Y.",
+   "Why!",
+   "The letter Y."
+  ],
+  "W": [
+   "W.",
+   "The letter W."
+  ]
+ },
+ "DE_WIE": {
+  "A": "apple",
+  "B": "ball",
+  "C": "cat",
+  "D": "dog",
+  "E": "egg",
+  "F": "fish",
+  "G": "goat",
+  "H": "hat",
+  "I": "igloo",
+  "J": "jam",
+  "K": "kite",
+  "L": "lion",
+  "M": "moon",
+  "N": "nose",
+  "O": "orange",
+  "P": "pig",
+  "Q": "queen",
+  "R": "rocket",
+  "S": "sun",
+  "T": "tiger",
+  "U": "umbrella",
+  "V": "van",
+  "W": "whale",
+  "X": "x-ray",
+  "Y": "yo-yo",
+  "Z": "zebra"
+ },
+ "RG_SENT": [
+  [
+   "Mum is happy.",
+   "😄"
+  ],
+  [
+   "The dog can jump.",
+   "🐶"
+  ],
+  [
+   "I eat an apple.",
+   "🍎"
+  ],
+  [
+   "The car is red.",
+   "🚗"
+  ],
+  [
+   "Dad reads a book.",
+   "📖"
+  ],
+  [
+   "The sun is hot.",
+   "☀️"
+  ],
+  [
+   "I drink milk.",
+   "🥛"
+  ],
+  [
+   "The cat is asleep.",
+   "🐱"
+  ],
+  [
+   "We play ball.",
+   "⚽"
+  ],
+  [
+   "The ball is blue.",
+   "🔵"
+  ]
+ ],
+ "LD_DATA": [
+  [
+   "Egypt",
+   "eg",
+   "Cairo",
+   "Africa",
+   26.8,
+   30.8,
+   5,
+   1,
+   []
+  ],
+  [
+   "Argentina",
+   "ar",
+   "Buenos Aires",
+   "South America",
+   -38.4,
+   -63.6,
+   3,
+   1,
+   []
+  ],
+  [
+   "Australia",
+   "au",
+   "Canberra",
+   "Australia",
+   -25.3,
+   133.8,
+   3,
+   1,
+   []
+  ],
+  [
+   "Algeria",
+   "dz",
+   "Algiers",
+   "Africa",
+   28,
+   1.7,
+   4,
+   1,
+   []
+  ],
+  [
+   "Brazil",
+   "br",
+   "Brasília",
+   "South America",
+   -14.2,
+   -51.9,
+   3,
+   1,
+   []
+  ],
+  [
+   "Belgium",
+   "be",
+   "Brussels",
+   "Europe",
+   50.5,
+   4.5,
+   7,
+   1,
+   []
+  ],
+  [
+   "China",
+   "cn",
+   "Beijing",
+   "Asia",
+   35.9,
+   104.2,
+   3,
+   0,
+   []
+  ],
+  [
+   "Chile",
+   "cl",
+   "Santiago",
+   "South America",
+   -35.7,
+   -71.5,
+   3,
+   0,
+   []
+  ],
+  [
+   "Germany",
+   "de",
+   "Berlin",
+   "Europe",
+   51.2,
+   10.4,
+   5,
+   1,
+   []
+  ],
+  [
+   "Denmark",
+   "dk",
+   "Copenhagen",
+   "Europe",
+   56.3,
+   9.5,
+   6,
+   null,
+   []
+  ],
+  [
+   "Estonia",
+   "ee",
+   "Tallinn",
+   "Europe",
+   58.6,
+   25,
+   6,
+   0,
+   []
+  ],
+  [
+   "France",
+   "fr",
+   "Paris",
+   "Europe",
+   46.6,
+   2.2,
+   5,
+   1,
+   []
+  ],
+  [
+   "Finland",
+   "fi",
+   "Helsinki",
+   "Europe",
+   64.9,
+   26,
+   4,
+   0,
+   []
+  ],
+  [
+   "Greece",
+   "gr",
+   "Athens",
+   "Europe",
+   39.1,
+   22,
+   6,
+   0,
+   []
+  ],
+  [
+   "Ghana",
+   "gh",
+   "Accra",
+   "Africa",
+   7.9,
+   -1,
+   6,
+   1,
+   []
+  ],
+  [
+   "Iceland",
+   "is",
+   "Reykjavík",
+   "Europe",
+   64.9,
+   -19,
+   5,
+   0,
+   []
+  ],
+  [
+   "Italy",
+   "it",
+   "Rome",
+   "Europe",
+   42.5,
+   12.5,
+   5,
+   null,
+   []
+  ],
+  [
+   "India",
+   "in",
+   "New Delhi",
+   "Asia",
+   21,
+   78.9,
+   4,
+   0,
+   []
+  ],
+  [
+   "Ireland",
+   "ie",
+   "Dublin",
+   "Europe",
+   53.4,
+   -8.2,
+   6,
+   null,
+   []
+  ],
+  [
+   "Japan",
+   "jp",
+   "Tokyo",
+   "Asia",
+   36.2,
+   138.3,
+   4,
+   1,
+   []
+  ],
+  [
+   "Jordan",
+   "jo",
+   "Amman",
+   "Asia",
+   31.2,
+   36.5,
+   6,
+   1,
+   []
+  ],
+  [
+   "Canada",
+   "ca",
+   "Ottawa",
+   "North America",
+   56.1,
+   -106.3,
+   3,
+   1,
+   []
+  ],
+  [
+   "Kenya",
+   "ke",
+   "Nairobi",
+   "Africa",
+   0,
+   37.9,
+   5,
+   0,
+   []
+  ],
+  [
+   "Croatia",
+   "hr",
+   "Zagreb",
+   "Europe",
+   45.1,
+   15.2,
+   6,
+   1,
+   []
+  ],
+  [
+   "Colombia",
+   "co",
+   "Bogotá",
+   "South America",
+   4.6,
+   -74.3,
+   5,
+   1,
+   []
+  ],
+  [
+   "Lebanon",
+   "lb",
+   "Beirut",
+   "Asia",
+   33.9,
+   35.9,
+   8,
+   0,
+   []
+  ],
+  [
+   "Luxembourg",
+   "lu",
+   "Luxembourg",
+   "Europe",
+   49.8,
+   6.1,
+   8,
+   0,
+   []
+  ],
+  [
+   "Mexico",
+   "mx",
+   "Mexico City",
+   "North America",
+   23.6,
+   -102.6,
+   4,
+   1,
+   []
+  ],
+  [
+   "Morocco",
+   "ma",
+   "Rabat",
+   "Africa",
+   31.8,
+   -7.1,
+   5,
+   1,
+   []
+  ],
+  [
+   "Norway",
+   "no",
+   "Oslo",
+   "Europe",
+   64.5,
+   11.5,
+   4,
+   1,
+   []
+  ],
+  [
+   "Netherlands",
+   "nl",
+   "Amsterdam",
+   "Europe",
+   52.1,
+   5.3,
+   7,
+   1,
+   [
+    "holland"
+   ]
+  ],
+  [
+   "New Zealand",
+   "nz",
+   "Wellington",
+   "Australia",
+   -41,
+   174,
+   5,
+   1,
+   []
+  ],
+  [
+   "Austria",
+   "at",
+   "Vienna",
+   "Europe",
+   47.5,
+   14.6,
+   6,
+   1,
+   []
+  ],
+  [
+   "Portugal",
+   "pt",
+   "Lisbon",
+   "Europe",
+   39.4,
+   -8.2,
+   6,
+   1,
+   []
+  ],
+  [
+   "Poland",
+   "pl",
+   "Warsaw",
+   "Europe",
+   51.9,
+   19.1,
+   5,
+   null,
+   []
+  ],
+  [
+   "Russia",
+   "ru",
+   "Moscow",
+   "Europe",
+   61.5,
+   90,
+   2,
+   0,
+   []
+  ],
+  [
+   "Switzerland",
+   "ch",
+   "Bern",
+   "Europe",
+   46.8,
+   8.2,
+   7,
+   1,
+   []
+  ],
+  [
+   "Spain",
+   "es",
+   "Madrid",
+   "Europe",
+   40.5,
+   -3.7,
+   5,
+   1,
+   []
+  ],
+  [
+   "Syria",
+   "sy",
+   "Damascus",
+   "Asia",
+   34.8,
+   39,
+   6,
+   0,
+   []
+  ],
+  [
+   "Sweden",
+   "se",
+   "Stockholm",
+   "Europe",
+   62,
+   15,
+   4,
+   null,
+   []
+  ],
+  [
+   "Turkey",
+   "tr",
+   "Ankara",
+   "Asia",
+   39,
+   35.2,
+   5,
+   null,
+   [
+    "turkiye"
+   ]
+  ],
+  [
+   "Tunisia",
+   "tn",
+   "Tunis",
+   "Africa",
+   34,
+   9.5,
+   6,
+   1,
+   []
+  ],
+  [
+   "Thailand",
+   "th",
+   "Bangkok",
+   "Asia",
+   15.9,
+   100.9,
+   5,
+   0,
+   []
+  ],
+  [
+   "USA",
+   "us",
+   "Washington",
+   "North America",
+   39.8,
+   -98.6,
+   3,
+   1,
+   [
+    "america",
+    "united states",
+    "u s a"
+   ]
+  ],
+  [
+   "Ukraine",
+   "ua",
+   "Kyiv",
+   "Europe",
+   48.4,
+   31.2,
+   5,
+   null,
+   []
+  ],
+  [
+   "Hungary",
+   "hu",
+   "Budapest",
+   "Europe",
+   47.2,
+   19.5,
+   6,
+   null,
+   []
+  ],
+  [
+   "Vietnam",
+   "vn",
+   "Hanoi",
+   "Asia",
+   14.1,
+   108.3,
+   5,
+   0,
+   []
+  ],
+  [
+   "Cyprus",
+   "cy",
+   "Nicosia",
+   "Europe",
+   35.1,
+   33.4,
+   8,
+   0,
+   []
+  ]
+ ],
+ "RG_WORDS": "Mum👩 Dad👨 Nan👵 Grandad👴 baby👶 boy👦 girl👧 brother👦 sister👧 friend🧒 dog🐶 cat🐱 pig🐷 cow🐮 hen🐔 duck🦆 fish🐟 bird🐦 sheep🐑 lion🦁 apple🍎 bread🍞 milk🥛 egg🥚 cheese🧀 banana🍌 water💧 juice🧃 cake🍰 jam🍓 head🙂 hand✋ foot🦶 eye👁️ nose👃 mouth👄 ear👂 tummy🫃 leg🦵 hair💇 ball⚽ doll🪆 teddy🧸 book📖 pen🖊️ block🧱 kite🪁 rocket🚀 robot🤖 dice🎲 house🏠 door🚪 bed🛏️ table🪑 chair🪑 lamp💡 window🪟 roof🏡 bath🛁 sofa🛋️ car🚗 bus🚌 train🚂 bike🚲 ship🚢 plane✈️ tractor🚜 taxi🚕 digger🏗️ scooter🛴 sun☀️ moon🌙 star⭐ tree🌳 flower🌸 rain🌧️ snow❄️ cloud☁️ hill⛰️ sea🌊",
+ "LETTER_HEAR": {
+  "A": [
+   "a",
+   "ay",
+   "eh",
+   "hey"
+  ],
+  "B": [
+   "b",
+   "bee",
+   "be"
+  ],
+  "C": [
+   "c",
+   "see",
+   "sea",
+   "she"
+  ],
+  "D": [
+   "d",
+   "dee",
+   "the"
+  ],
+  "E": [
+   "e",
+   "ee"
+  ],
+  "F": [
+   "f",
+   "ef",
+   "eff"
+  ],
+  "G": [
+   "g",
+   "gee",
+   "jee"
+  ],
+  "H": [
+   "h",
+   "aitch",
+   "age",
+   "each"
+  ],
+  "I": [
+   "i",
+   "eye",
+   "aye"
+  ],
+  "J": [
+   "j",
+   "jay"
+  ],
+  "K": [
+   "k",
+   "kay",
+   "ok",
+   "okay"
+  ],
+  "L": [
+   "l",
+   "el",
+   "ell",
+   "elle"
+  ],
+  "M": [
+   "m",
+   "em",
+   "um"
+  ],
+  "N": [
+   "n",
+   "en",
+   "and",
+   "in"
+  ],
+  "O": [
+   "o",
+   "oh",
+   "owe"
+  ],
+  "P": [
+   "p",
+   "pee",
+   "pea"
+  ],
+  "Q": [
+   "q",
+   "cue",
+   "queue",
+   "kyu"
+  ],
+  "R": [
+   "r",
+   "are",
+   "ar",
+   "our"
+  ],
+  "S": [
+   "s",
+   "es",
+   "ess",
+   "yes"
+  ],
+  "T": [
+   "t",
+   "tea",
+   "tee"
+  ],
+  "U": [
+   "u",
+   "you",
+   "yu"
+  ],
+  "V": [
+   "v",
+   "vee",
+   "we"
+  ],
+  "W": [
+   "w",
+   "double you",
+   "double u"
+  ],
+  "X": [
+   "x",
+   "ex",
+   "ax"
+  ],
+  "Y": [
+   "y",
+   "why",
+   "wife"
+  ],
+  "Z": [
+   "z",
+   "zee",
+   "zed"
+  ]
+ },
+ "LERNPLAN": {
+  "_info": "Lernplan: Stufe 0 Laute, Stufe 1 Themenpakete + Sätze. Stufen 2–4 sind ein Vorschlag (vorschlag-stufen-2-4-en.json) und noch nicht aktiv.",
+  "themen": [
+   {
+    "id": "family",
+    "name": "Family",
+    "bild": "👨‍👩‍👧"
+   },
+   {
+    "id": "animals",
+    "name": "Animals",
+    "bild": "🐾"
+   },
+   {
+    "id": "food",
+    "name": "Food",
+    "bild": "🍎"
+   },
+   {
+    "id": "body",
+    "name": "Body",
+    "bild": "🧍"
+   },
+   {
+    "id": "colours",
+    "name": "Colours",
+    "bild": "🎨"
+   },
+   {
+    "id": "toys",
+    "name": "Toys",
+    "bild": "🧸"
+   },
+   {
+    "id": "home",
+    "name": "Home",
+    "bild": "🏠"
+   },
+   {
+    "id": "vehicles",
+    "name": "Vehicles",
+    "bild": "🚗"
+   },
+   {
+    "id": "nature",
+    "name": "Nature",
+    "bild": "🌳"
+   },
+   {
+    "id": "actions",
+    "name": "Things I do",
+    "bild": "🏃"
+   }
+  ],
+  "eintraege": [
+   {
+    "id": "L-S",
+    "w": "S",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "S",
+    "bild": "🔤",
+    "wie": "sun",
+    "audio": "audio/en/laut-s.mp3",
+    "rang": 0
+   },
+   {
+    "id": "L-A",
+    "w": "A",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "A",
+    "bild": "🔤",
+    "wie": "apple",
+    "audio": "audio/en/laut-a.mp3",
+    "rang": 1
+   },
+   {
+    "id": "L-T",
+    "w": "T",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "T",
+    "bild": "🔤",
+    "wie": "tiger",
+    "audio": "audio/en/laut-t.mp3",
+    "rang": 2
+   },
+   {
+    "id": "L-P",
+    "w": "P",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "P",
+    "bild": "🔤",
+    "wie": "pig",
+    "audio": "audio/en/laut-p.mp3",
+    "rang": 3
+   },
+   {
+    "id": "L-I",
+    "w": "I",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "I",
+    "bild": "🔤",
+    "wie": "igloo",
+    "audio": "audio/en/laut-i.mp3",
+    "rang": 4
+   },
+   {
+    "id": "L-N",
+    "w": "N",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "N",
+    "bild": "🔤",
+    "wie": "nose",
+    "audio": "audio/en/laut-n.mp3",
+    "rang": 5
+   },
+   {
+    "id": "L-M",
+    "w": "M",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "M",
+    "bild": "🔤",
+    "wie": "moon",
+    "audio": "audio/en/laut-m.mp3",
+    "rang": 6
+   },
+   {
+    "id": "L-D",
+    "w": "D",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "D",
+    "bild": "🔤",
+    "wie": "dog",
+    "audio": "audio/en/laut-d.mp3",
+    "rang": 7
+   },
+   {
+    "id": "L-G",
+    "w": "G",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "G",
+    "bild": "🔤",
+    "wie": "goat",
+    "audio": "audio/en/laut-g.mp3",
+    "rang": 8
+   },
+   {
+    "id": "L-O",
+    "w": "O",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "O",
+    "bild": "🔤",
+    "wie": "orange",
+    "audio": "audio/en/laut-o.mp3",
+    "rang": 9
+   },
+   {
+    "id": "L-C",
+    "w": "C",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "C",
+    "bild": "🔤",
+    "wie": "cat",
+    "audio": "audio/en/laut-c.mp3",
+    "rang": 10
+   },
+   {
+    "id": "L-K",
+    "w": "K",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "K",
+    "bild": "🔤",
+    "wie": "kite",
+    "audio": "audio/en/laut-k.mp3",
+    "rang": 11
+   },
+   {
+    "id": "L-E",
+    "w": "E",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "E",
+    "bild": "🔤",
+    "wie": "egg",
+    "audio": "audio/en/laut-e.mp3",
+    "rang": 12
+   },
+   {
+    "id": "L-U",
+    "w": "U",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "U",
+    "bild": "🔤",
+    "wie": "umbrella",
+    "audio": "audio/en/laut-u.mp3",
+    "rang": 13
+   },
+   {
+    "id": "L-R",
+    "w": "R",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "R",
+    "bild": "🔤",
+    "wie": "rocket",
+    "audio": "audio/en/laut-r.mp3",
+    "rang": 14
+   },
+   {
+    "id": "L-H",
+    "w": "H",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "H",
+    "bild": "🔤",
+    "wie": "hat",
+    "audio": "audio/en/laut-h.mp3",
+    "rang": 15
+   },
+   {
+    "id": "L-B",
+    "w": "B",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "B",
+    "bild": "🔤",
+    "wie": "ball",
+    "audio": "audio/en/laut-b.mp3",
+    "rang": 16
+   },
+   {
+    "id": "L-F",
+    "w": "F",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "F",
+    "bild": "🔤",
+    "wie": "fish",
+    "audio": "audio/en/laut-f.mp3",
+    "rang": 17
+   },
+   {
+    "id": "L-L",
+    "w": "L",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "L",
+    "bild": "🔤",
+    "wie": "lion",
+    "audio": "audio/en/laut-l.mp3",
+    "rang": 18
+   },
+   {
+    "id": "L-J",
+    "w": "J",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "J",
+    "bild": "🔤",
+    "wie": "jam",
+    "audio": "audio/en/laut-j.mp3",
+    "rang": 19
+   },
+   {
+    "id": "L-V",
+    "w": "V",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "V",
+    "bild": "🔤",
+    "wie": "van",
+    "audio": "audio/en/laut-v.mp3",
+    "rang": 20
+   },
+   {
+    "id": "L-W",
+    "w": "W",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "W",
+    "bild": "🔤",
+    "wie": "whale",
+    "audio": "audio/en/laut-w.mp3",
+    "rang": 21
+   },
+   {
+    "id": "L-X",
+    "w": "X",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "X",
+    "bild": "🔤",
+    "wie": "x-ray",
+    "audio": "audio/en/laut-x.mp3",
+    "rang": 22
+   },
+   {
+    "id": "L-Y",
+    "w": "Y",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "Y",
+    "bild": "🔤",
+    "wie": "yo-yo",
+    "audio": "audio/en/laut-y.mp3",
+    "rang": 23
+   },
+   {
+    "id": "L-Z",
+    "w": "Z",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "Z",
+    "bild": "🔤",
+    "wie": "zebra",
+    "audio": "audio/en/laut-z.mp3",
+    "rang": 24
+   },
+   {
+    "id": "L-Q",
+    "w": "Q",
+    "stufe": 0,
+    "thema": "laute",
+    "silben": "Q",
+    "bild": "🔤",
+    "wie": "queen",
+    "audio": "audio/en/laut-q.mp3",
+    "rang": 25
+   },
+   {
+    "id": "W-mum",
+    "w": "Mum",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "Mum",
+    "bild": "👩",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-mum.mp3",
+    "rang": 0
+   },
+   {
+    "id": "W-dad",
+    "w": "Dad",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "Dad",
+    "bild": "👨",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-dad.mp3",
+    "rang": 1
+   },
+   {
+    "id": "W-nan",
+    "w": "Nan",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "Nan",
+    "bild": "👵",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-nan.mp3",
+    "rang": 2
+   },
+   {
+    "id": "W-grandad",
+    "w": "Grandad",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "Grand-dad",
+    "bild": "👴",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-grandad.mp3",
+    "rang": 3
+   },
+   {
+    "id": "W-baby",
+    "w": "baby",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "ba-by",
+    "bild": "👶",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-baby.mp3",
+    "rang": 4
+   },
+   {
+    "id": "W-boy",
+    "w": "boy",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "boy",
+    "bild": "👦",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-boy.mp3",
+    "rang": 5
+   },
+   {
+    "id": "W-girl",
+    "w": "girl",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "girl",
+    "bild": "👧",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-girl.mp3",
+    "rang": 6
+   },
+   {
+    "id": "W-brother",
+    "w": "brother",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "broth-er",
+    "bild": "👦",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-brother.mp3",
+    "rang": 7
+   },
+   {
+    "id": "W-sister",
+    "w": "sister",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "sis-ter",
+    "bild": "👧",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-sister.mp3",
+    "rang": 8
+   },
+   {
+    "id": "W-friend",
+    "w": "friend",
+    "stufe": 1,
+    "thema": "family",
+    "silben": "friend",
+    "bild": "🧒",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-friend.mp3",
+    "rang": 9
+   },
+   {
+    "id": "W-dog",
+    "w": "dog",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "dog",
+    "bild": "🐶",
+    "fx": "Woof woof!",
+    "anim": "hop",
+    "audio": "audio/en/w-dog.mp3",
+    "rang": 10
+   },
+   {
+    "id": "W-cat",
+    "w": "cat",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "cat",
+    "bild": "🐱",
+    "fx": "Meow!",
+    "anim": "hop",
+    "audio": "audio/en/w-cat.mp3",
+    "rang": 11
+   },
+   {
+    "id": "W-pig",
+    "w": "pig",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "pig",
+    "bild": "🐷",
+    "fx": "Oink oink!",
+    "anim": "hop",
+    "audio": "audio/en/w-pig.mp3",
+    "rang": 12
+   },
+   {
+    "id": "W-cow",
+    "w": "cow",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "cow",
+    "bild": "🐮",
+    "fx": "Moo!",
+    "anim": "hop",
+    "audio": "audio/en/w-cow.mp3",
+    "rang": 13
+   },
+   {
+    "id": "W-hen",
+    "w": "hen",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "hen",
+    "bild": "🐔",
+    "fx": "Cluck cluck!",
+    "anim": "hop",
+    "audio": "audio/en/w-hen.mp3",
+    "rang": 14
+   },
+   {
+    "id": "W-duck",
+    "w": "duck",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "duck",
+    "bild": "🦆",
+    "fx": "Quack quack!",
+    "anim": "hop",
+    "audio": "audio/en/w-duck.mp3",
+    "rang": 15
+   },
+   {
+    "id": "W-fish",
+    "w": "fish",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "fish",
+    "bild": "🐟",
+    "fx": "Blub blub!",
+    "anim": "hop",
+    "audio": "audio/en/w-fish.mp3",
+    "rang": 16
+   },
+   {
+    "id": "W-bird",
+    "w": "bird",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "bird",
+    "bild": "🐦",
+    "fx": "Tweet tweet!",
+    "anim": "hop",
+    "audio": "audio/en/w-bird.mp3",
+    "rang": 17
+   },
+   {
+    "id": "W-sheep",
+    "w": "sheep",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "sheep",
+    "bild": "🐑",
+    "fx": "Baa!",
+    "anim": "hop",
+    "audio": "audio/en/w-sheep.mp3",
+    "rang": 18
+   },
+   {
+    "id": "W-lion",
+    "w": "lion",
+    "stufe": 1,
+    "thema": "animals",
+    "silben": "li-on",
+    "bild": "🦁",
+    "fx": "Roar!",
+    "anim": "hop",
+    "audio": "audio/en/w-lion.mp3",
+    "rang": 19
+   },
+   {
+    "id": "W-apple",
+    "w": "apple",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "ap-ple",
+    "bild": "🍎",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-apple.mp3",
+    "rang": 20
+   },
+   {
+    "id": "W-bread",
+    "w": "bread",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "bread",
+    "bild": "🍞",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-bread.mp3",
+    "rang": 21
+   },
+   {
+    "id": "W-milk",
+    "w": "milk",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "milk",
+    "bild": "🥛",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-milk.mp3",
+    "rang": 22
+   },
+   {
+    "id": "W-egg",
+    "w": "egg",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "egg",
+    "bild": "🥚",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-egg.mp3",
+    "rang": 23
+   },
+   {
+    "id": "W-cheese",
+    "w": "cheese",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "cheese",
+    "bild": "🧀",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-cheese.mp3",
+    "rang": 24
+   },
+   {
+    "id": "W-banana",
+    "w": "banana",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "ba-na-na",
+    "bild": "🍌",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-banana.mp3",
+    "rang": 25
+   },
+   {
+    "id": "W-water",
+    "w": "water",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "wa-ter",
+    "bild": "💧",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-water.mp3",
+    "rang": 26
+   },
+   {
+    "id": "W-juice",
+    "w": "juice",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "juice",
+    "bild": "🧃",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-juice.mp3",
+    "rang": 27
+   },
+   {
+    "id": "W-cake",
+    "w": "cake",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "cake",
+    "bild": "🍰",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-cake.mp3",
+    "rang": 28
+   },
+   {
+    "id": "W-jam",
+    "w": "jam",
+    "stufe": 1,
+    "thema": "food",
+    "silben": "jam",
+    "bild": "🍓",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-jam.mp3",
+    "rang": 29
+   },
+   {
+    "id": "W-head",
+    "w": "head",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "head",
+    "bild": "🙂",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-head.mp3",
+    "rang": 30
+   },
+   {
+    "id": "W-hand",
+    "w": "hand",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "hand",
+    "bild": "✋",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-hand.mp3",
+    "rang": 31
+   },
+   {
+    "id": "W-foot",
+    "w": "foot",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "foot",
+    "bild": "🦶",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-foot.mp3",
+    "rang": 32
+   },
+   {
+    "id": "W-eye",
+    "w": "eye",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "eye",
+    "bild": "👁️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-eye.mp3",
+    "rang": 33
+   },
+   {
+    "id": "W-nose",
+    "w": "nose",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "nose",
+    "bild": "👃",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-nose.mp3",
+    "rang": 34
+   },
+   {
+    "id": "W-mouth",
+    "w": "mouth",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "mouth",
+    "bild": "👄",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-mouth.mp3",
+    "rang": 35
+   },
+   {
+    "id": "W-ear",
+    "w": "ear",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "ear",
+    "bild": "👂",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-ear.mp3",
+    "rang": 36
+   },
+   {
+    "id": "W-tummy",
+    "w": "tummy",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "tum-my",
+    "bild": "🫃",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-tummy.mp3",
+    "rang": 37
+   },
+   {
+    "id": "W-leg",
+    "w": "leg",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "leg",
+    "bild": "🦵",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-leg.mp3",
+    "rang": 38
+   },
+   {
+    "id": "W-hair",
+    "w": "hair",
+    "stufe": 1,
+    "thema": "body",
+    "silben": "hair",
+    "bild": "💇",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-hair.mp3",
+    "rang": 39
+   },
+   {
+    "id": "W-red",
+    "w": "red",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "red",
+    "bild": "🔴",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-red.mp3",
+    "rang": 40
+   },
+   {
+    "id": "W-blue",
+    "w": "blue",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "blue",
+    "bild": "🔵",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-blue.mp3",
+    "rang": 41
+   },
+   {
+    "id": "W-yellow",
+    "w": "yellow",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "yel-low",
+    "bild": "🟡",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-yellow.mp3",
+    "rang": 42
+   },
+   {
+    "id": "W-green",
+    "w": "green",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "green",
+    "bild": "🟢",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-green.mp3",
+    "rang": 43
+   },
+   {
+    "id": "W-white",
+    "w": "white",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "white",
+    "bild": "⚪",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-white.mp3",
+    "rang": 44
+   },
+   {
+    "id": "W-black",
+    "w": "black",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "black",
+    "bild": "⚫",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-black.mp3",
+    "rang": 45
+   },
+   {
+    "id": "W-pink",
+    "w": "pink",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "pink",
+    "bild": "🌸",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-pink.mp3",
+    "rang": 46
+   },
+   {
+    "id": "W-purple",
+    "w": "purple",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "pur-ple",
+    "bild": "🟣",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-purple.mp3",
+    "rang": 47
+   },
+   {
+    "id": "W-orange",
+    "w": "orange",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "or-ange",
+    "bild": "🟠",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-orange.mp3",
+    "rang": 48
+   },
+   {
+    "id": "W-brown",
+    "w": "brown",
+    "stufe": 1,
+    "thema": "colours",
+    "silben": "brown",
+    "bild": "🟤",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-brown.mp3",
+    "rang": 49
+   },
+   {
+    "id": "W-ball",
+    "w": "ball",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "ball",
+    "bild": "⚽",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-ball.mp3",
+    "rang": 50
+   },
+   {
+    "id": "W-doll",
+    "w": "doll",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "doll",
+    "bild": "🪆",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-doll.mp3",
+    "rang": 51
+   },
+   {
+    "id": "W-teddy",
+    "w": "teddy",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "ted-dy",
+    "bild": "🧸",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-teddy.mp3",
+    "rang": 52
+   },
+   {
+    "id": "W-book",
+    "w": "book",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "book",
+    "bild": "📖",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-book.mp3",
+    "rang": 53
+   },
+   {
+    "id": "W-pen",
+    "w": "pen",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "pen",
+    "bild": "🖊️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-pen.mp3",
+    "rang": 54
+   },
+   {
+    "id": "W-block",
+    "w": "block",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "block",
+    "bild": "🧱",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-block.mp3",
+    "rang": 55
+   },
+   {
+    "id": "W-kite",
+    "w": "kite",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "kite",
+    "bild": "🪁",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-kite.mp3",
+    "rang": 56
+   },
+   {
+    "id": "W-rocket",
+    "w": "rocket",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "rock-et",
+    "bild": "🚀",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-rocket.mp3",
+    "rang": 57
+   },
+   {
+    "id": "W-robot",
+    "w": "robot",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "ro-bot",
+    "bild": "🤖",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-robot.mp3",
+    "rang": 58
+   },
+   {
+    "id": "W-dice",
+    "w": "dice",
+    "stufe": 1,
+    "thema": "toys",
+    "silben": "dice",
+    "bild": "🎲",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-dice.mp3",
+    "rang": 59
+   },
+   {
+    "id": "W-house",
+    "w": "house",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "house",
+    "bild": "🏠",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-house.mp3",
+    "rang": 60
+   },
+   {
+    "id": "W-door",
+    "w": "door",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "door",
+    "bild": "🚪",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-door.mp3",
+    "rang": 61
+   },
+   {
+    "id": "W-bed",
+    "w": "bed",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "bed",
+    "bild": "🛏️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-bed.mp3",
+    "rang": 62
+   },
+   {
+    "id": "W-table",
+    "w": "table",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "ta-ble",
+    "bild": "🪑",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-table.mp3",
+    "rang": 63
+   },
+   {
+    "id": "W-chair",
+    "w": "chair",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "chair",
+    "bild": "🪑",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-chair.mp3",
+    "rang": 64
+   },
+   {
+    "id": "W-lamp",
+    "w": "lamp",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "lamp",
+    "bild": "💡",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-lamp.mp3",
+    "rang": 65
+   },
+   {
+    "id": "W-window",
+    "w": "window",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "win-dow",
+    "bild": "🪟",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-window.mp3",
+    "rang": 66
+   },
+   {
+    "id": "W-roof",
+    "w": "roof",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "roof",
+    "bild": "🏡",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-roof.mp3",
+    "rang": 67
+   },
+   {
+    "id": "W-bath",
+    "w": "bath",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "bath",
+    "bild": "🛁",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-bath.mp3",
+    "rang": 68
+   },
+   {
+    "id": "W-sofa",
+    "w": "sofa",
+    "stufe": 1,
+    "thema": "home",
+    "silben": "so-fa",
+    "bild": "🛋️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-sofa.mp3",
+    "rang": 69
+   },
+   {
+    "id": "W-car",
+    "w": "car",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "car",
+    "bild": "🚗",
+    "fx": "Vroom vroom!",
+    "anim": "drive",
+    "audio": "audio/en/w-car.mp3",
+    "rang": 70
+   },
+   {
+    "id": "W-bus",
+    "w": "bus",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "bus",
+    "bild": "🚌",
+    "fx": "Beep beep!",
+    "anim": "drive",
+    "audio": "audio/en/w-bus.mp3",
+    "rang": 71
+   },
+   {
+    "id": "W-train",
+    "w": "train",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "train",
+    "bild": "🚂",
+    "fx": "Choo choo!",
+    "anim": "drive",
+    "audio": "audio/en/w-train.mp3",
+    "rang": 72
+   },
+   {
+    "id": "W-bike",
+    "w": "bike",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "bike",
+    "bild": "🚲",
+    "fx": "Ring ring!",
+    "anim": "drive",
+    "audio": "audio/en/w-bike.mp3",
+    "rang": 73
+   },
+   {
+    "id": "W-ship",
+    "w": "ship",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "ship",
+    "bild": "🚢",
+    "fx": "Toot toot!",
+    "anim": "drive",
+    "audio": "audio/en/w-ship.mp3",
+    "rang": 74
+   },
+   {
+    "id": "W-plane",
+    "w": "plane",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "plane",
+    "bild": "✈️",
+    "fx": "Whoosh!",
+    "anim": "drive",
+    "audio": "audio/en/w-plane.mp3",
+    "rang": 75
+   },
+   {
+    "id": "W-tractor",
+    "w": "tractor",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "trac-tor",
+    "bild": "🚜",
+    "fx": "Chug chug!",
+    "anim": "drive",
+    "audio": "audio/en/w-tractor.mp3",
+    "rang": 76
+   },
+   {
+    "id": "W-taxi",
+    "w": "taxi",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "tax-i",
+    "bild": "🚕",
+    "fx": "Honk honk!",
+    "anim": "drive",
+    "audio": "audio/en/w-taxi.mp3",
+    "rang": 77
+   },
+   {
+    "id": "W-digger",
+    "w": "digger",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "dig-ger",
+    "bild": "🏗️",
+    "fx": "Rumble!",
+    "anim": "drive",
+    "audio": "audio/en/w-digger.mp3",
+    "rang": 78
+   },
+   {
+    "id": "W-scooter",
+    "w": "scooter",
+    "stufe": 1,
+    "thema": "vehicles",
+    "silben": "scoo-ter",
+    "bild": "🛴",
+    "fx": "Zoom!",
+    "anim": "drive",
+    "audio": "audio/en/w-scooter.mp3",
+    "rang": 79
+   },
+   {
+    "id": "W-sun",
+    "w": "sun",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "sun",
+    "bild": "☀️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-sun.mp3",
+    "rang": 80
+   },
+   {
+    "id": "W-moon",
+    "w": "moon",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "moon",
+    "bild": "🌙",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-moon.mp3",
+    "rang": 81
+   },
+   {
+    "id": "W-star",
+    "w": "star",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "star",
+    "bild": "⭐",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-star.mp3",
+    "rang": 82
+   },
+   {
+    "id": "W-tree",
+    "w": "tree",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "tree",
+    "bild": "🌳",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-tree.mp3",
+    "rang": 83
+   },
+   {
+    "id": "W-flower",
+    "w": "flower",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "flow-er",
+    "bild": "🌸",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-flower.mp3",
+    "rang": 84
+   },
+   {
+    "id": "W-rain",
+    "w": "rain",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "rain",
+    "bild": "🌧️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-rain.mp3",
+    "rang": 85
+   },
+   {
+    "id": "W-snow",
+    "w": "snow",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "snow",
+    "bild": "❄️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-snow.mp3",
+    "rang": 86
+   },
+   {
+    "id": "W-cloud",
+    "w": "cloud",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "cloud",
+    "bild": "☁️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-cloud.mp3",
+    "rang": 87
+   },
+   {
+    "id": "W-hill",
+    "w": "hill",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "hill",
+    "bild": "⛰️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-hill.mp3",
+    "rang": 88
+   },
+   {
+    "id": "W-sea",
+    "w": "sea",
+    "stufe": 1,
+    "thema": "nature",
+    "silben": "sea",
+    "bild": "🌊",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-sea.mp3",
+    "rang": 89
+   },
+   {
+    "id": "W-eat",
+    "w": "eat",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "eat",
+    "bild": "🍽️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-eat.mp3",
+    "rang": 90
+   },
+   {
+    "id": "W-drink",
+    "w": "drink",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "drink",
+    "bild": "🥤",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-drink.mp3",
+    "rang": 91
+   },
+   {
+    "id": "W-sleep",
+    "w": "sleep",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "sleep",
+    "bild": "😴",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-sleep.mp3",
+    "rang": 92
+   },
+   {
+    "id": "W-play",
+    "w": "play",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "play",
+    "bild": "🧩",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-play.mp3",
+    "rang": 93
+   },
+   {
+    "id": "W-run",
+    "w": "run",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "run",
+    "bild": "🏃",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-run.mp3",
+    "rang": 94
+   },
+   {
+    "id": "W-laugh",
+    "w": "laugh",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "laugh",
+    "bild": "😄",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-laugh.mp3",
+    "rang": 95
+   },
+   {
+    "id": "W-draw",
+    "w": "draw",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "draw",
+    "bild": "🖍️",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-draw.mp3",
+    "rang": 96
+   },
+   {
+    "id": "W-jump",
+    "w": "jump",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "jump",
+    "bild": "🦘",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-jump.mp3",
+    "rang": 97
+   },
+   {
+    "id": "W-sing",
+    "w": "sing",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "sing",
+    "bild": "🎤",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-sing.mp3",
+    "rang": 98
+   },
+   {
+    "id": "W-dance",
+    "w": "dance",
+    "stufe": 1,
+    "thema": "actions",
+    "silben": "dance",
+    "bild": "💃",
+    "fx": "",
+    "anim": "bounce",
+    "audio": "audio/en/w-dance.mp3",
+    "rang": 99
+   },
+   {
+    "id": "S-mum-is-happy",
+    "w": "Mum is happy.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "😄",
+    "audio": "audio/en/s-mum-is-happy.mp3",
+    "rang": 100
+   },
+   {
+    "id": "S-the-dog-can-jump",
+    "w": "The dog can jump.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "🐶",
+    "audio": "audio/en/s-the-dog-can-jump.mp3",
+    "rang": 101
+   },
+   {
+    "id": "S-i-eat-an-apple",
+    "w": "I eat an apple.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "🍎",
+    "audio": "audio/en/s-i-eat-an-apple.mp3",
+    "rang": 102
+   },
+   {
+    "id": "S-the-car-is-red",
+    "w": "The car is red.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "🚗",
+    "audio": "audio/en/s-the-car-is-red.mp3",
+    "rang": 103
+   },
+   {
+    "id": "S-dad-reads-a-book",
+    "w": "Dad reads a book.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "📖",
+    "audio": "audio/en/s-dad-reads-a-book.mp3",
+    "rang": 104
+   },
+   {
+    "id": "S-the-sun-is-hot",
+    "w": "The sun is hot.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "☀️",
+    "audio": "audio/en/s-the-sun-is-hot.mp3",
+    "rang": 105
+   },
+   {
+    "id": "S-i-drink-milk",
+    "w": "I drink milk.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "🥛",
+    "audio": "audio/en/s-i-drink-milk.mp3",
+    "rang": 106
+   },
+   {
+    "id": "S-the-cat-is-asleep",
+    "w": "The cat is asleep.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "🐱",
+    "audio": "audio/en/s-the-cat-is-asleep.mp3",
+    "rang": 107
+   },
+   {
+    "id": "S-we-play-ball",
+    "w": "We play ball.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "⚽",
+    "audio": "audio/en/s-we-play-ball.mp3",
+    "rang": 108
+   },
+   {
+    "id": "S-the-ball-is-blue",
+    "w": "The ball is blue.",
+    "stufe": 1,
+    "thema": "saetze",
+    "satz": true,
+    "bild": "🔵",
+    "audio": "audio/en/s-the-ball-is-blue.mp3",
+    "rang": 109
+   }
+  ]
+ }
+}
