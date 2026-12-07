@@ -156,7 +156,7 @@ gNodes.forEach((p, i) => { if (comp[i] === best && inside(p, 30)) { remap[i] = n
 const edgesOut = []; for (const e of gEdges) { const [a, b] = e.split(',').map(Number); if (remap[a] >= 0 && remap[b] >= 0) edgesOut.push(remap[a], remap[b]); }
 
 // Läden, Bank und Häuser in passende Gebäude legen (deterministisch).
-const SHOPS = ['autohaus', 'supermarkt', 'bank', 'kleiderladen', 'spielzeugladen', 'baeckerei', 'moebelhaus', 'tierhandlung', 'eisdiele', 'blumenladen', 'haus_stadthaus', 'haus_rheinvilla', 'haus_turmhaus'];
+const SHOPS = ['autohaus', 'supermarkt', 'bank', 'kleiderladen', 'spielzeugladen', 'baeckerei', 'moebelhaus', 'tierhandlung', 'eisdiele', 'blumenladen', 'haus_stadthaus', 'haus_rheinvilla', 'haus_turmhaus']; // Polizei, Pizzeria, Doppelgänger: tools/osm/orte-nachtragen.mjs
 function nearestRoadPoint(x, z, maxD) {
   let best = null;
   for (const r of roads) { if (r.w < 4.5) continue; for (let i = 1; i < r.p.length; i++) {

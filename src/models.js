@@ -297,6 +297,12 @@ export function artikel(a) {
     case 'brezel': { const b = new THREE.Mesh(G.tor, mat('#8b4513')); b.scale.set(0.5, 0.5, 0.5); b.position.y = 0.2; g.add(b); break; }
     case 'torte': C(mat('#f8c8dc'), 0.5, 0.25, 0.5, 0, 0.12, 0, g); C(mat('#fff'), 0.52, 0.05, 0.52, 0, 0.26, 0, g); for (let i = 0; i < 5; i++) { const an = i / 5 * 6.28; C(mat('#7fb3ff'), 0.03, 0.12, 0.03, Math.sin(an) * 0.15, 0.33, Math.cos(an) * 0.15, g); S(mat('#ffd43b', { e: '#ffb000' }), 0.04, 0.06, 0.04, Math.sin(an) * 0.15, 0.42, Math.cos(an) * 0.15, g); } break;
     case 'muffin': C(mat('#8e5b3a'), 0.18, 0.14, 0.18, 0, 0.07, 0, g); S(mat('#f8c8dc'), 0.22, 0.14, 0.22, 0, 0.16, 0, g); break;
+    case 'pizza': { C(mat('#e2b26b'), 0.42, 0.04, 0.42, 0, 0.02, 0, g); C(mat('#c0392b'), 0.38, 0.02, 0.38, 0, 0.05, 0, g); C(mat('#f7e7b4'), 0.3, 0.015, 0.3, 0, 0.065, 0, g);
+      for (let i = 0; i < 6; i++) { const an = i / 6 * 6.28; C(mat(farbe), 0.05, 0.02, 0.05, Math.cos(an) * 0.12, 0.08, Math.sin(an) * 0.12, g); } break; }
+    case 'pizzakarton': B(mat('#d9b98a'), 0.5, 0.08, 0.5, 0, 0.04, 0, g); B(mat('#c0392b'), 0.2, 0.005, 0.2, 0, 0.083, 0, g); break;
+    case 'klo': C(mat('#f4f6f7'), 0.22, 0.4, 0.26, 0, 0.2, 0, g); C(mat('#ecf0f1'), 0.26, 0.05, 0.3, 0, 0.42, 0, g); B(mat('#f4f6f7'), 0.4, 0.45, 0.16, 0, 0.6, -0.25, g); break;
+    case 'regal': B(mat(farbe), 1.6, 1.8, 0.4, 0, 0.9, 0, g); for (let i = 0; i < 4; i++) B(mat(['#c0392b', '#2980b9', '#27ae60', '#f39c12'][i]), 0.25, 0.3, 0.25, -0.5 + i * 0.32, 1.25, 0.05, g); break;
+    case 'teppich': { const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 2), mat(farbe)); m.rotation.x = -Math.PI / 2; m.position.y = 0.015; g.add(m); break; }
     case 'keks': C(mat('#b5651d'), 0.2, 0.04, 0.12, 0, 0.02, 0, g); break;
     case 'eis': K(mat('#e0b16f'), 0.14, 0.28, 0.14, 0, 0.14, 0, g).rotation.x = Math.PI; S(mat(farbe), 0.18, 0.18, 0.18, 0, 0.32, 0, g); break;
     case 'eisbecher': C(mat('#d6eaf8', { t: true, o: 0.7 }), 0.3, 0.2, 0.3, 0, 0.1, 0, g); S(mat('#ff8fab'), 0.14, 0.14, 0.14, -0.06, 0.25, 0, g); S(mat('#6f4e37'), 0.14, 0.14, 0.14, 0.06, 0.25, 0, g); S(mat('#fff3c4'), 0.14, 0.14, 0.14, 0, 0.32, 0.03, g); S(mat('#c0392b'), 0.05, 0.05, 0.05, 0, 0.42, 0.03, g); break;

@@ -30,6 +30,7 @@ jobs:
               (node tools/osm/fetch.mjs "$id" && node tools/osm/build-city.mjs "$id") 2>&1 | tee "tools/osm/log/$id.txt" || true
             fi
           done
+          node tools/osm/orte-nachtragen.mjs   # Polizei, Pizzeria, Doppelgänger (nur wenn noch nicht drin)
 
       - name: Rayans Stimme (Text-to-Speech, nur geänderte Sätze)
         env:
@@ -55,7 +56,7 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          for f in index.html 404.html sw.js precache.json manifest.webmanifest src vendor config data assets audio ryan adam kurzlinks; do
+          for f in index.html 404.html sw.js precache.json manifest.webmanifest src vendor config data assets audio ryan adam gast1 gast2 kurzlinks; do
             [ -e "$f" ] && cp -r "$f" _site/ || echo "fehlt: $f"
           done
           touch _site/.nojekyll

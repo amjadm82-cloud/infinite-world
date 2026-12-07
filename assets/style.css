@@ -119,3 +119,15 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; to
 #tempo-chip.zu-schnell { background: #c0392b; animation: hoert 0.5s infinite alternate; }
 .limit-schild { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #111; border: 5px solid #e74c3c; font-size: 18px; font-weight: 900; }
 .polizei-kopf { font-size: 72px; text-align: center; }
+
+/* Bauauftrag 2: Gefängnis, Job, Gesucht, Regeln, Lernen */
+#gefaengnis-chip, #job-chip, #gesucht-chip, #lern-chip { padding: 6px 14px; border-radius: 14px; font-weight: 800; font-size: 20px; width: fit-content; color: #fff; }
+#gefaengnis-chip { background: #2c3e50; font-size: 26px; }
+#job-chip { background: #c0392b; }
+#gesucht-chip { background: #8b1e1e; animation: hoert 0.8s infinite alternate; }
+#lern-chip { background: rgba(39,174,96,.9); cursor: pointer; }
+#gefaengnis-chip[hidden], #job-chip[hidden], #gesucht-chip[hidden], #lern-chip[hidden] { display: none; }
+.regel-liste { font-size: 20px; line-height: 1.6; margin: 10px 0; padding-inline-start: 28px; }
+.regel-icon { font-size: 24px; }
+.gruen-text { color: #1e8449; font-weight: 700; }
+.lern-wort { font-size: 44px; font-weight: 900; text-align: center; margin: 14px 0; letter-spacing: 1px; }

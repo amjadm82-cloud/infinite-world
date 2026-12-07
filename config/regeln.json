@@ -1,0 +1,20 @@
+{
+  "_info": "Ryans Regeln. Wer eine Regel bricht, kommt ins Gefängnis (keine Busse). gefaengnisMinuten = echte Minuten («ein Jahr»). wacheSchlaeftNachSekunden = nach so vielen Sekunden im Gefängnis schläft der Polizist ein und man kann hinausschleichen (Ryans Wunsch); 0 = nie (dann nur warten). schutzSekunden = so lange fängt die Polizei einen nach dem Gefängnis nicht.",
+  "polizeiAbKmh": 120,
+  "gefaengnisMinuten": 5,
+  "wacheSchlaeftNachSekunden": 180,
+  "schutzSekunden": 120,
+  "plakate": 14,
+  "regeln": [
+    { "nr": 1, "icon": "🚗", "text": { "de": "Keine Autos stehlen – vor allem keine Polizeiautos.", "en": "Don't steal cars – especially not police cars.", "ar": "لا تسرق السيارات، وخاصةً سيارات الشرطة." } },
+    { "nr": 2, "icon": "✋", "text": { "de": "Niemanden schlagen.", "en": "Don't hit anyone.", "ar": "لا تضرب أحداً." } },
+    { "nr": 3, "icon": "🚓", "text": { "de": "Nicht in die Polizeistation schleichen.", "en": "Don't sneak into the police station.", "ar": "لا تتسلل إلى مركز الشرطة." } },
+    { "nr": 4, "icon": "🔓", "text": { "de": "Keine anderen Gefangenen befreien.", "en": "Don't free other prisoners.", "ar": "لا تُطلق سراح السجناء الآخرين." } },
+    { "nr": 5, "icon": "📝", "text": { "de": "Keine falsche Anzeige bei der Polizei machen.", "en": "Don't make a false report to the police.", "ar": "لا تقدّم بلاغاً كاذباً للشرطة." } },
+    { "nr": 6, "icon": "🏎️", "text": { "de": "Nicht schneller als 120 km/h fahren. Sonst: Gefängnis!", "en": "Don't drive faster than 120 km/h. Otherwise: prison!", "ar": "لا تقد أسرع من ١٢٠ كم/س، وإلا: السجن!" } }
+  ],
+  "extra": {
+    "springen": { "de": "Springen ist immer erlaubt – so hoch du willst!", "en": "Jumping is always allowed – as high as you like!", "ar": "القفز مسموح دائماً، بأي ارتفاع تريد!" },
+    "zuhause": { "de": "Im eigenen Haus bist du immer sicher.", "en": "In your own house you are always safe.", "ar": "في بيتك أنت دائماً في أمان." }
+  }
+}

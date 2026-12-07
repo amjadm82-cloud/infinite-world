@@ -1,0 +1,177 @@
+// Ryans Regeln, Gefängnis («ein Jahr» = 5 echte Minuten, nachts), Hinausschleichen, «Gesucht»-Plakate.
+// Alles kindgerecht: Polizei nur mit Blaulicht und Einsperren, keine Gewalt.
+// Die Methoden werden in die Spiel-Klasse eingebaut (regelnEinbauen).
+import * as THREE from '../vendor/three.module.min.js';
+import { t, tn, getLang } from './i18n.js';
+import { $, el, panel, schliessePanel, toast, sprechblase, knopf } from './ui.js';
+import { sprich, sirene, SFX } from './sound.js';
+import { figur } from './models.js';
+
+const uhrText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+export function regelnEinbauen(Spiel, CFG) {
+  const P = Spiel.prototype;
+  const R = () => CFG.regeln;
+  const sag = (text, ms = 6000) => { sprechblase(text, ms); sprich(null, text); };
+
+  // ---------- Regel-Liste (bei Rayan) ----------
+  P.regelnPanel = function () {
+    const inhalt = el('div', {}, el('div', { class: 'info-zeile', style: 'font-size:18px' }, t('regeln_info')),
+      el('ol', { class: 'regel-liste' }, ...R().regeln.map(r => el('li', {}, el('span', { class: 'regel-icon' }, r.icon), ' ', tn(r.text)))),
+      el('div', { class: 'info-zeile gruen-text' }, '🦘 ' + tn(R().extra.springen)), el('div', { class: 'info-zeile gruen-text' }, '🏠 ' + tn(R().extra.zuhause)),
+      el('div', { class: 'knopf-reihe' }, knopf('🔊 ' + t('vorlesen'), () => sprich(null, R().regeln.map(r => r.nr + '. ' + tn(r.text)).join(' ')), 'blau')));
+    panel('📜 ' + t('regeln_titel'), inhalt);
+  };
+
+  // ---------- Regel gebrochen ----------
+  // sofort = Polizist steht daneben (in der Polizeistation) → gleich ins Gefängnis; sonst kommt das Polizeiauto
+  P.regelGebrochen = function (nr, sofort = false) {
+    if (this.stand.gefaengnis) return;
+    const r = R().regeln.find(x => x.nr === nr); const text = t('regel_gebrochen', { nr, x: tn(r?.text) });
+    if (sofort || this.wo === 'innen') { schliessePanel(); this.gefaengnisPanel({ art: 'regel', nr }); return; }
+    if (this.polizei.start({ art: 'regel', nr })) sag('🚓 ' + text); else if (!this.polizei.aktiv()) this.gefaengnisPanel({ art: 'regel', nr });
+  };
+
+  // Polizei hat einen erwischt: Regel → Gefängnis; rote Ampel bleibt wie bisher (kleine Busse)
+  P.gefaengnisPanel = function (grund) {
+    sirene(false); if (this.imAuto) { this.auto.v = 0; this.autopilot = false; }
+    const nr = grund.art === 'schnell' ? 6 : grund.nr; const r = R().regeln.find(x => x.nr === nr);
+    const warum = grund.art === 'gesucht' ? t('gefangen_gesucht') : grund.art === 'schnell' ? t('gefangen_schnell', { v: grund.kmh }) : t('regel_gebrochen', { nr, x: tn(r?.text) });
+    const min = R().gefaengnisMinuten;
+    const text = warum + ' ' + t('ins_gefaengnis', { m: min });
+    const inhalt = el('div', {}, el('div', { class: 'polizei-kopf' }, '👮'), el('div', { class: 'info-zeile', style: 'font-size:22px' }, text),
+      el('div', { class: 'knopf-reihe' }, knopf('🚓 ' + t('mitkommen'), () => schliessePanel(), 'blau')));
+    let weiter = false; const los = () => { if (weiter) return; weiter = true; this.polizei.fertig(); this.insGefaengnis(grund); };
+    panel('🚓 ' + t('polizei_titel'), inhalt, los); sprich(null, text);
+  };
+
+  P.polizeiOrt = function () { return this.orte.find(o => o.id === 'polizei'); };
+
+  P.insGefaengnis = function (grund, rest) {
+    const st = this.stand, ms = (rest ?? R().gefaengnisMinuten * 60000);
+    st.gefaengnis = { bis: Date.now() + ms, start: Date.now() - (R().gefaengnisMinuten * 60000 - ms), grund: { art: grund.art, nr: grund.nr || 0 } };
+    st.gesucht = null; this.plakateWeg();
+    if (this.imAuto) this.aussteigen();
+    if (this.wo === 'innen') { this.welt.add(this.fig.group); this.wo = 'welt'; this.innen = null; }
+    const o = this.polizeiOrt();
+    this.navi.stop(); $('ziel-anzeige').hidden = true; this.autopilot = false; this.karte.route = null;
+    st.tageszeitVorher = st.tageszeit; st.tageszeit = 23;
+    this.innenBetreten(o, { zelle: true }); this.speichern();
+    $('gefaengnis-chip').hidden = false; this.zellenStatus = 'zu';
+  };
+
+  // Läuft jedes Bild (auch innen)
+  P.gefaengnisUpdate = function (echt) {
+    const st = this.stand, g = st.gefaengnis; if (!g) { $('gefaengnis-chip').hidden = true; return; }
+    const rest = g.bis - Date.now(); const drinnen = this.wo === 'innen' && this.innen?.meineZelle;
+    if (!drinnen && !g.geflohen) { if (this.wo === 'welt' || !this.innen?.zellen) { this.insGefaengnis(g.grund, Math.max(1000, rest)); } return; }
+    if (g.geflohen) { $('gefaengnis-chip').hidden = true; return; }
+    $('gefaengnis-chip').hidden = false; $('gefaengnis-zeit').textContent = uhrText(rest);
+    // Nacht bis kurz vor Schluss, dann geht die Sonne auf
+    const morgen = Math.min(1, Math.max(0, 1 - rest / 15000)); st.tageszeit = 23 + morgen * 7.5; if (st.tageszeit >= 24) st.tageszeit -= 24;
+    this.innen.nacht(1 - morgen);
+    const schlaf = R().wacheSchlaeftNachSekunden; const drin = (Date.now() - g.start) / 1000;
+    const schlaeft = schlaf > 0 && drin > schlaf && rest > 0; if (schlaeft !== !!this.innen.wacheSchlaeft) { this.innen.wacheSchlaeft = schlaeft; if (schlaeft) sag('💤 ' + t('wache_schlaeft')); }
+    if (rest <= 0) this.gefaengnisFrei();
+  };
+
+  P.gefaengnisFrei = function () {
+    const st = this.stand; st.gefaengnis = null; st.tageszeit = 6.6; this.schutzBis = Date.now() + R().schutzSekunden * 1000;
+    this.innen?.zelleAuf(); this.innen?.nacht(0); this.innen && (this.innen.wacheSchlaeft = false);
+    $('gefaengnis-chip').hidden = true; SFX.wunsch?.(); sag('🌅 ' + t('frei_morgen'), 8000); this.speichern();
+    this.geschichte?.gefaengnisVorbei?.();
+  };
+
+  // Hinausschleichen am schlafenden Polizisten vorbei (Ryans Wunsch) → man wird gesucht
+  P.hinausschleichen = function () {
+    const g = this.stand.gefaengnis; if (!g || !this.innen?.wacheSchlaeft) return;
+    this.innen.zelleAuf(); g.geflohen = true; this.innen.wacheSchlaeft = true; SFX.tuer();
+    sag('🤫 ' + t('schleichen_los'), 6000); this.speichern();
+  };
+  // Beim Hinausgehen aus der Polizeistation nach der Flucht
+  P.fluchtGeschafft = function () {
+    const st = this.stand; st.gefaengnis = null; st.tageszeit = st.tageszeitVorher ?? 22; st.gesucht = { seit: Date.now() };
+    this.plakateAufhaengen(); sag('📜 ' + t('gesucht_jetzt'), 8000); this.speichern();
+  };
+
+  // ---------- «Gesucht»-Plakate mit dem Gesicht der eigenen Figur ----------
+  P.gesichtBild = function () {
+    if (this.gesichtCanvas) return this.gesichtCanvas;
+    const N = 256, rt = new THREE.WebGLRenderTarget(N, N, { colorSpace: THREE.SRGBColorSpace });
+    const sc = new THREE.Scene(); sc.background = new THREE.Color('#e9dcc0'); sc.add(new THREE.HemisphereLight('#fff', '#8a7f6e', 2.2)); const dl = new THREE.DirectionalLight('#fff', 1.5); dl.position.set(1, 2, 3); sc.add(dl);
+    const f = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); sc.add(f.group); f.update(0.01, 0, false); f.group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(f.kopf); const mitte = box.getCenter(new THREE.Vector3()); const h = box.max.y - box.min.y;
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cam.position.set(mitte.x, mitte.y - h * 0.05, mitte.z + h * 3.2); cam.lookAt(mitte.x, mitte.y - h * 0.08, mitte.z);
+    const r = this.renderer, alt = r.getRenderTarget(); r.setRenderTarget(rt); r.render(sc, cam); const px = new Uint8Array(N * N * 4); r.readRenderTargetPixels(rt, 0, 0, N, N, px); r.setRenderTarget(alt); rt.dispose();
+    const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); const img = x.createImageData(N, N);
+    for (let y = 0; y < N; y++) img.data.set(px.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); x.putImageData(img, 0, 0);
+    return (this.gesichtCanvas = c);
+  };
+  P.plakatTextur = function () {
+    const c = document.createElement('canvas'); c.width = 384; c.height = 512; const x = c.getContext('2d');
+    x.fillStyle = '#f3e7c9'; x.fillRect(0, 0, 384, 512); x.strokeStyle = '#7a5a2c'; x.lineWidth = 10; x.strokeRect(5, 5, 374, 502);
+    x.fillStyle = '#8b1e1e'; x.font = '900 64px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(t('gesucht').toUpperCase(), 192, 80);
+    x.drawImage(this.gesichtBild(), 72, 105, 240, 240); x.strokeStyle = '#3b2a1c'; x.lineWidth = 4; x.strokeRect(72, 105, 240, 240);
+    x.fillStyle = '#2b1d14'; x.font = '800 48px system-ui, sans-serif'; x.fillText(this.sp.name, 192, 400);
+    x.font = '600 24px system-ui, sans-serif'; x.fillText(t('gesucht_klein'), 192, 450);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  };
+  P.plakateAufhaengen = function () {
+    this.plakateWeg(); const tex = this.plakatTextur(); const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
+    const geo = new THREE.PlaneGeometry(1.2, 1.6); this.plakate = [];
+    // an Hauswänden in der Nähe von Strassen: Orte (Läden) + Hauswände entlang des Weges
+    const stellen = [];
+    for (const o of this.orte) if (!o.def.versteckt) stellen.push({ x: o.tx + o.nx * 0.08 + o.nz * 2.2, z: o.tz + o.nz * 0.08 - o.nx * 2.2, rot: Math.atan2(o.nx, o.nz) });
+    const B = CFG.stadt.buildings, me = this.p; const nah = B.filter(b => { const [x, z] = b.p[0]; return Math.hypot(x - me.x, z - me.z) < 260; }).slice(0, 400);
+    for (let i = 0; i < nah.length && stellen.length < R().plakate + this.orte.length; i += Math.max(1, Math.floor(nah.length / R().plakate))) {
+      const b = nah[i]; let best = null;
+      for (let k = 0; k < b.p.length; k++) { const [ax, az] = b.p[k], [bx, bz] = b.p[(k + 1) % b.p.length]; const L = Math.hypot(bx - ax, bz - az); if (L < 4) continue;
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2; let nx = (bz - az) / L, nz = -(bx - ax) / L; if (!this.stadt.frei(mx + nx * 2, mz + nz * 2)) { nx = -nx; nz = -nz; } if (!this.stadt.frei(mx + nx * 2, mz + nz * 2)) continue;
+        const d = Math.hypot(mx - me.x, mz - me.z); if (!best || d < best.d) best = { d, x: mx + nx * 0.12, z: mz + nz * 0.12, rot: Math.atan2(nx, nz) }; }
+      if (best) stellen.push(best);
+    }
+    for (const s of stellen) { const p = new THREE.Mesh(geo, m); p.position.set(s.x, 1.9, s.z); p.rotation.y = s.rot; this.welt.add(p); this.plakate.push(p); }
+  };
+  P.plakateWeg = function () { for (const p of this.plakate || []) this.welt.remove(p); this.plakate = []; };
+
+  // Gesucht: Passanten, die einen sehen, rufen die Polizei. Zuhause ist man sicher.
+  P.gesuchtUpdate = function (dt) {
+    const st = this.stand; if (!st.gesucht || this.wo !== 'welt' || st.gefaengnis) return;
+    if (!this.plakate?.length) this.plakateAufhaengen();
+    if (this.polizei.aktiv() || (this.schutzBis && Date.now() < this.schutzBis)) return;
+    const ich = this.imAuto ? this.auto : this.p; const h = this.meinHaus(); if (h && Math.hypot(h.x - ich.x, h.z - ich.z) < 10) return; // vor der Haustür schon sicher
+    for (const n of this.npc) {
+      if (n.auto) continue; const d = Math.hypot(n.obj.position.x - ich.x, n.obj.position.z - ich.z);
+      if (d < 13) { n.sieht = (n.sieht || 0) + dt; if (n.sieht > 1.2) { n.sieht = 0; this.zeugeRuft(n); return; } } else n.sieht = 0;
+    }
+  };
+  P.zeugeRuft = function (n) {
+    if (!this.polizei.start({ art: 'gesucht' })) return;
+    const b = this.schildSprite('📞 ' + t('zeuge_ruft'), '#c0392b'); b.position.y = 2.6; n.obj.add(b); setTimeout(() => n.obj.remove(b), 4000);
+    sag('📞 ' + t('zeuge_ruft_lang'), 5000);
+  };
+  P.schildSprite = function (text, farbe) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = farbe; x.beginPath(); x.roundRect(4, 4, 504, 120, 40); x.fill();
+    x.fillStyle = '#fff'; x.font = '800 56px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 66);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.scale.set(2.4, 0.6, 1); s.renderOrder = 6; return s;
+  };
+  // Im Bett schlafen (eigenes Haus): Die Nacht vergeht, danach sucht einen niemand mehr
+  P.schlafen = function () {
+    const st = this.stand; st.tageszeit = 7; const war = !!st.gesucht; st.gesucht = null; this.plakateWeg();
+    sag('😴 ' + (war ? t('geschlafen_frei') : t('geschlafen')), 6000); this.speichern();
+  };
+
+  // ---------- Polizeistation: Schleichen (Regel 3), Gefangene befreien (Regel 4), Anzeige ----------
+  P.polizeistationUpdate = function () {
+    const i = this.innen; if (!i || this.innenOrt?.id !== 'polizei' || this.stand.gefaengnis || this.besuchErlaubt) return;
+    if (this.p.z < i.sperrZ && this.p.x > i.W / 2 - 5) this.regelGebrochen(3, true);
+  };
+  P.anzeigePanel = function () {
+    const inhalt = el('div', {}, el('div', { class: 'polizei-kopf' }, '👮'), el('div', { class: 'info-zeile', style: 'font-size:22px' }, t('anzeige_frage')),
+      el('div', { class: 'knopf-reihe' },
+        knopf('📜 ' + t('regeln_titel'), () => this.regelnPanel(), 'blau'),
+        knopf('🦹 ' + t('anzeige_raeuber'), () => { schliessePanel(); if (this.geschichte) this.geschichte.falscheAnzeige(); else this.regelGebrochen(5, true); }, ''),
+        knopf('👋 ' + t('anzeige_nichts'), () => schliessePanel(), 'gruen')));
+    panel('🚓 ' + t('polizei_titel'), inhalt); sprich(null, t('anzeige_frage'));
+  };
+}
