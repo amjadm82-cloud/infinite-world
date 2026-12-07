@@ -7,7 +7,7 @@ import { spielePCM } from './sound.js';
 const KEY = 'iw-ki-schluessel', HOST = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const SPRACHE = { de: 'Deutsch (Schweizer Schreibweise, kein ß)', en: 'English', ar: 'العربية (Arabisch, einfaches Hocharabisch für Kinder)' };
 const ERKENNUNG = { de: 'de-CH', en: 'en-US', ar: 'ar-SA' };
-let verlauf = [], cfg = { modelle: ['gemini-flash-latest', 'gemini-2.5-flash'], stimmModelle: ['gemini-2.5-flash-preview-tts'], stimme: 'Puck' }, orteText = '';
+let verlauf = [], cfg = { modelle: ['gemini-3.5-flash-lite', 'gemini-flash-latest'], stimmModelle: ['gemini-2.5-flash-preview-tts'], stimme: 'Puck' }, orteText = '';
 
 export function kiEinrichten(c, orte) { if (c) cfg = { ...cfg, ...c }; orteText = orte.map(o => `${o.id}: ${o.name}`).join(', '); }
 // Normalfall: Vermittler (Schlüssel geheim bei Cloudflare). Nur falls keiner eingerichtet ist: Schlüssel auf dem Gerät.

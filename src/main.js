@@ -26,7 +26,15 @@ const winkelDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.
 const E = ladeEinstellungen({ sprache: defaultLang(), ton: true, zusammen: true, grafik: (navigator.hardwareConcurrency || 4) >= 6 ? 'schoen' : 'schnell' });
 if (!E.arabisch) { E.sprache = 'ar'; E.arabisch = true; speichereEinstellungen(E); } // Wunsch der Familie: Spiel und Rayan auf Arabisch (umstellbar in den Einstellungen)
 setLang(E.sprache); tonAn(E.ton);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // Updates: beim Start und bei jedem Zurückkehren ins Spiel nachsehen; neue Version → einmal neu laden
+  const hatteAlten = !!navigator.serviceWorker.controller; let neuGeladen = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatteAlten && !neuGeladen) { neuGeladen = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
 
 const CFG = {};
 async function laden() {
@@ -210,7 +218,7 @@ class Spiel {
     this.polizei.merke(pos.x, pos.z); this.ampeln.update(this.zeit);
     R.t -= dt;
     if (R.t <= 0) { R.t = 0.25;
-      const s = this.strassen.bei(pos.x, pos.z, false, true), sn = this.strassen.bei(pos.x, pos.z, true, this.imAuto); R.limit = s && s.d < 8 ? s.limit : 30;
+      const s = this.strassen.bei(pos.x, pos.z, false, true), sn = this.strassen.bei(pos.x, pos.z, true, this.imAuto); R.limit = P.polizeiAbKmh || (s && s.d < 8 ? s.limit : 30);
       const name = sn && sn.d < 12 ? sn.name : ''; if (name !== R.name) { R.name = name; $('strasse-chip').hidden = !name; $('strasse').textContent = name; }
       $('tempo-chip').hidden = !this.imAuto; }
     if (this.imAuto) {
@@ -338,7 +346,7 @@ class Spiel {
       const auto = i < anz; let a = (Math.random() * nodes.length) | 0; for (let k = 0; k < 30 && this.navi.adj[a].length < 2; k++) a = (Math.random() * nodes.length) | 0;
       let obj, fig = null;
       if (auto) obj = autoModell(arten[i % arten.length], farben[i % farben.length]);
-      else { fig = figur({ shirt: farben[(i * 3) % farben.length], hose: ['#34495e', '#2c3e8f', '#6b4f3a'][i % 3], haare: ['#2b1d14', '#d4a056', '#5a3825', '#111'][i % 4], haut: ['#d9a27a', '#f1c27d', '#8d5524', '#e0ac84'][i % 4] }); obj = fig.group; }
+      else { fig = figur({ shirt: ['#4a4f3a', '#b98a86', '#3a3f48', '#7a5a3e', '#5c6b73', '#2e2e30', '#8c7b6a', '#6e2f2f'][i % 8], hose: ['#2b3140', '#3d4a5c', '#4a3f35', '#1f2228'][i % 4], haare: ['#2b1d14', '#d4a056', '#5a3825', '#111'][i % 4], haut: ['#d9a27a', '#f1c27d', '#8d5524', '#e0ac84'][i % 4] }); obj = fig.group; }
       this.welt.add(obj);
       const n = { obj, auto, fig, von: a, nach: this.navi.adj[a][0]?.[0] ?? a, t: Math.random(), v: auto ? 6 + Math.random() * 3 : 1.2 + Math.random() * 0.4, seite: (i % 2 ? 1 : -1) * 0.4 };
       this.npc.push(n);
@@ -632,7 +640,7 @@ class Spiel {
         if (Math.abs(a.v) < 1) { a.steck = (a.steck || 0) + dt; if (a.steck > 0.8) { a.steck = 0; this.aufRouteSetzen(a); } } else a.steck = 0; } }
     }
     const max = (CFG.polizei?.hoechstTempoKmh || 100) / 3.6, rueck = -5;
-    if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 6) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
+    if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 8) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
     a.v = THREE.MathUtils.clamp(a.v, rueck, max);
     const lenkKraft = Math.min(1, Math.abs(a.v) / 4) * Math.sign(a.v);
     a.lenk = lerp(a.lenk, lenk, Math.min(1, dt * 8)); a.rot -= a.lenk * 1.5 * lenkKraft * dt;

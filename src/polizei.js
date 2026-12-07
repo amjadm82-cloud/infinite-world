@@ -65,7 +65,7 @@ export class Polizei {
     if (this.zustand === 'weg') { this.zeitWeg += dt; this.x += Math.sin(this.rot) * 10 * dt; this.z += Math.cos(this.rot) * 10 * dt; this.wagen.position.set(this.x, 0, this.z); this.mann.group.visible = false; if (this.zeitWeg > 4) { this.zustand = 'aus'; this.wagen.visible = false; } return null; }
     if (this.zustand === 'halt') return null;
     if (this.zustand === 'jagd') {
-      const v = Math.min(34, Math.max(15, Math.abs(tempo) + 6)); let rest = v * dt;
+      const v = Math.min(56, Math.max(15, Math.abs(tempo) + 6)); let rest = v * dt;
       while (rest > 0 && this.i < this.spur.length - 1) { const [nx, nz] = this.spur[this.i + 1]; const d = Math.hypot(nx - this.x, nz - this.z);
         if (d <= rest) { rest -= d; this.x = nx; this.z = nz; this.i++; } else { this.x += (nx - this.x) / d * rest; this.z += (nz - this.z) / d * rest; rest = 0; }
         this.rot = Math.atan2(nx - this.x, nz - this.z) || this.rot; }
