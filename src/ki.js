@@ -7,7 +7,7 @@ import { spielePCM } from './sound.js';
 const KEY = 'iw-ki-schluessel', HOST = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const SPRACHE = { de: 'Deutsch (Schweizer Schreibweise, kein ß)', en: 'English', ar: 'العربية (Arabisch, einfaches Hocharabisch für Kinder)' };
 const ERKENNUNG = { de: 'de-CH', en: 'en-US', ar: 'ar-SA' };
-let verlauf = [], cfg = { modelle: ['gemini-3.5-flash-lite', 'gemini-flash-latest'], stimmModelle: ['gemini-2.5-flash-preview-tts'], stimme: 'Puck' }, orteText = '';
+let verlauf = [], cfg = { modelle: ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'], stimmModelle: ['gemini-2.5-flash-preview-tts'], stimme: 'Puck' }, orteText = '';
 
 export function kiEinrichten(c, orte) { if (c) cfg = { ...cfg, ...c }; orteText = orte.map(o => `${o.id}: ${o.name}`).join(', '); }
 // Normalfall: Vermittler (Schlüssel geheim bei Cloudflare). Nur falls keiner eingerichtet ist: Schlüssel auf dem Gerät.
@@ -23,9 +23,11 @@ async function rufe(modelle, body) {
     try {
       // Mit Vermittler (empfohlen): kein Schlüssel im Spiel. Sonst direkt mit einem Schlüssel.
       const v = kiVermittler(), eigen = kiSchluessel(), ueber = v && !eigen;
-      const r = await fetch(ueber ? `${v}/modell/${m}` : HOST + m + ':generateContent', { method: 'POST', headers: ueber ? { 'content-type': 'application/json' } : { 'content-type': 'application/json', 'x-goog-api-key': eigen }, body: JSON.stringify(body) });
+      // nach 15 s aufgeben (schwaches WLAN auf dem Tablet) – dann antwortet Rayan mit festen Sätzen
+      const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 15000);
+      const r = await fetch(ueber ? `${v}/modell/${m}` : HOST + m + ':generateContent', { method: 'POST', signal: ab.signal, headers: ueber ? { 'content-type': 'application/json' } : { 'content-type': 'application/json', 'x-goog-api-key': eigen }, body: JSON.stringify(body) }).finally(() => clearTimeout(uhr));
       if (r.ok) return await r.json();
-      fehler = new Error('HTTP ' + r.status); if (r.status === 400 || r.status === 401 || r.status === 403) break;
+      fehler = new Error('HTTP ' + r.status); if (r.status === 401 || r.status === 403) break; // 400/404/429/5xx: nächstes Modell probieren
     } catch (e) { fehler = e; }
   }
   throw fehler || new Error('keine Antwort');

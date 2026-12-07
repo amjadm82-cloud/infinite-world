@@ -432,6 +432,20 @@ class Spiel {
     if (d < (this.imAuto ? 9 : 4)) { sprich('angekommen'); toast('🎉 ' + t('angekommen')); this.navi.stop(); this.karte.route = null; this.autopilot = false; if (this.imAuto) this.auto.v = 0; $('ziel-anzeige').hidden = true; this.hudAktualisieren(); }
   }
   // ---------- Rayan ----------
+  // Passende feste Frage zu einem gesprochenen/geschriebenen Satz finden (ohne Internet)
+  festeFrage(text) {
+    const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N} ]/gu, ' ');
+    const stop = new Set('wie wo was ich ein eine der die das mein meine dein how do does the where what get can my to a an i of in is كيف اين أين ما من الى إلى في على هل انا'.split(' '));
+    const woerter = s => norm(s).split(/\s+/).filter(w => w.length > 2 && !stop.has(w));
+    const frag = woerter(text); if (!frag.length) return null;
+    let best = null, bestP = 0;
+    for (const f of [...CFG.rayan.fragen, ...(CFG.rayan.zusatzFragen || [])]) {
+      const ww = new Set([...Object.values(f.frage).flatMap(woerter), ...(f.stichworte || []).map(norm)]); let p = 0;
+      for (const w of frag) for (const k of ww) if (w === k) p += 2; else if (w.length > 3 && k.length > 3 && (w.startsWith(k.slice(0, 4)) || k.startsWith(w.slice(0, 4)))) p += 1;
+      if (p > bestP) { bestP = p; best = f; }
+    }
+    return bestP >= 2 ? best : null;
+  }
   rayanPanel() {
     kiEinrichten(CFG.rayan.ki, this.ortFuerGps());
     const inhalt = el('div'); let laeuft = false;
@@ -448,7 +462,13 @@ class Spiel {
         const a = await kiFrage(text, this.sp.name); antwort().textContent = a.text;
         const ok = await kiSprich(a.text); if (!ok) sprich(null, a.text);
         if (a.ziel && this.ortFuerGps().some(o => o.id === a.ziel)) { if (this.wo === 'welt') { this.navigiere(a.ziel); sprechblase(a.text, 8000); setTimeout(() => schliessePanel(), 2500); } }
-      } catch (e) { const m = e.message === 'aus' ? t('ki_ohne') : t('ki_fehler'); antwort().textContent = m; sprich(null, m); }
+      } catch (e) {
+        // KI nicht erreichbar: Rayan sagt es freundlich und antwortet mit dem passenden festen Satz
+        const f = this.festeFrage(text), vorne = t('ki_offline');
+        if (f) { const s = CFG.rayan.saetze[f.antwort]; const tx = s[getLang()] || s.de; antwort().textContent = vorne + ' ' + tx; sprich(null, vorne + ' ' + tx);
+          if (f.ziel && this.wo === 'welt') { this.navigiere(f.ziel); sprechblase(tx, 7000); setTimeout(() => schliessePanel(), 3500); } }
+        else { const m = t('ki_offline_nix'); antwort().textContent = m; sprich(null, m); }
+      }
       laeuft = false;
     };
     const mic = knopf('🎤 ' + t('rayan_sprich'), async () => {
@@ -460,7 +480,7 @@ class Spiel {
     feld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { frage(feld.value.trim()); feld.value = ''; } });
     const hallo = CFG.rayan.saetze.hallo[getLang()];
     inhalt.append(el('div', { class: 'rayan-kopf' }, el('div', { class: 'rayan-gesicht' }), el('div', {}, el('div', { class: 'info-zeile', id: 'rayan-du', style: 'opacity:.7;font-size:16px' }), el('div', { class: 'info-zeile', id: 'rayan-antwort' }, hallo))));
-    if (kiBereit()) inhalt.append(el('div', { class: 'knopf-reihe' }, ...(kannHoeren() ? [mic] : []), feld, knopf('➤ ' + t('senden'), () => { frage(feld.value.trim()); feld.value = ''; }, 'blau')));
+    inhalt.append(el('div', { class: 'knopf-reihe' }, ...(kannHoeren() ? [mic] : []), feld, knopf('➤ ' + t('senden'), () => { frage(feld.value.trim()); feld.value = ''; }, 'blau')));
     inhalt.append(el('div', { class: 'knopf-reihe' }, ...CFG.rayan.fragen.map(f => knopf((f.ziel ? '🧭 ' : '💬 ') + (f.frage[getLang()] || f.frage.de), () => zeige(f.antwort, f.ziel), f.ziel ? 'gruen' : ''))));
     panel(t('fragen'), inhalt); sprich('hallo');
   }
