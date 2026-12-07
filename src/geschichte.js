@@ -94,12 +94,12 @@ export class Geschichte {
     const s = this.s; if (!s) return;
     for (const a of this.autos) { const l = a.userData.licht; if (l) l.material.emissiveIntensity = Math.sin(this.g.zeit * 12 + this.autos.indexOf(a)) > 0 ? 2.5 : 0.1; }
     if (s.schritt === 'angezeigt' && !this.hinweis && Date.now() - s.seit > 20000) { this.hinweis = true; sag('🏠 ' + t('g_geh_heim'), 6000); }
-    if (s.schritt !== 'flucht' || this.g.wo !== 'welt') { this.stehT = 0; return; }
+    if (s.schritt !== 'flucht' || this.g.wo !== 'welt') { this.stehT = 0; this.stehZuletzt = 0; return; }
     if (!this.g.navi.route && Date.now() - (this.routeT || 0) > 3000) { this.routeT = Date.now(); this.g.navigiere('doppelgaenger'); }
     if (Date.now() - s.start < 6000 || $('panel').hidden === false) return;
     const tempo = this.g.imAuto ? Math.abs(this.g.auto.v) : (this.g.p.tempo || 0);
-    if (tempo < 0.6) { this.stehT += dt; if (this.stehT > 2.5 && !this.gewarnt) { this.gewarnt = true; sag('⚠️ ' + t('g_nicht_anhalten'), 3000); } if (this.stehT > 6) this.erwischt(); }
-    else { this.stehT = 0; this.gewarnt = false; }
+    if (tempo < 0.6) { const jetzt = performance.now(); this.stehT += Math.min(0.5, (jetzt - (this.stehZuletzt || jetzt)) / 1000); this.stehZuletzt = jetzt; if (this.stehT > 2.5 && !this.gewarnt) { this.gewarnt = true; sag('⚠️ ' + t('g_nicht_anhalten'), 3000); } if (this.stehT > 6) this.erwischt(); }
+    else { this.stehT = 0; this.gewarnt = false; this.stehZuletzt = 0; }
   }
   erwischt() {
     this.stehT = 0; this.gewarnt = false; this.s = { ...this.s, schritt: 'gefaengnis' }; this.doppelZeigen(false);

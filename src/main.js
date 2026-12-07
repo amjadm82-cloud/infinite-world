@@ -103,6 +103,14 @@ class Spiel {
     s.fog = new THREE.Fog('#bfe3ff', 150, this.schoen ? 650 : 380);
     this.himmelBauen();
     this.hemi = new THREE.HemisphereLight('#dcefff', '#6b6152', 1.0); s.add(this.hemi);
+    // Realismus (Ryans Wunsch): Himmel spiegelt sich in Autolack, Glas, Wasser. Einmal beim Laden berechnet, kostet im Spiel nichts.
+    try {
+      const pm = new THREE.PMREMGenerator(r), es = new THREE.Scene();
+      es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(vec3(0.85,0.92,1.0), vec3(0.32,0.55,0.9), pow(h, 0.5)) : mix(vec3(0.75,0.72,0.66), vec3(0.32,0.3,0.27), min(1.0, -h * 3.0)); gl_FragColor = vec4(c, 1.0); }' })));
+      const sun = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.6, 5) })); sun.position.set(25, 30, 15); es.add(sun);
+      s.environment = pm.fromScene(es, 0.03).texture; s.environmentIntensity = 0.55; pm.dispose(); this.hemi.intensity = 0.7;
+    } catch { /* ältere Geräte: ohne Spiegelung */ }
     this.sonne = new THREE.DirectionalLight('#fff4e0', 2.4); s.add(this.sonne, this.sonne.target);
     if (this.schoen) { this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(2048, 2048); Object.assign(this.sonne.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 }); this.sonne.shadow.bias = -0.0005; this.sonne.shadow.normalBias = 0.05; }
     fortschritt(0.6, t('laden'));
@@ -174,7 +182,7 @@ class Spiel {
     const dir = new THREE.Vector3(Math.cos(sonnenWinkel) * 0.8, Math.max(0.08, hoehe), 0.45).normalize();
     const mondDir = new THREE.Vector3(-dir.x, Math.max(0.25, -hoehe), -0.3).normalize();
     this.sonne.intensity = 0.5 + 2.0 * tag; this.sonne.color.copy(C('#9fb6ff', '#fff4e0', tag).lerp(new THREE.Color('#ffb070'), abend * 0.5));
-    this.hemi.intensity = 0.9 + 0.3 * tag; this.hemi.color.copy(C('#5b6fa8', '#dcefff', tag));
+    this.hemi.intensity = (this.welt.environment ? 0.6 : 0.9) + 0.3 * tag; if (this.welt.environment) this.welt.environmentIntensity = 0.08 + 0.5 * tag; this.hemi.color.copy(C('#5b6fa8', '#dcefff', tag));
     const ziel = this.wo === 'welt' ? new THREE.Vector3(this.p.x, 0, this.p.z) : new THREE.Vector3();
     this.sonne.position.copy(ziel).addScaledVector(tag > 0.05 ? dir : mondDir, 150); this.sonne.target.position.copy(ziel);
     const k = this.kamera.position;
