@@ -43,9 +43,10 @@ export function sirene(ein) {
 // ---------- Rayans Stimme ----------
 let audioIndex = {}, aktuell = null, saetze = {};
 export function setzeRayan(index, s) { audioIndex = index || {}; saetze = s || {}; }
-function geraeteStimme(lang) {
+function geraeteStimme(lang, genau) {
   if (!('speechSynthesis' in window)) return null;
   const code = { de: 'de', en: 'en', ar: 'ar' }[lang];
+  if (genau) { const g = speechSynthesis.getVoices().filter(v => (v.lang || '').replace('_', '-').toLowerCase() === genau.toLowerCase()); if (g.length) return g.find(x => x.localService) || g[0]; }
   // nur Stimmen, die auf dem Gerät laufen (kein Internet)
   const v = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code));
   return v.find(x => /Maged|Tarik|Daniel|Markus|Yannick|male|männ/i.test(x.name)) || v[0] || null;
@@ -78,3 +79,20 @@ export function spielePCM(b64, rate = 24000) {
   stopSprechen(); const q = ctx.createBufferSource(); q.buffer = buf; const g = ctx.createGain(); g.gain.value = 1.6; q.connect(g); g.connect(ctx.destination); q.start(); aktuell = q; return true;
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+// Lernen: Wort/Satz in der Lernsprache vorlesen. Zuerst vorab erzeugtes Audio (audio/lernen/<sprache>/<hash>.mp3), sonst Gerätestimme.
+// genau = z. B. 'en-GB' (Englisch immer britisch), langsam = für Kinder etwas langsamer
+let lernIndex = {};
+export function setzeLernAudio(idx) { lernIndex = idx || {}; }
+export function sprichIn(text, lang, genau, langsam = true) {
+  stopSprechen(); if (!an || !text) return;
+  const h = lernIndex[lang]?.[text];
+  if (h) { const a = new Audio(`audio/lernen/${lang}/${h}.mp3`); aktuell = a; a.play().catch(() => geraetLern(text, lang, genau, langsam)); return; }
+  geraetLern(text, lang, genau, langsam);
+}
+function geraetLern(text, lang, genau, langsam) {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(lang, genau);
+  u.lang = genau || v?.lang || { de: 'de-DE', en: 'en-GB', ar: 'ar-SA' }[lang]; if (v) u.voice = v; u.rate = langsam ? 0.85 : 1; u.pitch = 1.05;
+  setTimeout(() => speechSynthesis.speak(u), 60);
+}

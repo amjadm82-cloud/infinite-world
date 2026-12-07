@@ -62,11 +62,11 @@ export async function kiSprich(text) {
 }
 
 // Zuhören (Spracherkennung des Geräts) → erkannter Text oder ''
-export function hoere(onZwischen) {
+export function hoere(onZwischen, sprachCode, alternativen = 1) {
   return new Promise(res => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return res('');
-    const r = new SR(); r.lang = ERKENNUNG[getLang()]; r.interimResults = true; r.maxAlternatives = 1; let fertig = '', ende = false;
-    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; onZwischen?.(s); };
+    const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.maxAlternatives = alternativen; let fertig = '', ende = false;
+    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; if (alternativen > 1) fertig = [...e.results].map(x => [...x].map(a => a.transcript)).flat().join('|'); onZwischen?.(s); };
     const schluss = () => { if (!ende) { ende = true; res(fertig.trim()); } };
     r.onerror = schluss; r.onend = schluss; try { r.start(); } catch { schluss(); }
     setTimeout(() => { try { r.stop(); } catch {} }, 9000);

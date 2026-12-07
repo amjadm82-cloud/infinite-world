@@ -1,0 +1,3862 @@
+{
+ "woerter": [
+  {
+   "w": "طَبِيب",
+   "bild": "🧑‍⚕️",
+   "thema": "berufe",
+   "de": "Arzt",
+   "en": "doctor"
+  },
+  {
+   "w": "مُمَرِّض",
+   "bild": "🧑‍⚕️",
+   "thema": "berufe",
+   "de": "Krankenpfleger",
+   "en": "nurse"
+  },
+  {
+   "w": "مُعَلِّم",
+   "bild": "🧑‍🏫",
+   "thema": "berufe",
+   "de": "Lehrer",
+   "en": "teacher"
+  },
+  {
+   "w": "مُعَلِّمَة",
+   "bild": "👩‍🏫",
+   "thema": "berufe",
+   "de": "Lehrerin",
+   "en": "teacher (female)"
+  },
+  {
+   "w": "شُرْطِيّ",
+   "bild": "👮",
+   "thema": "berufe",
+   "de": "Polizist",
+   "en": "police officer"
+  },
+  {
+   "w": "شُرْطِيَّة",
+   "bild": "👮‍♀️",
+   "thema": "berufe",
+   "de": "Polizistin",
+   "en": "police officer (female)"
+  },
+  {
+   "w": "إِطْفَائِيّ",
+   "bild": "🧑‍🚒",
+   "thema": "berufe",
+   "de": "Feuerwehrmann",
+   "en": "firefighter"
+  },
+  {
+   "w": "طَبَّاخ",
+   "bild": "🧑‍🍳",
+   "thema": "berufe",
+   "de": "Koch",
+   "en": "cook"
+  },
+  {
+   "w": "خَبَّاز",
+   "bild": "🥖",
+   "thema": "berufe",
+   "de": "Bäcker",
+   "en": "baker"
+  },
+  {
+   "w": "نَجَّار",
+   "bild": "🪚",
+   "thema": "berufe",
+   "de": "Schreiner",
+   "en": "carpenter"
+  },
+  {
+   "w": "حَدَّاد",
+   "bild": "🔨",
+   "thema": "berufe",
+   "de": "Schmied",
+   "en": "blacksmith"
+  },
+  {
+   "w": "سَبَّاك",
+   "bild": "🔧",
+   "thema": "berufe",
+   "de": "Sanitärinstallateur",
+   "en": "plumber"
+  },
+  {
+   "w": "كَهْرَبَائِيّ",
+   "bild": "💡",
+   "thema": "berufe",
+   "de": "Elektriker",
+   "en": "electrician"
+  },
+  {
+   "w": "مُهَنْدِس",
+   "bild": "👷",
+   "thema": "berufe",
+   "de": "Ingenieur",
+   "en": "engineer"
+  },
+  {
+   "w": "بَنَّاء",
+   "bild": "🧱",
+   "thema": "berufe",
+   "de": "Maurer",
+   "en": "builder"
+  },
+  {
+   "w": "فَلَّاح",
+   "bild": "🧑‍🌾",
+   "thema": "berufe",
+   "de": "Bauer",
+   "en": "farmer"
+  },
+  {
+   "w": "صَيَّاد",
+   "bild": "🎣",
+   "thema": "berufe",
+   "de": "Fischer",
+   "en": "fisherman"
+  },
+  {
+   "w": "طَيَّار",
+   "bild": "🧑‍✈️",
+   "thema": "berufe",
+   "de": "Pilot",
+   "en": "pilot"
+  },
+  {
+   "w": "بَحَّار",
+   "bild": "⚓",
+   "thema": "berufe",
+   "de": "Seemann",
+   "en": "sailor"
+  },
+  {
+   "w": "رَسَّام",
+   "bild": "🧑‍🎨",
+   "thema": "berufe",
+   "de": "Maler",
+   "en": "painter"
+  },
+  {
+   "w": "مُغَنِّي",
+   "bild": "🧑‍🎤",
+   "thema": "berufe",
+   "de": "Sänger",
+   "en": "singer"
+  },
+  {
+   "w": "مُوسِيقِيّ",
+   "bild": "🎻",
+   "thema": "berufe",
+   "de": "Musiker",
+   "en": "musician"
+  },
+  {
+   "w": "مُمَثِّل",
+   "bild": "🎭",
+   "thema": "berufe",
+   "de": "Schauspieler",
+   "en": "actor"
+  },
+  {
+   "w": "كَاتِب",
+   "bild": "✍️",
+   "thema": "berufe",
+   "de": "Schriftsteller",
+   "en": "writer"
+  },
+  {
+   "w": "صَحَفِيّ",
+   "bild": "📰",
+   "thema": "berufe",
+   "de": "Journalist",
+   "en": "journalist"
+  },
+  {
+   "w": "مُصَوِّر",
+   "bild": "📷",
+   "thema": "berufe",
+   "de": "Fotograf",
+   "en": "photographer"
+  },
+  {
+   "w": "خَيَّاط",
+   "bild": "🧵",
+   "thema": "berufe",
+   "de": "Schneider",
+   "en": "tailor"
+  },
+  {
+   "w": "حَلَّاق",
+   "bild": "💈",
+   "thema": "berufe",
+   "de": "Coiffeur",
+   "en": "hairdresser"
+  },
+  {
+   "w": "بَائِع",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Verkäufer",
+   "en": "shop assistant"
+  },
+  {
+   "w": "تَاجِر",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Händler",
+   "en": "trader"
+  },
+  {
+   "w": "صَيْدَلِيّ",
+   "bild": "💊",
+   "thema": "berufe",
+   "de": "Apotheker",
+   "en": "pharmacist"
+  },
+  {
+   "w": "طَبِيبُ أَسْنَان",
+   "bild": "🦷",
+   "thema": "berufe",
+   "de": "Zahnarzt",
+   "en": "dentist"
+  },
+  {
+   "w": "بَيْطَرِيّ",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Tierarzt",
+   "en": "vet"
+  },
+  {
+   "w": "عَالِم",
+   "bild": "🧑‍🔬",
+   "thema": "berufe",
+   "de": "Wissenschaftler",
+   "en": "scientist"
+  },
+  {
+   "w": "رَائِدُ فَضَاء",
+   "bild": "🧑‍🚀",
+   "thema": "berufe",
+   "de": "Astronaut",
+   "en": "astronaut"
+  },
+  {
+   "w": "مُبَرْمِج",
+   "bild": "🧑‍💻",
+   "thema": "berufe",
+   "de": "Programmierer",
+   "en": "programmer"
+  },
+  {
+   "w": "سَاعِي الْبَرِيد",
+   "bild": "📮",
+   "thema": "berufe",
+   "de": "Briefträger",
+   "en": "postman"
+  },
+  {
+   "w": "مُحَاسِب",
+   "bild": "🧮",
+   "thema": "berufe",
+   "de": "Buchhalter",
+   "en": "accountant"
+  },
+  {
+   "w": "مُدِير",
+   "bild": "💼",
+   "thema": "berufe",
+   "de": "Direktor",
+   "en": "manager"
+  },
+  {
+   "w": "حَارِس",
+   "bild": "💂",
+   "thema": "berufe",
+   "de": "Wächter",
+   "en": "guard"
+  },
+  {
+   "w": "بُسْتَانِيّ",
+   "bild": "🌷",
+   "thema": "berufe",
+   "de": "Gärtner",
+   "en": "gardener"
+  },
+  {
+   "w": "عَامِل",
+   "bild": "👷",
+   "thema": "berufe",
+   "de": "Arbeiter",
+   "en": "worker"
+  },
+  {
+   "w": "مُوَظَّف",
+   "bild": "🧑‍💼",
+   "thema": "berufe",
+   "de": "Angestellter",
+   "en": "employee"
+  },
+  {
+   "w": "قَاضِي",
+   "bild": "⚖️",
+   "thema": "berufe",
+   "de": "Richter",
+   "en": "judge"
+  },
+  {
+   "w": "مُحَامِي",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Anwalt",
+   "en": "lawyer"
+  },
+  {
+   "w": "مُهَرِّج",
+   "bild": "🤡",
+   "thema": "berufe",
+   "de": "Clown",
+   "en": "clown"
+  },
+  {
+   "w": "سَاحِر",
+   "bild": "🪄",
+   "thema": "berufe",
+   "de": "Zauberer",
+   "en": "magician"
+  },
+  {
+   "w": "رَاقِص",
+   "bild": "💃",
+   "thema": "berufe",
+   "de": "Tänzer",
+   "en": "dancer"
+  },
+  {
+   "w": "مُدَرِّب",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Trainer",
+   "en": "coach"
+  },
+  {
+   "w": "مُذِيع",
+   "bild": "🎙️",
+   "thema": "berufe",
+   "de": "Moderator",
+   "en": "presenter"
+  },
+  {
+   "w": "مُتَرْجِم",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Übersetzer",
+   "en": "translator"
+  },
+  {
+   "w": "أَمِينُ الْمَكْتَبَة",
+   "bild": "📚",
+   "thema": "berufe",
+   "de": "Bibliothekar",
+   "en": "librarian"
+  },
+  {
+   "w": "عَالِمُ آثَار",
+   "bild": "🏺",
+   "thema": "berufe",
+   "de": "Archäologe",
+   "en": "archaeologist"
+  },
+  {
+   "w": "مُرْشِد",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Reiseführer",
+   "en": "tour guide"
+  },
+  {
+   "w": "مُضِيفَة",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Flugbegleiterin",
+   "en": "flight attendant"
+  },
+  {
+   "w": "مِيكَانِيكِيّ",
+   "bild": "🔧",
+   "thema": "berufe",
+   "de": "Mechaniker",
+   "en": "mechanic"
+  },
+  {
+   "w": "دَهَّان",
+   "bild": "🖌️",
+   "thema": "berufe",
+   "de": "Anstreicher",
+   "en": "decorator"
+  },
+  {
+   "w": "عَامِلُ نَظَافَة",
+   "bild": "🧹",
+   "thema": "berufe",
+   "de": "Strassenreiniger",
+   "en": "street cleaner"
+  },
+  {
+   "w": "نَادِل",
+   "bild": "",
+   "thema": "berufe",
+   "de": "Kellner",
+   "en": "waiter"
+  },
+  {
+   "w": "مُخْتَرِع",
+   "bild": "💡",
+   "thema": "berufe",
+   "de": "Erfinder",
+   "en": "inventor"
+  },
+  {
+   "w": "مَدِينَة",
+   "bild": "🏙️",
+   "thema": "stadt",
+   "de": "Stadt",
+   "en": "city"
+  },
+  {
+   "w": "شَارِع",
+   "bild": "🛣️",
+   "thema": "stadt",
+   "de": "Strasse",
+   "en": "street"
+  },
+  {
+   "w": "سَاحَة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Platz",
+   "en": "square"
+  },
+  {
+   "w": "حَدِيقَة",
+   "bild": "🏞️",
+   "thema": "stadt",
+   "de": "Park",
+   "en": "park"
+  },
+  {
+   "w": "مَدْرَسَة",
+   "bild": "🏫",
+   "thema": "stadt",
+   "de": "Schule",
+   "en": "school"
+  },
+  {
+   "w": "بَنْك",
+   "bild": "🏦",
+   "thema": "stadt",
+   "de": "Bank",
+   "en": "bank"
+  },
+  {
+   "w": "مُسْتَشْفَى",
+   "bild": "🏥",
+   "thema": "stadt",
+   "de": "Spital",
+   "en": "hospital"
+  },
+  {
+   "w": "مَرْكَزُ الشُّرْطَة",
+   "bild": "🚓",
+   "thema": "stadt",
+   "de": "Polizeiwache",
+   "en": "police station"
+  },
+  {
+   "w": "مَرْكَزُ الْإِطْفَاء",
+   "bild": "🚒",
+   "thema": "stadt",
+   "de": "Feuerwehrstation",
+   "en": "fire station"
+  },
+  {
+   "w": "مَكْتَبُ الْبَرِيد",
+   "bild": "🏤",
+   "thema": "stadt",
+   "de": "Post",
+   "en": "post office"
+  },
+  {
+   "w": "مَكْتَبَة",
+   "bild": "📚",
+   "thema": "stadt",
+   "de": "Bibliothek",
+   "en": "library"
+  },
+  {
+   "w": "مَتْجَر",
+   "bild": "🏪",
+   "thema": "stadt",
+   "de": "Laden",
+   "en": "shop"
+  },
+  {
+   "w": "سُوق",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Markt",
+   "en": "market"
+  },
+  {
+   "w": "دُكَّان",
+   "bild": "",
+   "thema": "stadt",
+   "de": "kleiner Laden",
+   "en": "corner shop"
+  },
+  {
+   "w": "مَخْبَز",
+   "bild": "🥖",
+   "thema": "stadt",
+   "de": "Bäckerei",
+   "en": "bakery"
+  },
+  {
+   "w": "صَيْدَلِيَّة",
+   "bild": "💊",
+   "thema": "stadt",
+   "de": "Apotheke",
+   "en": "chemist's"
+  },
+  {
+   "w": "مَطْعَم",
+   "bild": "🍽️",
+   "thema": "stadt",
+   "de": "Restaurant",
+   "en": "restaurant"
+  },
+  {
+   "w": "مَقْهَى",
+   "bild": "☕",
+   "thema": "stadt",
+   "de": "Café",
+   "en": "café"
+  },
+  {
+   "w": "سِينَمَا",
+   "bild": "🎬",
+   "thema": "stadt",
+   "de": "Kino",
+   "en": "cinema"
+  },
+  {
+   "w": "مَسْرَح",
+   "bild": "🎭",
+   "thema": "stadt",
+   "de": "Theater",
+   "en": "theatre"
+  },
+  {
+   "w": "مَنَصَّة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Bühne",
+   "en": "stage"
+  },
+  {
+   "w": "مَتْحَف",
+   "bild": "🏛️",
+   "thema": "stadt",
+   "de": "Museum",
+   "en": "museum"
+  },
+  {
+   "w": "مَلْعَب",
+   "bild": "🏟️",
+   "thema": "stadt",
+   "de": "Stadion",
+   "en": "stadium"
+  },
+  {
+   "w": "مَسْبَح",
+   "bild": "🏊",
+   "thema": "stadt",
+   "de": "Schwimmbad",
+   "en": "swimming pool"
+  },
+  {
+   "w": "مَدِينَةُ الْمَلَاهِي",
+   "bild": "🎡",
+   "thema": "stadt",
+   "de": "Freizeitpark",
+   "en": "funfair"
+  },
+  {
+   "w": "بُرْج",
+   "bild": "🗼",
+   "thema": "stadt",
+   "de": "Turm",
+   "en": "tower"
+  },
+  {
+   "w": "جِسْر",
+   "bild": "🌉",
+   "thema": "stadt",
+   "de": "Brücke",
+   "en": "bridge"
+  },
+  {
+   "w": "نَافُورَة",
+   "bild": "⛲",
+   "thema": "stadt",
+   "de": "Brunnen",
+   "en": "fountain"
+  },
+  {
+   "w": "عِمَارَة",
+   "bild": "🏢",
+   "thema": "stadt",
+   "de": "Wohnblock",
+   "en": "block of flats"
+  },
+  {
+   "w": "نَاطِحَةُ سَحَاب",
+   "bild": "🏙️",
+   "thema": "stadt",
+   "de": "Wolkenkratzer",
+   "en": "skyscraper"
+  },
+  {
+   "w": "بَيْت",
+   "bild": "🏠",
+   "thema": "stadt",
+   "de": "Haus",
+   "en": "house"
+  },
+  {
+   "w": "فِيلَّا",
+   "bild": "🏡",
+   "thema": "stadt",
+   "de": "Villa",
+   "en": "villa"
+  },
+  {
+   "w": "كُوخ",
+   "bild": "🛖",
+   "thema": "stadt",
+   "de": "Hütte",
+   "en": "hut"
+  },
+  {
+   "w": "قَصْر",
+   "bild": "🏰",
+   "thema": "stadt",
+   "de": "Schloss",
+   "en": "palace"
+  },
+  {
+   "w": "قَلْعَة",
+   "bild": "🏯",
+   "thema": "stadt",
+   "de": "Burg",
+   "en": "castle"
+  },
+  {
+   "w": "خَيْمَة",
+   "bild": "⛺",
+   "thema": "stadt",
+   "de": "Zelt",
+   "en": "tent"
+  },
+  {
+   "w": "شَقَّة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Wohnung",
+   "en": "flat"
+  },
+  {
+   "w": "مَبْنَى",
+   "bild": "🏢",
+   "thema": "stadt",
+   "de": "Gebäude",
+   "en": "building"
+  },
+  {
+   "w": "فُنْدُق",
+   "bild": "🏨",
+   "thema": "stadt",
+   "de": "Hotel",
+   "en": "hotel"
+  },
+  {
+   "w": "مَطَار",
+   "bild": "✈️",
+   "thema": "stadt",
+   "de": "Flughafen",
+   "en": "airport"
+  },
+  {
+   "w": "مِينَاء",
+   "bild": "⚓",
+   "thema": "stadt",
+   "de": "Hafen",
+   "en": "harbour"
+  },
+  {
+   "w": "مَصْنَع",
+   "bild": "🏭",
+   "thema": "stadt",
+   "de": "Fabrik",
+   "en": "factory"
+  },
+  {
+   "w": "مَكْتَب",
+   "bild": "🏢",
+   "thema": "stadt",
+   "de": "Büro",
+   "en": "office"
+  },
+  {
+   "w": "بَلَدِيَّة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Rathaus",
+   "en": "town hall"
+  },
+  {
+   "w": "جَامِعَة",
+   "bild": "🎓",
+   "thema": "stadt",
+   "de": "Universität",
+   "en": "university"
+  },
+  {
+   "w": "رَوْضَة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Kindergarten",
+   "en": "nursery school"
+  },
+  {
+   "w": "مَلْعَبُ الْأَطْفَال",
+   "bild": "🛝",
+   "thema": "stadt",
+   "de": "Spielplatz",
+   "en": "playground"
+  },
+  {
+   "w": "رَصِيف",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Trottoir",
+   "en": "pavement"
+  },
+  {
+   "w": "زُقَاق",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Gasse",
+   "en": "alley"
+  },
+  {
+   "w": "حَيّ",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Quartier",
+   "en": "neighbourhood"
+  },
+  {
+   "w": "رُكْن",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Ecke",
+   "en": "corner"
+  },
+  {
+   "w": "سُور",
+   "bild": "🧱",
+   "thema": "stadt",
+   "de": "Mauer",
+   "en": "wall"
+  },
+  {
+   "w": "بَوَّابَة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Tor",
+   "en": "gate"
+  },
+  {
+   "w": "مِصْعَد",
+   "bild": "🛗",
+   "thema": "stadt",
+   "de": "Lift",
+   "en": "lift"
+  },
+  {
+   "w": "لَافِتَة",
+   "bild": "🪧",
+   "thema": "stadt",
+   "de": "Schild",
+   "en": "sign"
+  },
+  {
+   "w": "عَمُودُ إِنَارَة",
+   "bild": "🏮",
+   "thema": "stadt",
+   "de": "Strassenlaterne",
+   "en": "street lamp"
+  },
+  {
+   "w": "مَقْعَد",
+   "bild": "🪑",
+   "thema": "stadt",
+   "de": "Sitzbank",
+   "en": "bench"
+  },
+  {
+   "w": "صُنْدُوقُ الْبَرِيد",
+   "bild": "📮",
+   "thema": "stadt",
+   "de": "Briefkasten",
+   "en": "postbox"
+  },
+  {
+   "w": "سَلَّةُ مُهْمَلَات",
+   "bild": "🗑️",
+   "thema": "stadt",
+   "de": "Abfalleimer",
+   "en": "litter bin"
+  },
+  {
+   "w": "مَتْجَرُ أَلْعَاب",
+   "bild": "🧸",
+   "thema": "stadt",
+   "de": "Spielwarenladen",
+   "en": "toy shop"
+  },
+  {
+   "w": "مَحَلُّ الزُّهُور",
+   "bild": "💐",
+   "thema": "stadt",
+   "de": "Blumenladen",
+   "en": "florist's"
+  },
+  {
+   "w": "صَالُونُ الْحِلَاقَة",
+   "bild": "💈",
+   "thema": "stadt",
+   "de": "Coiffeursalon",
+   "en": "hairdresser's"
+  },
+  {
+   "w": "سُوبَرْمَارْكِت",
+   "bild": "🛒",
+   "thema": "stadt",
+   "de": "Supermarkt",
+   "en": "supermarket"
+  },
+  {
+   "w": "مَرْكَزُ التَّسَوُّق",
+   "bild": "🛍️",
+   "thema": "stadt",
+   "de": "Einkaufszentrum",
+   "en": "shopping centre"
+  },
+  {
+   "w": "صَرَّافٌ آلِيّ",
+   "bild": "🏧",
+   "thema": "stadt",
+   "de": "Bankomat",
+   "en": "cash machine"
+  },
+  {
+   "w": "نُقُود",
+   "bild": "💰",
+   "thema": "stadt",
+   "de": "Geld",
+   "en": "money"
+  },
+  {
+   "w": "عُمْلَة",
+   "bild": "🪙",
+   "thema": "stadt",
+   "de": "Münze",
+   "en": "coin"
+  },
+  {
+   "w": "مِحْفَظَة",
+   "bild": "👛",
+   "thema": "stadt",
+   "de": "Portemonnaie",
+   "en": "purse"
+  },
+  {
+   "w": "فَاتُورَة",
+   "bild": "🧾",
+   "thema": "stadt",
+   "de": "Rechnung",
+   "en": "bill"
+  },
+  {
+   "w": "سِعْر",
+   "bild": "🏷️",
+   "thema": "stadt",
+   "de": "Preis",
+   "en": "price"
+  },
+  {
+   "w": "زَبُون",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Kunde",
+   "en": "customer"
+  },
+  {
+   "w": "سَلَّة",
+   "bild": "🧺",
+   "thema": "stadt",
+   "de": "Korb",
+   "en": "basket"
+  },
+  {
+   "w": "كِيس",
+   "bild": "🛍️",
+   "thema": "stadt",
+   "de": "Tüte",
+   "en": "bag"
+  },
+  {
+   "w": "صُنْدُوق",
+   "bild": "📦",
+   "thema": "stadt",
+   "de": "Kiste",
+   "en": "box"
+  },
+  {
+   "w": "طَرْد",
+   "bild": "📦",
+   "thema": "stadt",
+   "de": "Paket",
+   "en": "parcel"
+  },
+  {
+   "w": "رِسَالَة",
+   "bild": "✉️",
+   "thema": "stadt",
+   "de": "Brief",
+   "en": "letter"
+  },
+  {
+   "w": "طَابِع",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Briefmarke",
+   "en": "stamp"
+  },
+  {
+   "w": "خَرِيطَة",
+   "bild": "🗺️",
+   "thema": "stadt",
+   "de": "Stadtplan",
+   "en": "map"
+  },
+  {
+   "w": "عُنْوَان",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Adresse",
+   "en": "address"
+  },
+  {
+   "w": "جَار",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Nachbar",
+   "en": "neighbour"
+  },
+  {
+   "w": "قَرْيَة",
+   "bild": "🏘️",
+   "thema": "stadt",
+   "de": "Dorf",
+   "en": "village"
+  },
+  {
+   "w": "عَاصِمَة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Hauptstadt",
+   "en": "capital city"
+  },
+  {
+   "w": "وَسَطُ الْمَدِينَة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Stadtzentrum",
+   "en": "city centre"
+  },
+  {
+   "w": "ضَاحِيَة",
+   "bild": "",
+   "thema": "stadt",
+   "de": "Vorort",
+   "en": "suburb"
+  },
+  {
+   "w": "حَفْلَة",
+   "bild": "🎉",
+   "thema": "stadt",
+   "de": "Fest",
+   "en": "party"
+  },
+  {
+   "w": "مِهْرَجَان",
+   "bild": "🎊",
+   "thema": "stadt",
+   "de": "Festival",
+   "en": "festival"
+  },
+  {
+   "w": "سِيرْك",
+   "bild": "🎪",
+   "thema": "stadt",
+   "de": "Zirkus",
+   "en": "circus"
+  },
+  {
+   "w": "مَعْرِض",
+   "bild": "🖼️",
+   "thema": "stadt",
+   "de": "Ausstellung",
+   "en": "exhibition"
+  },
+  {
+   "w": "تِمْثَال",
+   "bild": "🗽",
+   "thema": "stadt",
+   "de": "Statue",
+   "en": "statue"
+  },
+  {
+   "w": "مُخْتَبَر",
+   "bild": "🧪",
+   "thema": "stadt",
+   "de": "Labor",
+   "en": "laboratory"
+  },
+  {
+   "w": "شَمْس",
+   "bild": "☀️",
+   "thema": "natur",
+   "de": "Sonne",
+   "en": "sun"
+  },
+  {
+   "w": "قَمَر",
+   "bild": "🌙",
+   "thema": "natur",
+   "de": "Mond",
+   "en": "moon"
+  },
+  {
+   "w": "نَجْمَة",
+   "bild": "⭐",
+   "thema": "natur",
+   "de": "Stern",
+   "en": "star"
+  },
+  {
+   "w": "سَمَاء",
+   "bild": "",
+   "thema": "natur",
+   "de": "Himmel",
+   "en": "sky"
+  },
+  {
+   "w": "سَحَابَة",
+   "bild": "☁️",
+   "thema": "natur",
+   "de": "Wolke",
+   "en": "cloud"
+  },
+  {
+   "w": "مَطَر",
+   "bild": "🌧️",
+   "thema": "natur",
+   "de": "Regen",
+   "en": "rain"
+  },
+  {
+   "w": "ثَلْج",
+   "bild": "❄️",
+   "thema": "natur",
+   "de": "Schnee",
+   "en": "snow"
+  },
+  {
+   "w": "رِيح",
+   "bild": "🌬️",
+   "thema": "natur",
+   "de": "Wind",
+   "en": "wind"
+  },
+  {
+   "w": "عَاصِفَة",
+   "bild": "⛈️",
+   "thema": "natur",
+   "de": "Sturm",
+   "en": "storm"
+  },
+  {
+   "w": "بَرْق",
+   "bild": "⚡",
+   "thema": "natur",
+   "de": "Blitz",
+   "en": "lightning"
+  },
+  {
+   "w": "رَعْد",
+   "bild": "",
+   "thema": "natur",
+   "de": "Donner",
+   "en": "thunder"
+  },
+  {
+   "w": "قَوْسُ قُزَح",
+   "bild": "🌈",
+   "thema": "natur",
+   "de": "Regenbogen",
+   "en": "rainbow"
+  },
+  {
+   "w": "ضَبَاب",
+   "bild": "🌫️",
+   "thema": "natur",
+   "de": "Nebel",
+   "en": "fog"
+  },
+  {
+   "w": "بَرَد",
+   "bild": "",
+   "thema": "natur",
+   "de": "Hagel",
+   "en": "hail"
+  },
+  {
+   "w": "نَدَى",
+   "bild": "",
+   "thema": "natur",
+   "de": "Tau",
+   "en": "dew"
+  },
+  {
+   "w": "جَوّ",
+   "bild": "",
+   "thema": "natur",
+   "de": "Wetter",
+   "en": "weather"
+  },
+  {
+   "w": "حَرَارَة",
+   "bild": "🌡️",
+   "thema": "natur",
+   "de": "Hitze",
+   "en": "heat"
+  },
+  {
+   "w": "بَرْد",
+   "bild": "🥶",
+   "thema": "natur",
+   "de": "Kälte",
+   "en": "cold"
+  },
+  {
+   "w": "شَجَرَة",
+   "bild": "🌳",
+   "thema": "natur",
+   "de": "Baum",
+   "en": "tree"
+  },
+  {
+   "w": "وَرْدَة",
+   "bild": "🌹",
+   "thema": "natur",
+   "de": "Rose",
+   "en": "rose"
+  },
+  {
+   "w": "زَهْرَة",
+   "bild": "🌸",
+   "thema": "natur",
+   "de": "Blume",
+   "en": "flower"
+  },
+  {
+   "w": "عُشْب",
+   "bild": "🌱",
+   "thema": "natur",
+   "de": "Gras",
+   "en": "grass"
+  },
+  {
+   "w": "وَرَقَة",
+   "bild": "🍃",
+   "thema": "natur",
+   "de": "Blatt",
+   "en": "leaf"
+  },
+  {
+   "w": "غُصْن",
+   "bild": "🌿",
+   "thema": "natur",
+   "de": "Ast",
+   "en": "branch"
+  },
+  {
+   "w": "جِذْع",
+   "bild": "",
+   "thema": "natur",
+   "de": "Stamm",
+   "en": "trunk"
+  },
+  {
+   "w": "جَذْر",
+   "bild": "",
+   "thema": "natur",
+   "de": "Wurzel",
+   "en": "root"
+  },
+  {
+   "w": "بَذْرَة",
+   "bild": "🌰",
+   "thema": "natur",
+   "de": "Samen",
+   "en": "seed"
+  },
+  {
+   "w": "نَخْلَة",
+   "bild": "🌴",
+   "thema": "natur",
+   "de": "Palme",
+   "en": "palm tree"
+  },
+  {
+   "w": "صَبَّار",
+   "bild": "🌵",
+   "thema": "natur",
+   "de": "Kaktus",
+   "en": "cactus"
+  },
+  {
+   "w": "فُطْر",
+   "bild": "🍄",
+   "thema": "natur",
+   "de": "Pilz",
+   "en": "mushroom"
+  },
+  {
+   "w": "غَابَة",
+   "bild": "🌲",
+   "thema": "natur",
+   "de": "Wald",
+   "en": "forest"
+  },
+  {
+   "w": "جَبَل",
+   "bild": "⛰️",
+   "thema": "natur",
+   "de": "Berg",
+   "en": "mountain"
+  },
+  {
+   "w": "بُرْكَان",
+   "bild": "🌋",
+   "thema": "natur",
+   "de": "Vulkan",
+   "en": "volcano"
+  },
+  {
+   "w": "تَلّ",
+   "bild": "",
+   "thema": "natur",
+   "de": "Hügel",
+   "en": "hill"
+  },
+  {
+   "w": "وَادِي",
+   "bild": "",
+   "thema": "natur",
+   "de": "Tal",
+   "en": "valley"
+  },
+  {
+   "w": "كَهْف",
+   "bild": "",
+   "thema": "natur",
+   "de": "Höhle",
+   "en": "cave"
+  },
+  {
+   "w": "صَخْرَة",
+   "bild": "🪨",
+   "thema": "natur",
+   "de": "Felsen",
+   "en": "rock"
+  },
+  {
+   "w": "حَجَر",
+   "bild": "",
+   "thema": "natur",
+   "de": "Stein",
+   "en": "stone"
+  },
+  {
+   "w": "رَمْل",
+   "bild": "",
+   "thema": "natur",
+   "de": "Sand",
+   "en": "sand"
+  },
+  {
+   "w": "صَحْرَاء",
+   "bild": "🏜️",
+   "thema": "natur",
+   "de": "Wüste",
+   "en": "desert"
+  },
+  {
+   "w": "بَحْر",
+   "bild": "🌊",
+   "thema": "natur",
+   "de": "Meer",
+   "en": "sea"
+  },
+  {
+   "w": "مَوْجَة",
+   "bild": "🌊",
+   "thema": "natur",
+   "de": "Welle",
+   "en": "wave"
+  },
+  {
+   "w": "شَاطِئ",
+   "bild": "🏖️",
+   "thema": "natur",
+   "de": "Strand",
+   "en": "beach"
+  },
+  {
+   "w": "جَزِيرَة",
+   "bild": "🏝️",
+   "thema": "natur",
+   "de": "Insel",
+   "en": "island"
+  },
+  {
+   "w": "نَهْر",
+   "bild": "",
+   "thema": "natur",
+   "de": "Fluss",
+   "en": "river"
+  },
+  {
+   "w": "بُحَيْرَة",
+   "bild": "",
+   "thema": "natur",
+   "de": "See",
+   "en": "lake"
+  },
+  {
+   "w": "شَلَّال",
+   "bild": "",
+   "thema": "natur",
+   "de": "Wasserfall",
+   "en": "waterfall"
+  },
+  {
+   "w": "مُحِيط",
+   "bild": "",
+   "thema": "natur",
+   "de": "Ozean",
+   "en": "ocean"
+  },
+  {
+   "w": "مَاء",
+   "bild": "💧",
+   "thema": "natur",
+   "de": "Wasser",
+   "en": "water"
+  },
+  {
+   "w": "نَار",
+   "bild": "🔥",
+   "thema": "natur",
+   "de": "Feuer",
+   "en": "fire"
+  },
+  {
+   "w": "تُرَاب",
+   "bild": "",
+   "thema": "natur",
+   "de": "Erde",
+   "en": "soil"
+  },
+  {
+   "w": "طِين",
+   "bild": "",
+   "thema": "natur",
+   "de": "Schlamm",
+   "en": "mud"
+  },
+  {
+   "w": "أَرْض",
+   "bild": "🌍",
+   "thema": "natur",
+   "de": "Erde (Planet)",
+   "en": "earth"
+  },
+  {
+   "w": "كَوْكَب",
+   "bild": "🪐",
+   "thema": "natur",
+   "de": "Planet",
+   "en": "planet"
+  },
+  {
+   "w": "فَضَاء",
+   "bild": "",
+   "thema": "natur",
+   "de": "Weltall",
+   "en": "space"
+  },
+  {
+   "w": "شُرُوق",
+   "bild": "🌅",
+   "thema": "natur",
+   "de": "Sonnenaufgang",
+   "en": "sunrise"
+  },
+  {
+   "w": "غُرُوب",
+   "bild": "🌇",
+   "thema": "natur",
+   "de": "Sonnenuntergang",
+   "en": "sunset"
+  },
+  {
+   "w": "ظِلّ",
+   "bild": "",
+   "thema": "natur",
+   "de": "Schatten",
+   "en": "shadow"
+  },
+  {
+   "w": "ضَوْء",
+   "bild": "💡",
+   "thema": "natur",
+   "de": "Licht",
+   "en": "light"
+  },
+  {
+   "w": "هَوَاء",
+   "bild": "",
+   "thema": "natur",
+   "de": "Luft",
+   "en": "air"
+  },
+  {
+   "w": "جَلِيد",
+   "bild": "🧊",
+   "thema": "natur",
+   "de": "Eis",
+   "en": "ice"
+  },
+  {
+   "w": "صَدَفَة",
+   "bild": "🐚",
+   "thema": "natur",
+   "de": "Muschel",
+   "en": "shell"
+  },
+  {
+   "w": "مَرْجَان",
+   "bild": "🪸",
+   "thema": "natur",
+   "de": "Koralle",
+   "en": "coral"
+  },
+  {
+   "w": "عَبَّادُ الشَّمْس",
+   "bild": "🌻",
+   "thema": "natur",
+   "de": "Sonnenblume",
+   "en": "sunflower"
+  },
+  {
+   "w": "خُزَامَى",
+   "bild": "",
+   "thema": "natur",
+   "de": "Lavendel",
+   "en": "lavender"
+  },
+  {
+   "w": "تُولِيب",
+   "bild": "🌷",
+   "thema": "natur",
+   "de": "Tulpe",
+   "en": "tulip"
+  },
+  {
+   "w": "شَوْك",
+   "bild": "",
+   "thema": "natur",
+   "de": "Dorn",
+   "en": "thorn"
+  },
+  {
+   "w": "حَقْل",
+   "bild": "🌾",
+   "thema": "natur",
+   "de": "Feld",
+   "en": "field"
+  },
+  {
+   "w": "مَرْج",
+   "bild": "",
+   "thema": "natur",
+   "de": "Wiese",
+   "en": "meadow"
+  },
+  {
+   "w": "بُسْتَان",
+   "bild": "",
+   "thema": "natur",
+   "de": "Obstgarten",
+   "en": "orchard"
+  },
+  {
+   "w": "رَأْس",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Kopf",
+   "en": "head"
+  },
+  {
+   "w": "وَجْه",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Gesicht",
+   "en": "face"
+  },
+  {
+   "w": "عَيْن",
+   "bild": "👁️",
+   "thema": "koerper",
+   "de": "Auge",
+   "en": "eye"
+  },
+  {
+   "w": "أُذُن",
+   "bild": "👂",
+   "thema": "koerper",
+   "de": "Ohr",
+   "en": "ear"
+  },
+  {
+   "w": "أَنْف",
+   "bild": "👃",
+   "thema": "koerper",
+   "de": "Nase",
+   "en": "nose"
+  },
+  {
+   "w": "فَم",
+   "bild": "👄",
+   "thema": "koerper",
+   "de": "Mund",
+   "en": "mouth"
+  },
+  {
+   "w": "سِنّ",
+   "bild": "🦷",
+   "thema": "koerper",
+   "de": "Zahn",
+   "en": "tooth"
+  },
+  {
+   "w": "لِسَان",
+   "bild": "👅",
+   "thema": "koerper",
+   "de": "Zunge",
+   "en": "tongue"
+  },
+  {
+   "w": "شَفَة",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Lippe",
+   "en": "lip"
+  },
+  {
+   "w": "شَعْر",
+   "bild": "💇",
+   "thema": "koerper",
+   "de": "Haar",
+   "en": "hair"
+  },
+  {
+   "w": "يَد",
+   "bild": "✋",
+   "thema": "koerper",
+   "de": "Hand",
+   "en": "hand"
+  },
+  {
+   "w": "إِصْبَع",
+   "bild": "☝️",
+   "thema": "koerper",
+   "de": "Finger",
+   "en": "finger"
+  },
+  {
+   "w": "ذِرَاع",
+   "bild": "💪",
+   "thema": "koerper",
+   "de": "Arm",
+   "en": "arm"
+  },
+  {
+   "w": "كَتِف",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Schulter",
+   "en": "shoulder"
+  },
+  {
+   "w": "مِرْفَق",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Ellbogen",
+   "en": "elbow"
+  },
+  {
+   "w": "رُكْبَة",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Knie",
+   "en": "knee"
+  },
+  {
+   "w": "رِجْل",
+   "bild": "🦵",
+   "thema": "koerper",
+   "de": "Bein",
+   "en": "leg"
+  },
+  {
+   "w": "قَدَم",
+   "bild": "🦶",
+   "thema": "koerper",
+   "de": "Fuss",
+   "en": "foot"
+  },
+  {
+   "w": "بَطْن",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Bauch",
+   "en": "tummy"
+  },
+  {
+   "w": "ظَهْر",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Rücken",
+   "en": "back"
+  },
+  {
+   "w": "صَدْر",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Brust",
+   "en": "chest"
+  },
+  {
+   "w": "رَقَبَة",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Hals",
+   "en": "neck"
+  },
+  {
+   "w": "قَلْب",
+   "bild": "❤️",
+   "thema": "koerper",
+   "de": "Herz",
+   "en": "heart"
+  },
+  {
+   "w": "دِمَاغ",
+   "bild": "🧠",
+   "thema": "koerper",
+   "de": "Gehirn",
+   "en": "brain"
+  },
+  {
+   "w": "عَظْم",
+   "bild": "🦴",
+   "thema": "koerper",
+   "de": "Knochen",
+   "en": "bone"
+  },
+  {
+   "w": "جِلْد",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Haut",
+   "en": "skin"
+  },
+  {
+   "w": "عَضَلَة",
+   "bild": "💪",
+   "thema": "koerper",
+   "de": "Muskel",
+   "en": "muscle"
+  },
+  {
+   "w": "خَدّ",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Wange",
+   "en": "cheek"
+  },
+  {
+   "w": "جَبِين",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Stirn",
+   "en": "forehead"
+  },
+  {
+   "w": "ذَقَن",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Kinn",
+   "en": "chin"
+  },
+  {
+   "w": "حَاجِب",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Augenbraue",
+   "en": "eyebrow"
+  },
+  {
+   "w": "رِمْش",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Wimper",
+   "en": "eyelash"
+  },
+  {
+   "w": "ظُفْر",
+   "bild": "💅",
+   "thema": "koerper",
+   "de": "Fingernagel",
+   "en": "nail"
+  },
+  {
+   "w": "كَفّ",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Handfläche",
+   "en": "palm"
+  },
+  {
+   "w": "إِبْهَام",
+   "bild": "👍",
+   "thema": "koerper",
+   "de": "Daumen",
+   "en": "thumb"
+  },
+  {
+   "w": "كَعْب",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Ferse",
+   "en": "heel"
+  },
+  {
+   "w": "رُسْغ",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Handgelenk",
+   "en": "wrist"
+  },
+  {
+   "w": "كَاحِل",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Knöchel",
+   "en": "ankle"
+  },
+  {
+   "w": "رِئَة",
+   "bild": "🫁",
+   "thema": "koerper",
+   "de": "Lunge",
+   "en": "lung"
+  },
+  {
+   "w": "مَعِدَة",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Magen",
+   "en": "stomach"
+  },
+  {
+   "w": "صَوْت",
+   "bild": "🗣️",
+   "thema": "koerper",
+   "de": "Stimme",
+   "en": "voice"
+  },
+  {
+   "w": "جِسْم",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Körper",
+   "en": "body"
+  },
+  {
+   "w": "خَصْر",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Taille",
+   "en": "waist"
+  },
+  {
+   "w": "سُرَّة",
+   "bild": "",
+   "thema": "koerper",
+   "de": "Bauchnabel",
+   "en": "belly button"
+  },
+  {
+   "w": "نَفَس",
+   "bild": "😮‍💨",
+   "thema": "koerper",
+   "de": "Atem",
+   "en": "breath"
+  },
+  {
+   "w": "صَفّ",
+   "bild": "",
+   "thema": "schule",
+   "de": "Klasse",
+   "en": "class"
+  },
+  {
+   "w": "تِلْمِيذ",
+   "bild": "🧒",
+   "thema": "schule",
+   "de": "Schüler",
+   "en": "pupil"
+  },
+  {
+   "w": "طَالِب",
+   "bild": "🧑‍🎓",
+   "thema": "schule",
+   "de": "Student",
+   "en": "student"
+  },
+  {
+   "w": "كِتَاب",
+   "bild": "📖",
+   "thema": "schule",
+   "de": "Buch",
+   "en": "book"
+  },
+  {
+   "w": "دَفْتَر",
+   "bild": "📓",
+   "thema": "schule",
+   "de": "Heft",
+   "en": "exercise book"
+  },
+  {
+   "w": "قَلَم",
+   "bild": "🖊️",
+   "thema": "schule",
+   "de": "Stift",
+   "en": "pen"
+  },
+  {
+   "w": "قَلَمُ رَصَاص",
+   "bild": "✏️",
+   "thema": "schule",
+   "de": "Bleistift",
+   "en": "pencil"
+  },
+  {
+   "w": "مِمْحَاة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Radiergummi",
+   "en": "rubber"
+  },
+  {
+   "w": "مِسْطَرَة",
+   "bild": "📏",
+   "thema": "schule",
+   "de": "Lineal",
+   "en": "ruler"
+  },
+  {
+   "w": "مِقَصّ",
+   "bild": "✂️",
+   "thema": "schule",
+   "de": "Schere",
+   "en": "scissors"
+  },
+  {
+   "w": "مِبْرَاة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Spitzer",
+   "en": "pencil sharpener"
+  },
+  {
+   "w": "حَقِيبَة",
+   "bild": "🎒",
+   "thema": "schule",
+   "de": "Schulthek",
+   "en": "school bag"
+  },
+  {
+   "w": "سَبُّورَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Wandtafel",
+   "en": "blackboard"
+  },
+  {
+   "w": "طَبَاشِير",
+   "bild": "",
+   "thema": "schule",
+   "de": "Kreide",
+   "en": "chalk"
+  },
+  {
+   "w": "غِرَاء",
+   "bild": "",
+   "thema": "schule",
+   "de": "Leim",
+   "en": "glue"
+  },
+  {
+   "w": "مِلَفّ",
+   "bild": "📁",
+   "thema": "schule",
+   "de": "Ordner",
+   "en": "folder"
+  },
+  {
+   "w": "دَرْس",
+   "bild": "",
+   "thema": "schule",
+   "de": "Lektion",
+   "en": "lesson"
+  },
+  {
+   "w": "وَاجِب",
+   "bild": "📝",
+   "thema": "schule",
+   "de": "Hausaufgabe",
+   "en": "homework"
+  },
+  {
+   "w": "اِمْتِحَان",
+   "bild": "",
+   "thema": "schule",
+   "de": "Prüfung",
+   "en": "exam"
+  },
+  {
+   "w": "سُؤَال",
+   "bild": "❓",
+   "thema": "schule",
+   "de": "Frage",
+   "en": "question"
+  },
+  {
+   "w": "جَوَاب",
+   "bild": "",
+   "thema": "schule",
+   "de": "Antwort",
+   "en": "answer"
+  },
+  {
+   "w": "حَرْف",
+   "bild": "",
+   "thema": "schule",
+   "de": "Buchstabe",
+   "en": "letter"
+  },
+  {
+   "w": "كَلِمَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Wort",
+   "en": "word"
+  },
+  {
+   "w": "جُمْلَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Satz",
+   "en": "sentence"
+  },
+  {
+   "w": "قِصَّة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Erzählung",
+   "en": "story"
+  },
+  {
+   "w": "قِرَاءَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Lesen",
+   "en": "reading"
+  },
+  {
+   "w": "كِتَابَة",
+   "bild": "✍️",
+   "thema": "schule",
+   "de": "Schreiben",
+   "en": "writing"
+  },
+  {
+   "w": "حِسَاب",
+   "bild": "➗",
+   "thema": "schule",
+   "de": "Rechnen",
+   "en": "sums"
+  },
+  {
+   "w": "رِيَاضِيَّات",
+   "bild": "➕",
+   "thema": "schule",
+   "de": "Mathematik",
+   "en": "maths"
+  },
+  {
+   "w": "عُلُوم",
+   "bild": "🔬",
+   "thema": "schule",
+   "de": "Naturkunde",
+   "en": "science"
+  },
+  {
+   "w": "تَارِيخ",
+   "bild": "",
+   "thema": "schule",
+   "de": "Geschichte",
+   "en": "history"
+  },
+  {
+   "w": "جُغْرَافِيَا",
+   "bild": "🗺️",
+   "thema": "schule",
+   "de": "Geografie",
+   "en": "geography"
+  },
+  {
+   "w": "لُغَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Sprache",
+   "en": "language"
+  },
+  {
+   "w": "رَسْم",
+   "bild": "🎨",
+   "thema": "schule",
+   "de": "Zeichnen",
+   "en": "drawing"
+  },
+  {
+   "w": "مُوسِيقَى",
+   "bild": "🎶",
+   "thema": "schule",
+   "de": "Musik",
+   "en": "music"
+  },
+  {
+   "w": "اِسْتِرَاحَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Pause",
+   "en": "break"
+  },
+  {
+   "w": "جَرَس",
+   "bild": "🔔",
+   "thema": "schule",
+   "de": "Glocke",
+   "en": "bell"
+  },
+  {
+   "w": "نَاظِر",
+   "bild": "",
+   "thema": "schule",
+   "de": "Schulleiter",
+   "en": "headteacher"
+  },
+  {
+   "w": "زَمِيل",
+   "bild": "",
+   "thema": "schule",
+   "de": "Mitschüler",
+   "en": "classmate"
+  },
+  {
+   "w": "صَدِيق",
+   "bild": "",
+   "thema": "schule",
+   "de": "Freund",
+   "en": "friend"
+  },
+  {
+   "w": "دَرَجَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Note",
+   "en": "mark"
+  },
+  {
+   "w": "خَطَأ",
+   "bild": "❌",
+   "thema": "schule",
+   "de": "Fehler",
+   "en": "mistake"
+  },
+  {
+   "w": "صَوَاب",
+   "bild": "✅",
+   "thema": "schule",
+   "de": "richtig",
+   "en": "correct"
+  },
+  {
+   "w": "فِكْرَة",
+   "bild": "💡",
+   "thema": "schule",
+   "de": "Idee",
+   "en": "idea"
+  },
+  {
+   "w": "عِلْم",
+   "bild": "",
+   "thema": "schule",
+   "de": "Wissen",
+   "en": "knowledge"
+  },
+  {
+   "w": "تَجْرِبَة",
+   "bild": "🧪",
+   "thema": "schule",
+   "de": "Experiment",
+   "en": "experiment"
+  },
+  {
+   "w": "مِجْهَر",
+   "bild": "🔬",
+   "thema": "schule",
+   "de": "Mikroskop",
+   "en": "microscope"
+  },
+  {
+   "w": "كُرَةٌ أَرْضِيَّة",
+   "bild": "🌐",
+   "thema": "schule",
+   "de": "Globus",
+   "en": "globe"
+  },
+  {
+   "w": "حَاسُوب",
+   "bild": "💻",
+   "thema": "schule",
+   "de": "Computer",
+   "en": "computer"
+  },
+  {
+   "w": "شَاشَة",
+   "bild": "🖥️",
+   "thema": "schule",
+   "de": "Bildschirm",
+   "en": "screen"
+  },
+  {
+   "w": "أَبْجَدِيَّة",
+   "bild": "🔤",
+   "thema": "schule",
+   "de": "Alphabet",
+   "en": "alphabet"
+  },
+  {
+   "w": "صَفْحَة",
+   "bild": "📄",
+   "thema": "schule",
+   "de": "Seite",
+   "en": "page"
+  },
+  {
+   "w": "سَطْر",
+   "bild": "",
+   "thema": "schule",
+   "de": "Zeile",
+   "en": "line"
+  },
+  {
+   "w": "نُقْطَة",
+   "bild": "",
+   "thema": "schule",
+   "de": "Punkt",
+   "en": "dot"
+  },
+  {
+   "w": "دَائِرَة",
+   "bild": "⭕",
+   "thema": "schule",
+   "de": "Kreis",
+   "en": "circle"
+  },
+  {
+   "w": "لُعْبَة",
+   "bild": "🧸",
+   "thema": "spiel",
+   "de": "Spielzeug",
+   "en": "toy"
+  },
+  {
+   "w": "كُرَة",
+   "bild": "⚽",
+   "thema": "spiel",
+   "de": "Ball",
+   "en": "ball"
+  },
+  {
+   "w": "كُرَةُ الْقَدَم",
+   "bild": "⚽",
+   "thema": "spiel",
+   "de": "Fussball",
+   "en": "football"
+  },
+  {
+   "w": "كُرَةُ السَّلَّة",
+   "bild": "🏀",
+   "thema": "spiel",
+   "de": "Basketball",
+   "en": "basketball"
+  },
+  {
+   "w": "كُرَةُ الطَّائِرَة",
+   "bild": "🏐",
+   "thema": "spiel",
+   "de": "Volleyball",
+   "en": "volleyball"
+  },
+  {
+   "w": "كُرَةُ الْمِضْرَب",
+   "bild": "🎾",
+   "thema": "spiel",
+   "de": "Tennis",
+   "en": "tennis"
+  },
+  {
+   "w": "كُرَةُ الطَّاوِلَة",
+   "bild": "🏓",
+   "thema": "spiel",
+   "de": "Tischtennis",
+   "en": "table tennis"
+  },
+  {
+   "w": "سِبَاحَة",
+   "bild": "🏊",
+   "thema": "spiel",
+   "de": "Schwimmen",
+   "en": "swimming"
+  },
+  {
+   "w": "جَرْي",
+   "bild": "🏃",
+   "thema": "spiel",
+   "de": "Laufen",
+   "en": "running"
+  },
+  {
+   "w": "دُمْيَة",
+   "bild": "🪆",
+   "thema": "spiel",
+   "de": "Puppe",
+   "en": "doll"
+  },
+  {
+   "w": "طَائِرَةٌ وَرَقِيَّة",
+   "bild": "🪁",
+   "thema": "spiel",
+   "de": "Drachen",
+   "en": "kite"
+  },
+  {
+   "w": "بَالُون",
+   "bild": "🎈",
+   "thema": "spiel",
+   "de": "Ballon",
+   "en": "balloon"
+  },
+  {
+   "w": "أُرْجُوحَة",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Schaukel",
+   "en": "swing"
+  },
+  {
+   "w": "زُحْلُوقَة",
+   "bild": "🛝",
+   "thema": "spiel",
+   "de": "Rutschbahn",
+   "en": "slide"
+  },
+  {
+   "w": "مُكَعَّبَات",
+   "bild": "🧱",
+   "thema": "spiel",
+   "de": "Bauklötze",
+   "en": "building blocks"
+  },
+  {
+   "w": "أُحْجِيَة",
+   "bild": "🧩",
+   "thema": "spiel",
+   "de": "Puzzle",
+   "en": "jigsaw puzzle"
+  },
+  {
+   "w": "لُغْز",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Rätsel",
+   "en": "riddle"
+  },
+  {
+   "w": "نَرْد",
+   "bild": "🎲",
+   "thema": "spiel",
+   "de": "Würfel",
+   "en": "dice"
+  },
+  {
+   "w": "شِطْرَنْج",
+   "bild": "♟️",
+   "thema": "spiel",
+   "de": "Schach",
+   "en": "chess"
+  },
+  {
+   "w": "وَرَقُ اللَّعِب",
+   "bild": "🃏",
+   "thema": "spiel",
+   "de": "Spielkarten",
+   "en": "playing cards"
+  },
+  {
+   "w": "الْغُمَّيْضَة",
+   "bild": "🙈",
+   "thema": "spiel",
+   "de": "Verstecken",
+   "en": "hide-and-seek"
+  },
+  {
+   "w": "نَطُّ الْحَبْل",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Seilspringen",
+   "en": "skipping"
+  },
+  {
+   "w": "لَوْحُ التَّزَلُّج",
+   "bild": "🛹",
+   "thema": "spiel",
+   "de": "Skateboard",
+   "en": "skateboard"
+  },
+  {
+   "w": "زَلَّاجَة",
+   "bild": "🛷",
+   "thema": "spiel",
+   "de": "Schlitten",
+   "en": "sledge"
+  },
+  {
+   "w": "تَزَلُّج",
+   "bild": "⛷️",
+   "thema": "spiel",
+   "de": "Skifahren",
+   "en": "skiing"
+  },
+  {
+   "w": "قَفْز",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Springen",
+   "en": "jumping"
+  },
+  {
+   "w": "مُبَارَاة",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Match",
+   "en": "match"
+  },
+  {
+   "w": "فَرِيق",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Mannschaft",
+   "en": "team"
+  },
+  {
+   "w": "لَاعِب",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Spieler",
+   "en": "player"
+  },
+  {
+   "w": "هَدَف",
+   "bild": "🥅",
+   "thema": "spiel",
+   "de": "Tor",
+   "en": "goal"
+  },
+  {
+   "w": "حَكَم",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Schiedsrichter",
+   "en": "referee"
+  },
+  {
+   "w": "صَفَّارَة",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Pfeife",
+   "en": "whistle"
+  },
+  {
+   "w": "كَأْس",
+   "bild": "🏆",
+   "thema": "spiel",
+   "de": "Pokal",
+   "en": "cup"
+  },
+  {
+   "w": "مِيدَالِيَة",
+   "bild": "🏅",
+   "thema": "spiel",
+   "de": "Medaille",
+   "en": "medal"
+  },
+  {
+   "w": "فَوْز",
+   "bild": "🥇",
+   "thema": "spiel",
+   "de": "Sieg",
+   "en": "win"
+  },
+  {
+   "w": "سِبَاق",
+   "bild": "🏁",
+   "thema": "spiel",
+   "de": "Rennen",
+   "en": "race"
+  },
+  {
+   "w": "لُعْبَةُ فِيدْيُو",
+   "bild": "🎮",
+   "thema": "spiel",
+   "de": "Videospiel",
+   "en": "video game"
+  },
+  {
+   "w": "رُوبُوت",
+   "bild": "🤖",
+   "thema": "spiel",
+   "de": "Roboter",
+   "en": "robot"
+  },
+  {
+   "w": "مِضْرَب",
+   "bild": "🏸",
+   "thema": "spiel",
+   "de": "Schläger",
+   "en": "racket"
+  },
+  {
+   "w": "جُمْبَاز",
+   "bild": "🤸",
+   "thema": "spiel",
+   "de": "Turnen",
+   "en": "gymnastics"
+  },
+  {
+   "w": "رَقْص",
+   "bild": "💃",
+   "thema": "spiel",
+   "de": "Tanzen",
+   "en": "dancing"
+  },
+  {
+   "w": "تَسَلُّق",
+   "bild": "🧗",
+   "thema": "spiel",
+   "de": "Klettern",
+   "en": "climbing"
+  },
+  {
+   "w": "غَوْص",
+   "bild": "🤿",
+   "thema": "spiel",
+   "de": "Tauchen",
+   "en": "diving"
+  },
+  {
+   "w": "يُويُو",
+   "bild": "🪀",
+   "thema": "spiel",
+   "de": "Jo-Jo",
+   "en": "yo-yo"
+  },
+  {
+   "w": "خُذْرُوف",
+   "bild": "",
+   "thema": "spiel",
+   "de": "Kreisel",
+   "en": "spinning top"
+  },
+  {
+   "w": "قَلْعَةُ رَمْل",
+   "bild": "🏰",
+   "thema": "spiel",
+   "de": "Sandburg",
+   "en": "sandcastle"
+  },
+  {
+   "w": "فُقَّاعَات",
+   "bild": "🫧",
+   "thema": "spiel",
+   "de": "Seifenblasen",
+   "en": "bubbles"
+  },
+  {
+   "w": "طَبْل",
+   "bild": "🥁",
+   "thema": "spiel",
+   "de": "Trommel",
+   "en": "drum"
+  },
+  {
+   "w": "غِيتَار",
+   "bild": "🎸",
+   "thema": "spiel",
+   "de": "Gitarre",
+   "en": "guitar"
+  },
+  {
+   "w": "بِيَانُو",
+   "bild": "🎹",
+   "thema": "spiel",
+   "de": "Klavier",
+   "en": "piano"
+  },
+  {
+   "w": "يَوْم",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Tag",
+   "en": "day"
+  },
+  {
+   "w": "لَيْل",
+   "bild": "🌃",
+   "thema": "zeit",
+   "de": "Nacht",
+   "en": "night"
+  },
+  {
+   "w": "نَهَار",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Tag (hell)",
+   "en": "daytime"
+  },
+  {
+   "w": "صَبَاح",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Morgen",
+   "en": "morning"
+  },
+  {
+   "w": "ظُهْر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Mittag",
+   "en": "noon"
+  },
+  {
+   "w": "عَصْر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Nachmittag",
+   "en": "afternoon"
+  },
+  {
+   "w": "مَسَاء",
+   "bild": "🌆",
+   "thema": "zeit",
+   "de": "Abend",
+   "en": "evening"
+  },
+  {
+   "w": "مُنْتَصَفُ اللَّيْل",
+   "bild": "🕛",
+   "thema": "zeit",
+   "de": "Mitternacht",
+   "en": "midnight"
+  },
+  {
+   "w": "سَاعَة",
+   "bild": "🕐",
+   "thema": "zeit",
+   "de": "Stunde",
+   "en": "hour"
+  },
+  {
+   "w": "دَقِيقَة",
+   "bild": "⏱️",
+   "thema": "zeit",
+   "de": "Minute",
+   "en": "minute"
+  },
+  {
+   "w": "ثَانِيَة",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Sekunde",
+   "en": "second"
+  },
+  {
+   "w": "أُسْبُوع",
+   "bild": "📅",
+   "thema": "zeit",
+   "de": "Woche",
+   "en": "week"
+  },
+  {
+   "w": "شَهْر",
+   "bild": "🗓️",
+   "thema": "zeit",
+   "de": "Monat",
+   "en": "month"
+  },
+  {
+   "w": "سَنَة",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Jahr",
+   "en": "year"
+  },
+  {
+   "w": "أَمْس",
+   "bild": "",
+   "thema": "zeit",
+   "de": "gestern",
+   "en": "yesterday"
+  },
+  {
+   "w": "الْيَوْم",
+   "bild": "",
+   "thema": "zeit",
+   "de": "heute",
+   "en": "today"
+  },
+  {
+   "w": "غَدًا",
+   "bild": "",
+   "thema": "zeit",
+   "de": "morgen",
+   "en": "tomorrow"
+  },
+  {
+   "w": "السَّبْت",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Samstag",
+   "en": "Saturday"
+  },
+  {
+   "w": "الْأَحَد",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Sonntag",
+   "en": "Sunday"
+  },
+  {
+   "w": "الِاثْنَيْن",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Montag",
+   "en": "Monday"
+  },
+  {
+   "w": "الثُّلَاثَاء",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Dienstag",
+   "en": "Tuesday"
+  },
+  {
+   "w": "الْأَرْبِعَاء",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Mittwoch",
+   "en": "Wednesday"
+  },
+  {
+   "w": "الْخَمِيس",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Donnerstag",
+   "en": "Thursday"
+  },
+  {
+   "w": "الْجُمُعَة",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Freitag",
+   "en": "Friday"
+  },
+  {
+   "w": "رَبِيع",
+   "bild": "🌸",
+   "thema": "zeit",
+   "de": "Frühling",
+   "en": "spring"
+  },
+  {
+   "w": "صَيْف",
+   "bild": "😎",
+   "thema": "zeit",
+   "de": "Sommer",
+   "en": "summer"
+  },
+  {
+   "w": "خَرِيف",
+   "bild": "🍂",
+   "thema": "zeit",
+   "de": "Herbst",
+   "en": "autumn"
+  },
+  {
+   "w": "شِتَاء",
+   "bild": "⛄",
+   "thema": "zeit",
+   "de": "Winter",
+   "en": "winter"
+  },
+  {
+   "w": "يَنَايِر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Januar",
+   "en": "January"
+  },
+  {
+   "w": "فِبْرَايِر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Februar",
+   "en": "February"
+  },
+  {
+   "w": "مَارِس",
+   "bild": "",
+   "thema": "zeit",
+   "de": "März",
+   "en": "March"
+  },
+  {
+   "w": "أَبْرِيل",
+   "bild": "",
+   "thema": "zeit",
+   "de": "April",
+   "en": "April"
+  },
+  {
+   "w": "مَايُو",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Mai",
+   "en": "May"
+  },
+  {
+   "w": "يُونْيُو",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Juni",
+   "en": "June"
+  },
+  {
+   "w": "يُولْيُو",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Juli",
+   "en": "July"
+  },
+  {
+   "w": "أَغُسْطُس",
+   "bild": "",
+   "thema": "zeit",
+   "de": "August",
+   "en": "August"
+  },
+  {
+   "w": "سِبْتَمْبِر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "September",
+   "en": "September"
+  },
+  {
+   "w": "أُكْتُوبَر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Oktober",
+   "en": "October"
+  },
+  {
+   "w": "نُوفَمْبِر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "November",
+   "en": "November"
+  },
+  {
+   "w": "دِيسَمْبِر",
+   "bild": "",
+   "thema": "zeit",
+   "de": "Dezember",
+   "en": "December"
+  },
+  {
+   "w": "سَعِيد",
+   "bild": "😊",
+   "thema": "gefuehle",
+   "de": "froh",
+   "en": "happy"
+  },
+  {
+   "w": "حَزِين",
+   "bild": "😢",
+   "thema": "gefuehle",
+   "de": "traurig",
+   "en": "sad"
+  },
+  {
+   "w": "غَاضِب",
+   "bild": "😠",
+   "thema": "gefuehle",
+   "de": "wütend",
+   "en": "angry"
+  },
+  {
+   "w": "خَائِف",
+   "bild": "😨",
+   "thema": "gefuehle",
+   "de": "ängstlich",
+   "en": "scared"
+  },
+  {
+   "w": "مُتْعَب",
+   "bild": "😩",
+   "thema": "gefuehle",
+   "de": "müde",
+   "en": "tired"
+  },
+  {
+   "w": "نَعْسَان",
+   "bild": "😴",
+   "thema": "gefuehle",
+   "de": "schläfrig",
+   "en": "sleepy"
+  },
+  {
+   "w": "مُتَحَمِّس",
+   "bild": "🤩",
+   "thema": "gefuehle",
+   "de": "aufgeregt",
+   "en": "excited"
+  },
+  {
+   "w": "مُنْدَهِش",
+   "bild": "😮",
+   "thema": "gefuehle",
+   "de": "überrascht",
+   "en": "surprised"
+  },
+  {
+   "w": "خَجُول",
+   "bild": "😳",
+   "thema": "gefuehle",
+   "de": "schüchtern",
+   "en": "shy"
+  },
+  {
+   "w": "فَخُور",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "stolz",
+   "en": "proud"
+  },
+  {
+   "w": "هَادِئ",
+   "bild": "😌",
+   "thema": "gefuehle",
+   "de": "ruhig",
+   "en": "calm"
+  },
+  {
+   "w": "قَلِق",
+   "bild": "😟",
+   "thema": "gefuehle",
+   "de": "besorgt",
+   "en": "worried"
+  },
+  {
+   "w": "مُحْرَج",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "verlegen",
+   "en": "embarrassed"
+  },
+  {
+   "w": "فَرَح",
+   "bild": "😄",
+   "thema": "gefuehle",
+   "de": "Freude",
+   "en": "joy"
+  },
+  {
+   "w": "حُبّ",
+   "bild": "🥰",
+   "thema": "gefuehle",
+   "de": "Liebe",
+   "en": "love"
+  },
+  {
+   "w": "ضَحِك",
+   "bild": "😂",
+   "thema": "gefuehle",
+   "de": "Lachen",
+   "en": "laughter"
+  },
+  {
+   "w": "بُكَاء",
+   "bild": "😭",
+   "thema": "gefuehle",
+   "de": "Weinen",
+   "en": "crying"
+  },
+  {
+   "w": "اِبْتِسَامَة",
+   "bild": "🙂",
+   "thema": "gefuehle",
+   "de": "Lächeln",
+   "en": "smile"
+  },
+  {
+   "w": "شَجَاعَة",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "Mut",
+   "en": "courage"
+  },
+  {
+   "w": "شُجَاع",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "mutig",
+   "en": "brave"
+  },
+  {
+   "w": "خَوْف",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "Angst",
+   "en": "fear"
+  },
+  {
+   "w": "أَمَل",
+   "bild": "🌟",
+   "thema": "gefuehle",
+   "de": "Hoffnung",
+   "en": "hope"
+  },
+  {
+   "w": "صَبْر",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "Geduld",
+   "en": "patience"
+  },
+  {
+   "w": "شُكْر",
+   "bild": "🙏",
+   "thema": "gefuehle",
+   "de": "Dank",
+   "en": "thanks"
+  },
+  {
+   "w": "وَحِيد",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "einsam",
+   "en": "lonely"
+  },
+  {
+   "w": "مُرْتَاح",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "entspannt",
+   "en": "relaxed"
+  },
+  {
+   "w": "مَشْغُول",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "beschäftigt",
+   "en": "busy"
+  },
+  {
+   "w": "مَسْرُور",
+   "bild": "",
+   "thema": "gefuehle",
+   "de": "erfreut",
+   "en": "pleased"
+  },
+  {
+   "w": "مُرْتَبِك",
+   "bild": "😕",
+   "thema": "gefuehle",
+   "de": "verwirrt",
+   "en": "confused"
+  },
+  {
+   "w": "ضَجِر",
+   "bild": "🥱",
+   "thema": "gefuehle",
+   "de": "gelangweilt",
+   "en": "bored"
+  },
+  {
+   "w": "ذَهَبَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "ging",
+   "en": "went"
+  },
+  {
+   "w": "جَاءَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "kam",
+   "en": "came"
+  },
+  {
+   "w": "أَكَلَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "ass",
+   "en": "ate"
+  },
+  {
+   "w": "شَرِبَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "trank",
+   "en": "drank"
+  },
+  {
+   "w": "نَامَ",
+   "bild": "😴",
+   "thema": "tun",
+   "de": "schlief",
+   "en": "slept"
+  },
+  {
+   "w": "قَامَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "stand auf",
+   "en": "stood up"
+  },
+  {
+   "w": "جَلَسَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "sass",
+   "en": "sat"
+  },
+  {
+   "w": "مَشَى",
+   "bild": "🚶",
+   "thema": "tun",
+   "de": "ging zu Fuss",
+   "en": "walked"
+  },
+  {
+   "w": "رَكَضَ",
+   "bild": "🏃",
+   "thema": "tun",
+   "de": "rannte",
+   "en": "ran"
+  },
+  {
+   "w": "قَفَزَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "sprang",
+   "en": "jumped"
+  },
+  {
+   "w": "سَبَحَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "schwamm",
+   "en": "swam"
+  },
+  {
+   "w": "لَعِبَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "spielte",
+   "en": "played"
+  },
+  {
+   "w": "قَرَأَ",
+   "bild": "📖",
+   "thema": "tun",
+   "de": "las",
+   "en": "read"
+  },
+  {
+   "w": "كَتَبَ",
+   "bild": "✍️",
+   "thema": "tun",
+   "de": "schrieb",
+   "en": "wrote"
+  },
+  {
+   "w": "رَسَمَ",
+   "bild": "🎨",
+   "thema": "tun",
+   "de": "zeichnete",
+   "en": "drew"
+  },
+  {
+   "w": "غَنَّى",
+   "bild": "🎤",
+   "thema": "tun",
+   "de": "sang",
+   "en": "sang"
+  },
+  {
+   "w": "رَقَصَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "tanzte",
+   "en": "danced"
+  },
+  {
+   "w": "ضَحِكَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "lachte",
+   "en": "laughed"
+  },
+  {
+   "w": "بَكَى",
+   "bild": "",
+   "thema": "tun",
+   "de": "weinte",
+   "en": "cried"
+  },
+  {
+   "w": "فَتَحَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "öffnete",
+   "en": "opened"
+  },
+  {
+   "w": "أَغْلَقَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "schloss",
+   "en": "closed"
+  },
+  {
+   "w": "أَخَذَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "nahm",
+   "en": "took"
+  },
+  {
+   "w": "أَعْطَى",
+   "bild": "",
+   "thema": "tun",
+   "de": "gab",
+   "en": "gave"
+  },
+  {
+   "w": "وَجَدَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "fand",
+   "en": "found"
+  },
+  {
+   "w": "بَحَثَ",
+   "bild": "🔍",
+   "thema": "tun",
+   "de": "suchte",
+   "en": "searched"
+  },
+  {
+   "w": "سَمِعَ",
+   "bild": "👂",
+   "thema": "tun",
+   "de": "hörte",
+   "en": "heard"
+  },
+  {
+   "w": "رَأَى",
+   "bild": "👀",
+   "thema": "tun",
+   "de": "sah",
+   "en": "saw"
+  },
+  {
+   "w": "نَظَرَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "schaute",
+   "en": "looked"
+  },
+  {
+   "w": "قَالَ",
+   "bild": "💬",
+   "thema": "tun",
+   "de": "sagte",
+   "en": "said"
+  },
+  {
+   "w": "سَأَلَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "fragte",
+   "en": "asked"
+  },
+  {
+   "w": "أَجَابَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "antwortete",
+   "en": "answered"
+  },
+  {
+   "w": "فَهِمَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "verstand",
+   "en": "understood"
+  },
+  {
+   "w": "تَعَلَّمَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "lernte",
+   "en": "learnt"
+  },
+  {
+   "w": "عَلَّمَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "lehrte",
+   "en": "taught"
+  },
+  {
+   "w": "سَاعَدَ",
+   "bild": "🤝",
+   "thema": "tun",
+   "de": "half",
+   "en": "helped"
+  },
+  {
+   "w": "اِشْتَرَى",
+   "bild": "",
+   "thema": "tun",
+   "de": "kaufte",
+   "en": "bought"
+  },
+  {
+   "w": "بَاعَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "verkaufte",
+   "en": "sold"
+  },
+  {
+   "w": "دَفَعَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "bezahlte",
+   "en": "paid"
+  },
+  {
+   "w": "حَمَلَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "trug",
+   "en": "carried"
+  },
+  {
+   "w": "بَنَى",
+   "bild": "🏗️",
+   "thema": "tun",
+   "de": "baute",
+   "en": "built"
+  },
+  {
+   "w": "صَنَعَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "machte",
+   "en": "made"
+  },
+  {
+   "w": "طَبَخَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "kochte",
+   "en": "cooked"
+  },
+  {
+   "w": "غَسَلَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "wusch",
+   "en": "washed"
+  },
+  {
+   "w": "نَظَّفَ",
+   "bild": "🧽",
+   "thema": "tun",
+   "de": "putzte",
+   "en": "cleaned"
+  },
+  {
+   "w": "زَرَعَ",
+   "bild": "🌱",
+   "thema": "tun",
+   "de": "pflanzte",
+   "en": "planted"
+  },
+  {
+   "w": "سَافَرَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "reiste",
+   "en": "travelled"
+  },
+  {
+   "w": "وَصَلَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "kam an",
+   "en": "arrived"
+  },
+  {
+   "w": "خَرَجَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "ging hinaus",
+   "en": "went out"
+  },
+  {
+   "w": "دَخَلَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "trat ein",
+   "en": "came in"
+  },
+  {
+   "w": "رَجَعَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "kehrte zurück",
+   "en": "came back"
+  },
+  {
+   "w": "اِنْتَظَرَ",
+   "bild": "⏳",
+   "thema": "tun",
+   "de": "wartete",
+   "en": "waited"
+  },
+  {
+   "w": "فَكَّرَ",
+   "bild": "🤔",
+   "thema": "tun",
+   "de": "dachte nach",
+   "en": "thought"
+  },
+  {
+   "w": "أَحَبَّ",
+   "bild": "",
+   "thema": "tun",
+   "de": "liebte",
+   "en": "loved"
+  },
+  {
+   "w": "اِبْتَسَمَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "lächelte",
+   "en": "smiled"
+  },
+  {
+   "w": "شَكَرَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "dankte",
+   "en": "thanked"
+  },
+  {
+   "w": "أَرْسَلَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "schickte",
+   "en": "sent"
+  },
+  {
+   "w": "اُكْتُبْ",
+   "bild": "",
+   "thema": "tun",
+   "de": "schreib!",
+   "en": "write!"
+  },
+  {
+   "w": "اِقْرَأْ",
+   "bild": "",
+   "thema": "tun",
+   "de": "lies!",
+   "en": "read!"
+  },
+  {
+   "w": "تَعَالَ",
+   "bild": "",
+   "thema": "tun",
+   "de": "komm!",
+   "en": "come here!"
+  },
+  {
+   "w": "اُنْظُرْ",
+   "bild": "",
+   "thema": "tun",
+   "de": "schau!",
+   "en": "look!"
+  },
+  {
+   "w": "كَبِير",
+   "bild": "",
+   "thema": "wie",
+   "de": "gross",
+   "en": "big"
+  },
+  {
+   "w": "صَغِير",
+   "bild": "",
+   "thema": "wie",
+   "de": "klein",
+   "en": "small"
+  },
+  {
+   "w": "سَرِيع",
+   "bild": "💨",
+   "thema": "wie",
+   "de": "schnell",
+   "en": "fast"
+  },
+  {
+   "w": "بَطِيء",
+   "bild": "🐢",
+   "thema": "wie",
+   "de": "langsam",
+   "en": "slow"
+  },
+  {
+   "w": "حَارّ",
+   "bild": "🔥",
+   "thema": "wie",
+   "de": "heiss",
+   "en": "hot"
+  },
+  {
+   "w": "بَارِد",
+   "bild": "🧊",
+   "thema": "wie",
+   "de": "kalt",
+   "en": "cold"
+  },
+  {
+   "w": "طَوِيل",
+   "bild": "",
+   "thema": "wie",
+   "de": "lang",
+   "en": "long"
+  },
+  {
+   "w": "قَصِير",
+   "bild": "",
+   "thema": "wie",
+   "de": "kurz",
+   "en": "short"
+  },
+  {
+   "w": "جَدِيد",
+   "bild": "🆕",
+   "thema": "wie",
+   "de": "neu",
+   "en": "new"
+  },
+  {
+   "w": "قَدِيم",
+   "bild": "",
+   "thema": "wie",
+   "de": "alt",
+   "en": "old"
+  },
+  {
+   "w": "جَمِيل",
+   "bild": "",
+   "thema": "wie",
+   "de": "schön",
+   "en": "beautiful"
+  },
+  {
+   "w": "نَظِيف",
+   "bild": "✨",
+   "thema": "wie",
+   "de": "sauber",
+   "en": "clean"
+  },
+  {
+   "w": "وَسِخ",
+   "bild": "",
+   "thema": "wie",
+   "de": "schmutzig",
+   "en": "dirty"
+  },
+  {
+   "w": "ثَقِيل",
+   "bild": "",
+   "thema": "wie",
+   "de": "schwer",
+   "en": "heavy"
+  },
+  {
+   "w": "خَفِيف",
+   "bild": "🪶",
+   "thema": "wie",
+   "de": "leicht",
+   "en": "light"
+  },
+  {
+   "w": "قَوِيّ",
+   "bild": "💪",
+   "thema": "wie",
+   "de": "stark",
+   "en": "strong"
+  },
+  {
+   "w": "ضَعِيف",
+   "bild": "",
+   "thema": "wie",
+   "de": "schwach",
+   "en": "weak"
+  },
+  {
+   "w": "سَهْل",
+   "bild": "",
+   "thema": "wie",
+   "de": "einfach",
+   "en": "easy"
+  },
+  {
+   "w": "صَعْب",
+   "bild": "",
+   "thema": "wie",
+   "de": "schwierig",
+   "en": "difficult"
+  },
+  {
+   "w": "وَاسِع",
+   "bild": "",
+   "thema": "wie",
+   "de": "weit",
+   "en": "wide"
+  },
+  {
+   "w": "ضَيِّق",
+   "bild": "",
+   "thema": "wie",
+   "de": "eng",
+   "en": "narrow"
+  },
+  {
+   "w": "عَالِي",
+   "bild": "",
+   "thema": "wie",
+   "de": "hoch",
+   "en": "high"
+  },
+  {
+   "w": "مُنْخَفِض",
+   "bild": "",
+   "thema": "wie",
+   "de": "niedrig",
+   "en": "low"
+  },
+  {
+   "w": "قَرِيب",
+   "bild": "",
+   "thema": "wie",
+   "de": "nah",
+   "en": "near"
+  },
+  {
+   "w": "بَعِيد",
+   "bild": "",
+   "thema": "wie",
+   "de": "fern",
+   "en": "far"
+  },
+  {
+   "w": "مَلِيء",
+   "bild": "",
+   "thema": "wie",
+   "de": "voll",
+   "en": "full"
+  },
+  {
+   "w": "فَارِغ",
+   "bild": "",
+   "thema": "wie",
+   "de": "leer",
+   "en": "empty"
+  },
+  {
+   "w": "نَاعِم",
+   "bild": "",
+   "thema": "wie",
+   "de": "weich",
+   "en": "soft"
+  },
+  {
+   "w": "خَشِن",
+   "bild": "",
+   "thema": "wie",
+   "de": "rau",
+   "en": "rough"
+  },
+  {
+   "w": "لَطِيف",
+   "bild": "",
+   "thema": "wie",
+   "de": "nett",
+   "en": "kind"
+  },
+  {
+   "w": "ذَكِيّ",
+   "bild": "🧠",
+   "thema": "wie",
+   "de": "klug",
+   "en": "clever"
+  },
+  {
+   "w": "مُضْحِك",
+   "bild": "😂",
+   "thema": "wie",
+   "de": "lustig",
+   "en": "funny"
+  },
+  {
+   "w": "صَامِت",
+   "bild": "🤫",
+   "thema": "wie",
+   "de": "still",
+   "en": "silent"
+  },
+  {
+   "w": "مُزْعِج",
+   "bild": "",
+   "thema": "wie",
+   "de": "laut",
+   "en": "noisy"
+  },
+  {
+   "w": "مُظْلِم",
+   "bild": "",
+   "thema": "wie",
+   "de": "dunkel",
+   "en": "dark"
+  },
+  {
+   "w": "مُضِيء",
+   "bild": "",
+   "thema": "wie",
+   "de": "hell",
+   "en": "bright"
+  },
+  {
+   "w": "مُبَلَّل",
+   "bild": "💦",
+   "thema": "wie",
+   "de": "nass",
+   "en": "wet"
+  },
+  {
+   "w": "جَافّ",
+   "bild": "",
+   "thema": "wie",
+   "de": "trocken",
+   "en": "dry"
+  },
+  {
+   "w": "كَثِير",
+   "bild": "",
+   "thema": "wie",
+   "de": "viel",
+   "en": "a lot"
+  },
+  {
+   "w": "قَلِيل",
+   "bild": "",
+   "thema": "wie",
+   "de": "wenig",
+   "en": "a little"
+  }
+ ],
+ "langeSaetze": [
+  "يَقُودُ أَبِي السَّيَّارَةَ بِبُطْءٍ وَحَذَرٍ فِي شَوَارِعِ الْمَدِينَةِ.",
+  "نَتَوَقَّفُ دَائِمًا عِنْدَ الْإِشَارَةِ الْحَمْرَاءِ وَنَنْتَظِرُ حَتَّى تَصِيرَ خَضْرَاءَ.",
+  "يَنْظُرُ السَّائِقُ يَمِينًا وَيَسَارًا قَبْلَ أَنْ يَعْبُرَ التَّقَاطُعَ بِهُدُوءٍ.",
+  "ذَهَبْنَا إِلَى السُّوقِ لِنَشْتَرِيَ خُبْزًا وَحَلِيبًا وَتُفَّاحًا طَازَجًا.",
+  "يَحْمِلُ عَامِلُ التَّوْصِيلِ الْبِيتْزَا السَّاخِنَةَ إِلَى بَيْتِ جَارِنَا بِسُرْعَةٍ.",
+  "دَقَّ عَامِلُ التَّوْصِيلِ الْجَرَسَ وَقَالَ: هَذِهِ الْبِيتْزَا لَكُمْ، بِالْهَنَاءِ!",
+  "ذَهَبَتْ أُمِّي إِلَى الْبَنْكِ لِتَضَعَ نُقُودَهَا فِي حِسَابِهَا.",
+  "يُسَاعِدُ الشُّرْطِيُّ الطِّفْلَ الضَّائِعَ حَتَّى يَجِدَ أُمَّهُ فِي السُّوقِ.",
+  "سَاعَدَ سَامِي صَدِيقَهُ عِنْدَمَا وَقَعَ عَنِ الدَّرَّاجَةِ فِي الْحَدِيقَةِ.",
+  "نَعْبُرُ الشَّارِعَ مَعًا عِنْدَ مَمَرِّ الْمُشَاةِ وَنُمْسِكُ أَيْدِيَنَا جَيِّدًا.",
+  "يَضَعُ الْجَمِيعُ حِزَامَ الْأَمَانِ قَبْلَ أَنْ تَتَحَرَّكَ السَّيَّارَةُ.",
+  "اِشْتَرَيْتُ كِتَابًا جَدِيدًا مِنَ الْمَكْتَبَةِ وَدَفَعْتُ ثَمَنَهُ لِلْبَائِعِ.",
+  "يَعُدُّ الْمُوَظَّفُ فِي الْبَنْكِ النُّقُودَ بِعِنَايَةٍ وَيَبْتَسِمُ لِلزَّبُونِ.",
+  "فِي الْمَسَاءِ نَذْهَبُ إِلَى الْمَسْرَحِ لِنُشَاهِدَ عَرْضًا مُضْحِكًا لِلْأَطْفَالِ.",
+  "تَنْتَظِرُ الْحَافِلَةُ عِنْدَ الْمَحَطَّةِ حَتَّى يَصْعَدَ كُلُّ الرُّكَّابِ بِأَمَانٍ.",
+  "يَرْفَعُ الشُّرْطِيُّ يَدَهُ لِيُوقِفَ السَّيَّارَاتِ فَيَعْبُرَ الْأَطْفَالُ إِلَى الْمَدْرَسَةِ.",
+  "طَلَبْنَا بِيتْزَا كَبِيرَةً بِالْجُبْنِ، فَوَصَلَتْ إِلَيْنَا بَعْدَ نِصْفِ سَاعَةٍ.",
+  "حَمَلَ أَخِي الْأَكْيَاسَ الثَّقِيلَةَ لِجَدَّتِي مِنَ الْمَتْجَرِ إِلَى الْبَيْتِ.",
+  "يَقِفُ الْإِطْفَائِيُّونَ مُسْتَعِدِّينَ دَائِمًا لِمُسَاعَدَةِ النَّاسِ فِي الْمَدِينَةِ.",
+  "عِنْدَمَا تُمْطِرُ يَقُودُ السَّائِقُونَ بِبُطْءٍ لِأَنَّ الشَّارِعَ يَصِيرُ زَلِقًا.",
+  "وَضَعْتُ نُقُودِي فِي الْحَصَّالَةِ لِأَشْتَرِيَ كُرَةً جَدِيدَةً فِي الصَّيْفِ.",
+  "فَتَحَ الْخَبَّازُ مَخْبَزَهُ فِي الصَّبَاحِ الْبَاكِرِ، وَرَائِحَةُ الْخُبْزِ لَذِيذَةٌ.",
+  "سَأَلَ رَجُلٌ عَنِ الطَّرِيقِ، فَأَشَارَ الشُّرْطِيُّ إِلَى الْمَكْتَبَةِ بِلُطْفٍ.",
+  "نَرْكُنُ السَّيَّارَةَ فِي الْمَوْقِفِ وَنَمْشِي إِلَى السُّوقِ عَلَى الرَّصِيفِ.",
+  "نَقَلَتْ سَيَّارَةُ الْإِسْعَافِ الْمَرِيضَ بِسُرْعَةٍ إِلَى الْمُسْتَشْفَى الْقَرِيبِ.",
+  "يُسَاعِدُ الْأَصْدِقَاءُ بَعْضُهُمْ بَعْضًا فِي تَنْظِيفِ الْحَدِيقَةِ يَوْمَ السَّبْتِ.",
+  "وَقَفْنَا فِي الطَّابُورِ بِهُدُوءٍ حَتَّى جَاءَ دَوْرُنَا عِنْدَ الصُّنْدُوقِ.",
+  "أَعْطَتِ الْبَائِعَةُ أُخْتِي الصَّغِيرَةَ بَالُونًا أَحْمَرَ هَدِيَّةً مَجَّانِيَّةً.",
+  "يُوَصِّلُ سَاعِي الْبَرِيدِ الرَّسَائِلَ وَالطُّرُودَ إِلَى كُلِّ بُيُوتِ الشَّارِعِ.",
+  "نَسِيَتْ جَارَتُنَا حَقِيبَتَهَا فِي الْحَافِلَةِ، فَأَعَادَهَا لَهَا السَّائِقُ اللَّطِيفُ.",
+  "يَقُودُ عَامِلُ التَّوْصِيلِ دَرَّاجَتَهُ النَّارِيَّةَ بِحَذَرٍ وَيَلْبَسُ خُوذَتَهُ دَائِمًا.",
+  "فِي الْبَنْكِ أَخَذَ أَبِي رَقْمًا وَانْتَظَرَ حَتَّى نَادَاهُ الْمُوَظَّفُ.",
+  "سَاعَدَتِ الشُّرْطِيَّةُ سَيِّدَةً عَجُوزًا عَلَى عُبُورِ الشَّارِعِ الْمُزْدَحِمِ بِأَمَانٍ.",
+  "أَصْلَحَ الْمِيكَانِيكِيُّ سَيَّارَتَنَا، فَشَكَرْنَاهُ وَرَجَعْنَا إِلَى الْبَيْتِ سُعَدَاءَ.",
+  "نَشْتَرِي الْفَوَاكِهَ وَالْخُضَارَ مِنَ السُّوقِ وَنَحْمِلُهَا فِي سَلَّةٍ كَبِيرَةٍ.",
+  "لَعِبْنَا كُرَةَ الْقَدَمِ فِي الْمَلْعَبِ، ثُمَّ شَرِبْنَا مَاءً بَارِدًا.",
+  "إِذَا ضِعْتَ فِي الْمَدِينَةِ فَاسْأَلِ الشُّرْطِيَّ، فَهُوَ يُسَاعِدُكَ دَائِمًا.",
+  "تُضِيءُ مَصَابِيحُ الشَّارِعِ فِي اللَّيْلِ لِيَرَى السَّائِقُونَ الطَّرِيقَ جَيِّدًا.",
+  "أَخَذَ رَامِي الْبِيتْزَا إِلَى صَدِيقِهِ الْمَرِيضِ لِيَزُورَهُ وَيُفْرِحَهُ.",
+  "فِي الْمَطْعَمِ طَلَبْنَا عَصِيرًا وَشَطَائِرَ، وَشَكَرْنَا النَّادِلَ عَلَى خِدْمَتِهِ.",
+  "يُخَفِّفُ السَّائِقُ السُّرْعَةَ قُرْبَ الْمَدْرَسَةِ لِأَنَّ الْأَطْفَالَ يَعْبُرُونَ هُنَاكَ.",
+  "وَجَدَ يُوسُفُ مِحْفَظَةً عَلَى الرَّصِيفِ، فَأَعْطَاهَا لِلشُّرْطِيِّ فِي الْمَرْكَزِ.",
+  "فَرِحَ صَاحِبُ الْمِحْفَظَةِ كَثِيرًا وَشَكَرَ يُوسُفَ عَلَى أَمَانَتِهِ الْجَمِيلَةِ.",
+  "نَذْهَبُ إِلَى الصَّيْدَلِيَّةِ لِنَشْتَرِيَ دَوَاءً لِأُخْتِي الَّتِي عِنْدَهَا زُكَامٌ.",
+  "تَصْعَدُ الْعَائِلَةُ إِلَى أَعْلَى الْبُرْجِ لِتَرَى الْمَدِينَةَ كُلَّهَا مِنْ فَوْقُ.",
+  "يَبِيعُ الْبَائِعُ فِي الدُّكَّانِ الصَّغِيرِ أَقْلَامًا وَدَفَاتِرَ وَأَلْعَابًا مُلَوَّنَةً.",
+  "سَحَبَتْ أُمِّي نُقُودًا مِنَ الصَّرَّافِ الْآلِيِّ، ثُمَّ اشْتَرَتْ لَنَا مُثَلَّجَاتٍ.",
+  "يَحْمِلُ الْإِطْفَائِيُّ سُلَّمًا طَوِيلًا لِيُنْزِلَ الْقِطَّةَ مِنْ فَوْقِ الشَّجَرَةِ.",
+  "فِي الْحَدِيقَةِ الْعَامَّةِ نَرْمِي الْقُمَامَةَ فِي السَّلَّةِ لِتَبْقَى الْمَدِينَةُ نَظِيفَةً.",
+  "عِنْدَمَا يَقُودُ أَبِي لَا يَسْتَعْمِلُ الْهَاتِفَ، بَلْ يَنْظُرُ إِلَى الطَّرِيقِ."
+ ],
+ "zungenbrecher": [
+  {
+   "t": "خَيَّاطٌ خَاطَ خَيْطًا خَفِيفًا، وَخَبَّازٌ خَبَزَ خُبْزًا خَشِنًا خَلْفَ الْخَيْمَةِ.",
+   "schwer": 4
+  },
+  {
+   "t": "سَامِي سَاقَ سَيَّارَةً سَرِيعَةً، وَسَلْمَى سَبَحَتْ فِي سَاحِلٍ سَاكِنٍ.",
+   "schwer": 4
+  },
+  {
+   "t": "شَادِي شَاهَدَ شَمْسًا شَاحِبَةً تُشْرِقُ عَلَى شُبَّاكِ شَقَّةٍ شَمَالِيَّةٍ.",
+   "schwer": 5
+  },
+  {
+   "t": "قَالَ قَاسِمٌ لِقَاسِمٍ: قِفْ قُرْبَ قَصْرِ الْقَمَرِ قَبْلَ قُدُومِ الْقِطَارِ.",
+   "schwer": 5
+  },
+  {
+   "t": "طَارِقٌ طَيَّرَ طَائِرَةً طَوِيلَةً، وَطَلَالٌ طَبَخَ طَبَقًا طَيِّبًا طَازَجًا.",
+   "schwer": 4
+  },
+  {
+   "t": "ثَامِرٌ ثَبَّتَ ثَلَاثَ ثُرَيَّاتٍ ثَقِيلَةٍ فِي ثَوَانٍ ثُمَّ ثَبَتَ ثَابِتًا.",
+   "schwer": 5
+  }
+ ]
+}

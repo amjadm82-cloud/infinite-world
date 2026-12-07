@@ -105,7 +105,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const d0 = await G(() => window.__iw.navi.restDistanz(window.__iw.auto.x, window.__iw.auto.z));
   await warte(12000);
   const d1 = await G(() => window.__iw.navi.route ? window.__iw.navi.restDistanz(window.__iw.auto.x, window.__iw.auto.z) : 0);
-  ok('Autopilot fährt Richtung Ziel', d1 < d0 - 10, `${Math.round(d0)} m → ${Math.round(d1)} m`);
+  ok('Autopilot fährt Richtung Ziel', d1 < d0 - 10, `${Math.round(d0)} m → ${Math.round(d1)} m` + await G(() => ' panel:' + (document.getElementById('panel').hidden ? '-' : document.getElementById('panel-titel').textContent) + ' ap:' + window.__iw.autopilot + ' v:' + window.__iw.auto.v.toFixed(1) + ' pol:' + window.__iw.polizei.zustand));
   await p.screenshot({ path: `${out}/07-autopilot.png` });
   await p.tap('#k-auto'); await warte(200);
   ok('Aussteigen', await G(() => !window.__iw.imAuto));
@@ -145,7 +145,9 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => { const g = window.__iw; const pk = g.innen.punkte.find(x => x.artikel && x.artikel.id === 'kometa_mini'); g.p.x = pk.x; g.p.z = pk.z; });
   await warte(500);
   await p.screenshot({ path: `${out}/10-autohaus.png` });
-  await p.tap('#k-aktion'); await warte(300);
+  await p.tap('#k-aktion'); await warte(500);
+  ok('Lernen im Laden: zuerst ein Wort (Rabatt)', await p.isVisible('.lern-box'));
+  await p.tap('text=Später'); await warte(500); // überspringen = normaler Preis, keine Strafe
   ok('Auto im Autohaus gekauft (Fantasie-Marke)', await G(() => window.__iw.stand.autos.some(a => a.id === 'kometa_mini') && window.__iw.stand.geld === 100));
   // aus dem Laden laufen (zur grünen Tür)
   await G(() => { const g = window.__iw; g.p.x = 0; g.p.z = g.innen.D / 2 - 1.2; g.kam.yaw = 0; });

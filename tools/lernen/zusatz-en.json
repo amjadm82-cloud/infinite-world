@@ -1,0 +1,1916 @@
+{
+ "woerter": [
+  {
+   "w": "steering wheel",
+   "bild": "🚗",
+   "thema": "verkehr"
+  },
+  {
+   "w": "tyre",
+   "bild": "🛞",
+   "thema": "verkehr"
+  },
+  {
+   "w": "brake",
+   "bild": "🛑",
+   "thema": "verkehr"
+  },
+  {
+   "w": "accelerator",
+   "bild": "🦶",
+   "thema": "verkehr"
+  },
+  {
+   "w": "clutch",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "headlight",
+   "bild": "💡",
+   "thema": "verkehr"
+  },
+  {
+   "w": "indicator",
+   "bild": "🟠",
+   "thema": "verkehr"
+  },
+  {
+   "w": "horn",
+   "bild": "📯",
+   "thema": "verkehr"
+  },
+  {
+   "w": "bonnet",
+   "bild": "🚗",
+   "thema": "verkehr"
+  },
+  {
+   "w": "windscreen",
+   "bild": "🪟",
+   "thema": "verkehr"
+  },
+  {
+   "w": "windscreen wiper",
+   "bild": "🌧️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "wing mirror",
+   "bild": "🪞",
+   "thema": "verkehr"
+  },
+  {
+   "w": "seat belt",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "car seat",
+   "bild": "💺",
+   "thema": "verkehr"
+  },
+  {
+   "w": "number plate",
+   "bild": "🔢",
+   "thema": "verkehr"
+  },
+  {
+   "w": "exhaust",
+   "bild": "💨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "petrol",
+   "bild": "⛽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "diesel",
+   "bild": "⛽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "petrol pump",
+   "bild": "⛽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "engine",
+   "bild": "⚙️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "dashboard",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "speedometer",
+   "bild": "⏱️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "motorway",
+   "bild": "🛣️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "tunnel",
+   "bild": "🚇",
+   "thema": "verkehr"
+  },
+  {
+   "w": "roundabout",
+   "bild": "🔄",
+   "thema": "verkehr"
+  },
+  {
+   "w": "road sign",
+   "bild": "🚸",
+   "thema": "verkehr"
+  },
+  {
+   "w": "stop sign",
+   "bild": "🛑",
+   "thema": "verkehr"
+  },
+  {
+   "w": "one-way street",
+   "bild": "⬆️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "diversion",
+   "bild": "↪️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "roadworks",
+   "bild": "🚧",
+   "thema": "verkehr"
+  },
+  {
+   "w": "traffic jam",
+   "bild": "🚗",
+   "thema": "verkehr"
+  },
+  {
+   "w": "lane",
+   "bild": "🛣️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "crash barrier",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "multi-storey car park",
+   "bild": "🅿️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "parking meter",
+   "bild": "🅿️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "parking ticket",
+   "bild": "🧾",
+   "thema": "verkehr"
+  },
+  {
+   "w": "police car",
+   "bild": "🚓",
+   "thema": "verkehr"
+  },
+  {
+   "w": "blue light",
+   "bild": "🚨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "siren",
+   "bild": "🚨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "ambulance",
+   "bild": "🚑",
+   "thema": "verkehr"
+  },
+  {
+   "w": "fire engine",
+   "bild": "🚒",
+   "thema": "verkehr"
+  },
+  {
+   "w": "lorry",
+   "bild": "🚚",
+   "thema": "verkehr"
+  },
+  {
+   "w": "delivery van",
+   "bild": "🚐",
+   "thema": "verkehr"
+  },
+  {
+   "w": "motorbike",
+   "bild": "🏍️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "trailer",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "tram stop",
+   "bild": "🚊",
+   "thema": "verkehr"
+  },
+  {
+   "w": "timetable",
+   "bild": "📋",
+   "thema": "verkehr"
+  },
+  {
+   "w": "bus driver",
+   "bild": "🚌",
+   "thema": "verkehr"
+  },
+  {
+   "w": "driving licence",
+   "bild": "🪪",
+   "thema": "verkehr"
+  },
+  {
+   "w": "breakdown truck",
+   "bild": "🛻",
+   "thema": "verkehr"
+  },
+  {
+   "w": "car wash",
+   "bild": "🧽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "jack",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "spare tyre",
+   "bild": "🛞",
+   "thema": "verkehr"
+  },
+  {
+   "w": "warning triangle",
+   "bild": "⚠️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "high-vis vest",
+   "bild": "🦺",
+   "thema": "verkehr"
+  },
+  {
+   "w": "cycle helmet",
+   "bild": "🚲",
+   "thema": "verkehr"
+  },
+  {
+   "w": "pedestrian",
+   "bild": "🚶",
+   "thema": "verkehr"
+  },
+  {
+   "w": "underpass",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "speed",
+   "bild": "💨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "speed camera",
+   "bild": "📸",
+   "thema": "verkehr"
+  },
+  {
+   "w": "moped",
+   "bild": "🛵",
+   "thema": "verkehr"
+  },
+  {
+   "w": "electric car",
+   "bild": "🔌",
+   "thema": "verkehr"
+  },
+  {
+   "w": "charging point",
+   "bild": "🔌",
+   "thema": "verkehr"
+  },
+  {
+   "w": "sat nav",
+   "bild": "🧭",
+   "thema": "verkehr"
+  },
+  {
+   "w": "level crossing",
+   "bild": "🚦",
+   "thema": "verkehr"
+  },
+  {
+   "w": "railway track",
+   "bild": "🛤️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "platform",
+   "bild": "🚉",
+   "thema": "verkehr"
+  },
+  {
+   "w": "ticket machine",
+   "bild": "🎫",
+   "thema": "verkehr"
+  },
+  {
+   "w": "cable car",
+   "bild": "🚡",
+   "thema": "verkehr"
+  },
+  {
+   "w": "ferry",
+   "bild": "⛴️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "trolley",
+   "bild": "🛒",
+   "thema": "essen"
+  },
+  {
+   "w": "till",
+   "bild": "💰",
+   "thema": "essen"
+  },
+  {
+   "w": "receipt",
+   "bild": "🧾",
+   "thema": "essen"
+  },
+  {
+   "w": "basket",
+   "bild": "🧺",
+   "thema": "essen"
+  },
+  {
+   "w": "shopping list",
+   "bild": "📝",
+   "thema": "essen"
+  },
+  {
+   "w": "freezer",
+   "bild": "🧊",
+   "thema": "essen"
+  },
+  {
+   "w": "croissant",
+   "bild": "🥐",
+   "thema": "essen"
+  },
+  {
+   "w": "plaited loaf",
+   "bild": "🍞",
+   "thema": "essen"
+  },
+  {
+   "w": "bun",
+   "bild": "🥯",
+   "thema": "essen"
+  },
+  {
+   "w": "pretzel",
+   "bild": "🥨",
+   "thema": "essen"
+  },
+  {
+   "w": "baguette",
+   "bild": "🥖",
+   "thema": "essen"
+  },
+  {
+   "w": "mozzarella",
+   "bild": "🧀",
+   "thema": "essen"
+  },
+  {
+   "w": "salami",
+   "bild": "🍕",
+   "thema": "essen"
+  },
+  {
+   "w": "ham",
+   "bild": "🥓",
+   "thema": "essen"
+  },
+  {
+   "w": "olive",
+   "bild": "🫒",
+   "thema": "essen"
+  },
+  {
+   "w": "pineapple",
+   "bild": "🍍",
+   "thema": "essen"
+  },
+  {
+   "w": "pizza oven",
+   "bild": "🔥",
+   "thema": "essen"
+  },
+  {
+   "w": "pizza box",
+   "bild": "📦",
+   "thema": "essen"
+  },
+  {
+   "w": "pizza slice",
+   "bild": "🍕",
+   "thema": "essen"
+  },
+  {
+   "w": "rolling pin",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "ice cream",
+   "bild": "🍨",
+   "thema": "essen"
+  },
+  {
+   "w": "wafer",
+   "bild": "🧇",
+   "thema": "essen"
+  },
+  {
+   "w": "cornet",
+   "bild": "🍦",
+   "thema": "essen"
+  },
+  {
+   "w": "chocolate",
+   "bild": "🍫",
+   "thema": "essen"
+  },
+  {
+   "w": "vanilla",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "scoop",
+   "bild": "🍨",
+   "thema": "essen"
+  },
+  {
+   "w": "whipped cream",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "cream",
+   "bild": "🥛",
+   "thema": "essen"
+  },
+  {
+   "w": "tangerine",
+   "bild": "🍊",
+   "thema": "essen"
+  },
+  {
+   "w": "melon",
+   "bild": "🍈",
+   "thema": "essen"
+  },
+  {
+   "w": "watermelon",
+   "bild": "🍉",
+   "thema": "essen"
+  },
+  {
+   "w": "peach",
+   "bild": "🍑",
+   "thema": "essen"
+  },
+  {
+   "w": "apricot",
+   "bild": "🍑",
+   "thema": "essen"
+  },
+  {
+   "w": "plum",
+   "bild": "🟣",
+   "thema": "essen"
+  },
+  {
+   "w": "raspberry",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "blueberry",
+   "bild": "🫐",
+   "thema": "essen"
+  },
+  {
+   "w": "kiwi",
+   "bild": "🥝",
+   "thema": "essen"
+  },
+  {
+   "w": "mango",
+   "bild": "🥭",
+   "thema": "essen"
+  },
+  {
+   "w": "avocado",
+   "bild": "🥑",
+   "thema": "essen"
+  },
+  {
+   "w": "broccoli",
+   "bild": "🥦",
+   "thema": "essen"
+  },
+  {
+   "w": "cauliflower",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "spinach",
+   "bild": "🥬",
+   "thema": "essen"
+  },
+  {
+   "w": "leek",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "courgette",
+   "bild": "🥒",
+   "thema": "essen"
+  },
+  {
+   "w": "aubergine",
+   "bild": "🍆",
+   "thema": "essen"
+  },
+  {
+   "w": "meat",
+   "bild": "🥩",
+   "thema": "essen"
+  },
+  {
+   "w": "chicken",
+   "bild": "🍗",
+   "thema": "essen"
+  },
+  {
+   "w": "sausage",
+   "bild": "🌭",
+   "thema": "essen"
+  },
+  {
+   "w": "burger",
+   "bild": "🍔",
+   "thema": "essen"
+  },
+  {
+   "w": "chips",
+   "bild": "🍟",
+   "thema": "essen"
+  },
+  {
+   "w": "crisps",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "ketchup",
+   "bild": "🍅",
+   "thema": "essen"
+  },
+  {
+   "w": "mustard",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "mayonnaise",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "vinegar",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "oil",
+   "bild": "🫒",
+   "thema": "essen"
+  },
+  {
+   "w": "fondue",
+   "bild": "🫕",
+   "thema": "essen"
+  },
+  {
+   "w": "raclette",
+   "bild": "🧀",
+   "thema": "essen"
+  },
+  {
+   "w": "muesli",
+   "bild": "🥣",
+   "thema": "essen"
+  },
+  {
+   "w": "spaghetti",
+   "bild": "🍝",
+   "thema": "essen"
+  },
+  {
+   "w": "hamster",
+   "bild": "🐹",
+   "thema": "tiere"
+  },
+  {
+   "w": "guinea pig",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "budgie",
+   "bild": "🦜",
+   "thema": "tiere"
+  },
+  {
+   "w": "goldfish",
+   "bild": "🐠",
+   "thema": "tiere"
+  },
+  {
+   "w": "pigeon",
+   "bild": "🕊️",
+   "thema": "tiere"
+  },
+  {
+   "w": "sparrow",
+   "bild": "🐦",
+   "thema": "tiere"
+  },
+  {
+   "w": "blackbird",
+   "bild": "🐦‍⬛",
+   "thema": "tiere"
+  },
+  {
+   "w": "crow",
+   "bild": "🐦‍⬛",
+   "thema": "tiere"
+  },
+  {
+   "w": "swan",
+   "bild": "🦢",
+   "thema": "tiere"
+  },
+  {
+   "w": "stork",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "bat",
+   "bild": "🦇",
+   "thema": "tiere"
+  },
+  {
+   "w": "rat",
+   "bild": "🐀",
+   "thema": "tiere"
+  },
+  {
+   "w": "sausage dog",
+   "bild": "🐕",
+   "thema": "tiere"
+  },
+  {
+   "w": "lizard",
+   "bild": "🦎",
+   "thema": "tiere"
+  },
+  {
+   "w": "snake",
+   "bild": "🐍",
+   "thema": "tiere"
+  },
+  {
+   "w": "llama",
+   "bild": "🦙",
+   "thema": "tiere"
+  },
+  {
+   "w": "marmot",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "ibex",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "eagle",
+   "bild": "🦅",
+   "thema": "tiere"
+  },
+  {
+   "w": "robin",
+   "bild": "🐦",
+   "thema": "tiere"
+  },
+  {
+   "w": "grandmother",
+   "bild": "👵",
+   "thema": "familie"
+  },
+  {
+   "w": "grandfather",
+   "bild": "👴",
+   "thema": "familie"
+  },
+  {
+   "w": "parents",
+   "bild": "👪",
+   "thema": "familie"
+  },
+  {
+   "w": "siblings",
+   "bild": "👫",
+   "thema": "familie"
+  },
+  {
+   "w": "twins",
+   "bild": "👯",
+   "thema": "familie"
+  },
+  {
+   "w": "niece",
+   "bild": "👧",
+   "thema": "familie"
+  },
+  {
+   "w": "nephew",
+   "bild": "👦",
+   "thema": "familie"
+  },
+  {
+   "w": "grandson",
+   "bild": "👦",
+   "thema": "familie"
+  },
+  {
+   "w": "granddaughter",
+   "bild": "👧",
+   "thema": "familie"
+  },
+  {
+   "w": "godfather",
+   "bild": "👨",
+   "thema": "familie"
+  },
+  {
+   "w": "godmother",
+   "bild": "👩",
+   "thema": "familie"
+  },
+  {
+   "w": "family",
+   "bild": "👨‍👩‍👧‍👦",
+   "thema": "familie"
+  },
+  {
+   "w": "flat",
+   "bild": "🏢",
+   "thema": "haus"
+  },
+  {
+   "w": "front door",
+   "bild": "🚪",
+   "thema": "haus"
+  },
+  {
+   "w": "house number",
+   "bild": "🔢",
+   "thema": "haus"
+  },
+  {
+   "w": "living room",
+   "bild": "🛋️",
+   "thema": "haus"
+  },
+  {
+   "w": "dining room",
+   "bild": "🍽️",
+   "thema": "haus"
+  },
+  {
+   "w": "hallway",
+   "bild": "",
+   "thema": "haus"
+  },
+  {
+   "w": "toilet",
+   "bild": "🚽",
+   "thema": "haus"
+  },
+  {
+   "w": "chimney",
+   "bild": "🏠",
+   "thema": "haus"
+  },
+  {
+   "w": "fireplace",
+   "bild": "🔥",
+   "thema": "haus"
+  },
+  {
+   "w": "armchair",
+   "bild": "🪑",
+   "thema": "haus"
+  },
+  {
+   "w": "bookcase",
+   "bild": "📚",
+   "thema": "haus"
+  },
+  {
+   "w": "duvet",
+   "bild": "",
+   "thema": "haus"
+  },
+  {
+   "w": "bin",
+   "bild": "🗑️",
+   "thema": "haus"
+  },
+  {
+   "w": "washing machine",
+   "bild": "🧺",
+   "thema": "haus"
+  },
+  {
+   "w": "laundry basket",
+   "bild": "🧺",
+   "thema": "haus"
+  },
+  {
+   "w": "doormat",
+   "bild": "",
+   "thema": "haus"
+  },
+  {
+   "w": "shutters",
+   "bild": "🪟",
+   "thema": "haus"
+  },
+  {
+   "w": "tap",
+   "bild": "🚰",
+   "thema": "haus"
+  },
+  {
+   "w": "T-shirt",
+   "bild": "👕",
+   "thema": "kleider"
+  },
+  {
+   "w": "trainers",
+   "bild": "👟",
+   "thema": "kleider"
+  },
+  {
+   "w": "sandals",
+   "bild": "👡",
+   "thema": "kleider"
+  },
+  {
+   "w": "slippers",
+   "bild": "🥿",
+   "thema": "kleider"
+  },
+  {
+   "w": "swimming trunks",
+   "bild": "🩳",
+   "thema": "kleider"
+  },
+  {
+   "w": "swimsuit",
+   "bild": "🩱",
+   "thema": "kleider"
+  },
+  {
+   "w": "vest",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "tights",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "tie",
+   "bild": "👔",
+   "thema": "kleider"
+  },
+  {
+   "w": "zip",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "hood",
+   "bild": "🧥",
+   "thema": "kleider"
+  },
+  {
+   "w": "shorts",
+   "bild": "🩳",
+   "thema": "kleider"
+  },
+  {
+   "w": "jeans",
+   "bild": "👖",
+   "thema": "kleider"
+  },
+  {
+   "w": "blouse",
+   "bild": "👚",
+   "thema": "kleider"
+  },
+  {
+   "w": "waistcoat",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "headband",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "watch",
+   "bild": "⌚",
+   "thema": "kleider"
+  },
+  {
+   "w": "mittens",
+   "bild": "🧤",
+   "thema": "kleider"
+  },
+  {
+   "w": "dungarees",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "apron",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "zero",
+   "bild": "0️⃣",
+   "thema": "zahlen"
+  },
+  {
+   "w": "thirteen",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "fourteen",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "fifteen",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "sixteen",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "seventeen",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "eighteen",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "nineteen",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "thirty",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "forty",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "fifty",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "sixty",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "thousand",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "second",
+   "bild": "🥈",
+   "thema": "zahlen"
+  },
+  {
+   "w": "turquoise",
+   "bild": "",
+   "thema": "farben"
+  },
+  {
+   "w": "beige",
+   "bild": "",
+   "thema": "farben"
+  },
+  {
+   "w": "grey",
+   "bild": "🩶",
+   "thema": "farben"
+  },
+  {
+   "w": "gold",
+   "bild": "🥇",
+   "thema": "farben"
+  },
+  {
+   "w": "silver",
+   "bild": "🥈",
+   "thema": "farben"
+  },
+  {
+   "w": "violet",
+   "bild": "🟣",
+   "thema": "farben"
+  },
+  {
+   "w": "navy blue",
+   "bild": "🔵",
+   "thema": "farben"
+  },
+  {
+   "w": "light green",
+   "bild": "🟢",
+   "thema": "farben"
+  },
+  {
+   "w": "tram driver",
+   "bild": "🚊",
+   "thema": "berufe"
+  },
+  {
+   "w": "taxi driver",
+   "bild": "🚕",
+   "thema": "berufe"
+  },
+  {
+   "w": "pizza chef",
+   "bild": "🍕",
+   "thema": "berufe"
+  },
+  {
+   "w": "delivery rider",
+   "bild": "🛵",
+   "thema": "berufe"
+  },
+  {
+   "w": "cashier",
+   "bild": "💰",
+   "thema": "berufe"
+  },
+  {
+   "w": "bank clerk",
+   "bild": "🏦",
+   "thema": "berufe"
+  },
+  {
+   "w": "road worker",
+   "bild": "👷",
+   "thema": "berufe"
+  },
+  {
+   "w": "crane operator",
+   "bild": "🏗️",
+   "thema": "berufe"
+  },
+  {
+   "w": "electrician",
+   "bild": "⚡",
+   "thema": "berufe"
+  },
+  {
+   "w": "paramedic",
+   "bild": "🚑",
+   "thema": "berufe"
+  },
+  {
+   "w": "plumber",
+   "bild": "🔧",
+   "thema": "berufe"
+  },
+  {
+   "w": "postwoman",
+   "bild": "📮",
+   "thema": "berufe"
+  },
+  {
+   "w": "tailor",
+   "bild": "🧵",
+   "thema": "berufe"
+  },
+  {
+   "w": "cake maker",
+   "bild": "🎂",
+   "thema": "berufe"
+  },
+  {
+   "w": "ice cream seller",
+   "bild": "🍦",
+   "thema": "berufe"
+  },
+  {
+   "w": "architect",
+   "bild": "📐",
+   "thema": "berufe"
+  },
+  {
+   "w": "judge",
+   "bild": "⚖️",
+   "thema": "berufe"
+  },
+  {
+   "w": "ticket inspector",
+   "bild": "🎫",
+   "thema": "berufe"
+  },
+  {
+   "w": "bank",
+   "bild": "🏦",
+   "thema": "stadt"
+  },
+  {
+   "w": "cash machine",
+   "bild": "🏧",
+   "thema": "stadt"
+  },
+  {
+   "w": "bank card",
+   "bild": "💳",
+   "thema": "stadt"
+  },
+  {
+   "w": "coin",
+   "bild": "🪙",
+   "thema": "stadt"
+  },
+  {
+   "w": "banknote",
+   "bild": "💵",
+   "thema": "stadt"
+  },
+  {
+   "w": "franc",
+   "bild": "🪙",
+   "thema": "stadt"
+  },
+  {
+   "w": "kiosk",
+   "bild": "📰",
+   "thema": "stadt"
+  },
+  {
+   "w": "market square",
+   "bild": "🏛️",
+   "thema": "stadt"
+  },
+  {
+   "w": "theatre",
+   "bild": "🎭",
+   "thema": "stadt"
+  },
+  {
+   "w": "shop window",
+   "bild": "🪟",
+   "thema": "stadt"
+  },
+  {
+   "w": "toy shop",
+   "bild": "🧸",
+   "thema": "stadt"
+  },
+  {
+   "w": "bookshop",
+   "bild": "📚",
+   "thema": "stadt"
+  },
+  {
+   "w": "florist",
+   "bild": "💐",
+   "thema": "stadt"
+  },
+  {
+   "w": "pedestrian zone",
+   "bild": "🚶",
+   "thema": "stadt"
+  },
+  {
+   "w": "escalator",
+   "bild": "",
+   "thema": "stadt"
+  },
+  {
+   "w": "bench",
+   "bild": "",
+   "thema": "stadt"
+  },
+  {
+   "w": "street map",
+   "bild": "🗺️",
+   "thema": "stadt"
+  },
+  {
+   "w": "old town",
+   "bild": "🏘️",
+   "thema": "stadt"
+  },
+  {
+   "w": "carnival",
+   "bild": "🎭",
+   "thema": "stadt"
+  },
+  {
+   "w": "stamp",
+   "bild": "📮",
+   "thema": "stadt"
+  }
+ ],
+ "langeSaetze": [
+  "Dad drives slowly because the traffic lights are turning red.",
+  "At the zebra crossing we look left and then right.",
+  "The delivery rider brings the hot pizza on his moped.",
+  "At the petrol station Mum puts petrol in the tank.",
+  "We always fasten our seat belts before the car starts.",
+  "In the supermarket I push the trolley between the shelves.",
+  "My brother pays at the till with two francs.",
+  "At the bank we put our pocket money in the piggy bank.",
+  "The green tram goes over the bridge to the market square.",
+  "The police officer helps the children cross the road safely.",
+  "When the blue light flashes, all the cars move aside.",
+  "On Saturday we buy fresh croissants at the bakery.",
+  "The ice cream melts quickly because the sun is so hot.",
+  "My friend fell over, so I helped him get up.",
+  "In the car park we look for an empty space.",
+  "The lorry brings apples and bananas to the big supermarket.",
+  "Near the roadworks all the cars must drive very slowly.",
+  "I write a shopping list with milk, bread and cheese.",
+  "The pizza chef puts tomato and mozzarella on the dough.",
+  "Before school we wait patiently at the bus stop.",
+  "In the traffic jam we listen to music and sing.",
+  "We cross the wide river slowly on the little ferry.",
+  "Dad gets some money from the cash machine for shopping.",
+  "We share the pizza so every friend gets a slice.",
+  "The ambulance races to the hospital with its siren on.",
+  "My little sister may press the button in the lift today.",
+  "At the market we buy red cherries and sweet strawberries.",
+  "The mechanic changes a flat tyre in the garage.",
+  "With my cycle helmet on, I ride safely to school.",
+  "At night we switch on the headlights of the car.",
+  "My friend lost his ticket, so I help him look.",
+  "At the kiosk we buy a newspaper and some sweets.",
+  "The fire engine stands next to the fountain in the square.",
+  "The delivery rider rings the bell and says enjoy your meal.",
+  "We tidy up together so the shop looks nice again.",
+  "In the toy shop window there is a red police car.",
+  "After shopping we carry the heavy bags home together.",
+  "When it rains Mum switches on the windscreen wipers.",
+  "At the carnival lots of people play drums in the old town.",
+  "When someone feels sad, we sit down next to them."
+ ],
+ "zungenbrecher": [
+  {
+   "t": "Ted taps the tram bell twice.",
+   "schwer": 1
+  },
+  {
+   "t": "Big buses bump by the bakery.",
+   "schwer": 1
+  },
+  {
+   "t": "Pete packs pizza in a purple pizza box.",
+   "schwer": 2
+  },
+  {
+   "t": "Tricky trolleys trundle to the tills.",
+   "schwer": 2
+  },
+  {
+   "t": "Red tyres roll round the roundabout.",
+   "schwer": 3
+  },
+  {
+   "t": "Lucy licks lemon lollies by the lorry.",
+   "schwer": 3
+  },
+  {
+   "t": "Bright blue bin lorries brake by the bridge.",
+   "schwer": 4
+  },
+  {
+   "t": "Six swift sirens swish through the streets.",
+   "schwer": 4
+  },
+  {
+   "t": "Polly's purple petrol pump pumps plenty of pink petrol.",
+   "schwer": 5
+  },
+  {
+   "t": "Freshly frozen fish fingers fly from Fred's freezer.",
+   "schwer": 5
+  }
+ ],
+ "bilder": {
+  "Mum": "👩",
+  "Dad": "👨",
+  "Nan": "👵",
+  "baby": "👶",
+  "boy": "👦",
+  "girl": "👧",
+  "dog": "🐶",
+  "cat": "🐱",
+  "pig": "🐷",
+  "cow": "🐮",
+  "hen": "🐔",
+  "duck": "🦆",
+  "fish": "🐟",
+  "bird": "🐦",
+  "lion": "🦁",
+  "milk": "🥛",
+  "egg": "🥚",
+  "cake": "🍰",
+  "jam": "🍓",
+  "head": "🙂",
+  "Grandad": "👴",
+  "brother": "👦",
+  "sister": "👧",
+  "friend": "🧒",
+  "sheep": "🐑",
+  "apple": "🍎",
+  "bread": "🍞",
+  "cheese": "🧀",
+  "banana": "🍌",
+  "water": "💧",
+  "juice": "🧃",
+  "mouth": "👄",
+  "tummy": "🫃",
+  "teddy": "🧸",
+  "block": "🧱",
+  "rocket": "🚀",
+  "robot": "🤖",
+  "house": "🏠",
+  "table": "🪑",
+  "chair": "🪑",
+  "teacher": "🧑‍🏫",
+  "doctor": "🧑‍⚕️",
+  "nurse": "👩‍⚕️",
+  "farmer": "🧑‍🌾",
+  "baker": "🧑‍🍳",
+  "cook": "👨‍🍳",
+  "police": "👮",
+  "king": "🤴",
+  "queen": "👸",
+  "prince": "🤴",
+  "princess": "👸",
+  "man": "👨",
+  "woman": "👩",
+  "child": "🧒",
+  "people": "👥",
+  "rabbit": "🐰",
+  "hedgehog": "🦔",
+  "fox": "🦊",
+  "wolf": "🐺",
+  "bear": "🐻",
+  "monkey": "🐵",
+  "tiger": "🐯",
+  "zebra": "🦓",
+  "giraffe": "🦒",
+  "elephant": "🐘",
+  "frog": "🐸",
+  "bee": "🐝",
+  "beetle": "🪲",
+  "snail": "🐌",
+  "spider": "🕷️",
+  "owl": "🦉",
+  "goat": "🐐",
+  "horse": "🐴",
+  "dolphin": "🐬",
+  "mouse": "🐭",
+  "kitten": "🐱",
+  "puppy": "🐶",
+  "pony": "🐴",
+  "pear": "🍐",
+  "cherry": "🍒",
+  "strawberry": "🍓",
+  "grape": "🍇",
+  "lemon": "🍋",
+  "tomato": "🍅",
+  "carrot": "🥕",
+  "potato": "🥔",
+  "rice": "🍚",
+  "soup": "🍲",
+  "pizza": "🍕",
+  "biscuit": "🍪",
+  "honey": "🍯",
+  "butter": "🧈",
+  "pasta": "🍝",
+  "salad": "🥗",
+  "tea": "🍵",
+  "sandwich": "🥪",
+  "coat": "🧥",
+  "jacket": "🧥",
+  "hat": "👒",
+  "cap": "🧢",
+  "shoe": "👟",
+  "sock": "🧦",
+  "dress": "👗",
+  "shirt": "👔",
+  "scarf": "🧣",
+  "glove": "🧤",
+  "boot": "👢",
+  "glasses": "👓",
+  "bag": "👜",
+  "backpack": "🎒",
+  "trousers": "👖",
+  "pyjamas": "😴",
+  "school": "🏫",
+  "pencil": "✏️",
+  "paper": "📄",
+  "scissors": "✂️",
+  "ruler": "📏",
+  "brush": "🖌️",
+  "paint": "🎨",
+  "song": "🎵",
+  "number": "🔢",
+  "letter": "🔤",
+  "picture": "🖼️",
+  "question": "❓",
+  "game": "🎲",
+  "story": "📖",
+  "arm": "💪",
+  "finger": "☝️",
+  "knee": "🦵",
+  "tooth": "🦷",
+  "tongue": "👅",
+  "lip": "👄",
+  "face": "🙂",
+  "thumb": "👍",
+  "heart": "❤️",
+  "nail": "💅",
+  "teeth": "🦷",
+  "kitchen": "🍳",
+  "bedroom": "🛏️",
+  "stairs": "🪜",
+  "garden": "🏡",
+  "pillow": "🛏️",
+  "mirror": "🪞",
+  "clock": "🕰️",
+  "fridge": "🧊",
+  "oven": "🔥",
+  "plate": "🍽️",
+  "cup": "☕",
+  "spoon": "🥄",
+  "fork": "🍴",
+  "bowl": "🥣",
+  "forest": "🌲",
+  "field": "🌾",
+  "river": "🏞️",
+  "beach": "🏖️",
+  "stone": "🪨",
+  "leaf": "🍃",
+  "grass": "🌱",
+  "mushroom": "🍄",
+  "wind": "🌬️",
+  "storm": "🌪️",
+  "lightning": "⚡",
+  "sky": "🌌",
+  "earth": "🌍",
+  "fire": "🔥",
+  "island": "🏝️",
+  "rainbow": "🌈",
+  "night": "🌃",
+  "morning": "🌅",
+  "evening": "🌆",
+  "summer": "🌞",
+  "winter": "⛄",
+  "spring": "🌷",
+  "autumn": "🍂",
+  "birthday": "🎂",
+  "one": "1️⃣",
+  "two": "2️⃣",
+  "three": "3️⃣",
+  "four": "4️⃣",
+  "five": "5️⃣",
+  "six": "6️⃣",
+  "seven": "7️⃣",
+  "eight": "8️⃣",
+  "nine": "9️⃣",
+  "ten": "🔟",
+  "hundred": "💯",
+  "hot": "🔥",
+  "cold": "🥶",
+  "wet": "💦",
+  "loud": "📢",
+  "quiet": "🤫",
+  "fast": "⚡",
+  "slow": "🐢",
+  "tired": "😴",
+  "happy": "😊",
+  "sad": "😢",
+  "bridge": "🌉",
+  "lights": "🚦",
+  "town": "🏙️",
+  "village": "🏘️",
+  "park": "🌳",
+  "playground": "🛝",
+  "shop": "🏪",
+  "market": "🧺",
+  "station": "🚉",
+  "airport": "🛫",
+  "hospital": "🏥",
+  "church": "⛪",
+  "tower": "🗼",
+  "fountain": "⛲",
+  "zoo": "🦁",
+  "farm": "🚜",
+  "cinema": "🎬",
+  "harbour": "⚓",
+  "swing": "🎠",
+  "slide": "🛝",
+  "puzzle": "🧩",
+  "card": "🃏",
+  "music": "🎶",
+  "drum": "🥁",
+  "guitar": "🎸",
+  "flute": "🪈",
+  "present": "🎁",
+  "party": "🎉",
+  "candle": "🕯️",
+  "balloon": "🎈",
+  "circus": "🎪",
+  "clown": "🤡",
+  "magic": "🪄",
+  "pirate": "🏴‍☠️",
+  "treasure": "💰",
+  "thanks": "🙏",
+  "hello": "👋",
+  "goodbye": "👋",
+  "yes": "👍",
+  "no": "👎",
+  "good": "👌",
+  "joy": "😄",
+  "fear": "😨",
+  "anger": "😠",
+  "love": "❤️",
+  "hug": "🤗",
+  "sorry": "😔",
+  "firefighter": "🧑‍🚒",
+  "pilot": "🧑‍✈️",
+  "gardener": "🧑‍🌾",
+  "painter": "🧑‍🎨",
+  "mechanic": "🧑‍🔧",
+  "dentist": "🦷",
+  "vet": "🐾",
+  "postman": "📮",
+  "captain": "⚓",
+  "astronaut": "🧑‍🚀",
+  "scientist": "🧑‍🔬",
+  "singer": "🎤",
+  "dancer": "💃",
+  "photographer": "📷",
+  "hairdresser": "💇",
+  "waiter": "🍽️",
+  "musician": "🎼",
+  "inventor": "💡",
+  "builder": "👷",
+  "librarian": "📚",
+  "chef": "👨‍🍳",
+  "lifeguard": "🛟",
+  "planet": "🪐",
+  "comet": "☄️",
+  "spaceship": "🚀",
+  "galaxy": "🌌",
+  "satellite": "🛰️",
+  "telescope": "🔭",
+  "universe": "🌌",
+  "meteor": "☄️",
+  "alien": "👽",
+  "shooting star": "🌠",
+  "wave": "🌊",
+  "shell": "🐚",
+  "crab": "🦀",
+  "jellyfish": "🪼",
+  "whale": "🐳",
+  "shark": "🦈",
+  "turtle": "🐢",
+  "coral": "🪸",
+  "lighthouse": "🗼",
+  "sailboat": "⛵",
+  "anchor": "⚓",
+  "diver": "🤿",
+  "seagull": "🕊️",
+  "penguin": "🐧",
+  "seal": "🦭",
+  "octopus": "🐙",
+  "compass": "🧭",
+  "surfboard": "🏄",
+  "barn": "🛖",
+  "hay": "🌾",
+  "rooster": "🐓",
+  "chick": "🐥",
+  "calf": "🐄",
+  "lamb": "🐑",
+  "piglet": "🐖",
+  "donkey": "🫏",
+  "goose": "🪿",
+  "turkey": "🦃",
+  "wheat": "🌾",
+  "corn": "🌽",
+  "wellies": "🥾",
+  "squirrel": "🐿️",
+  "deer": "🦌",
+  "badger": "🦡",
+  "woodpecker": "🐦",
+  "ant": "🐜",
+  "pine": "🌲",
+  "oak": "🌳",
+  "nut": "🌰",
+  "acorn": "🌰",
+  "cave": "🕳️",
+  "hut": "🛖",
+  "picnic": "🧺",
+  "hike": "🥾",
+  "torch": "🔦",
+  "campfire": "🔥",
+  "log": "🪵",
+  "hammer": "🔨",
+  "saw": "🪚",
+  "drill": "🪛",
+  "screw": "🔩",
+  "pliers": "🔧",
+  "ladder": "🪜",
+  "bucket": "🪣",
+  "broom": "🧹",
+  "key": "🔑",
+  "lock": "🔒",
+  "chain": "⛓️",
+  "helmet": "⛑️",
+  "box": "📦",
+  "wheel": "🛞",
+  "motor": "⚙️",
+  "toolbox": "🧰",
+  "pan": "🍳",
+  "pot": "🍲",
+  "knife": "🔪",
+  "glass": "🥛",
+  "bottle": "🍾",
+  "flour": "🌾",
+  "sugar": "🍬",
+  "salt": "🧂",
+  "roll": "🥖",
+  "cereal": "🥣",
+  "cocoa": "☕",
+  "vegetables": "🥦",
+  "fruit": "🍎",
+  "breakfast": "🍳",
+  "cheerful": "😄",
+  "angry": "😠",
+  "scared": "😨",
+  "proud": "😌",
+  "curious": "🧐",
+  "surprised": "😲",
+  "bored": "🥱",
+  "excited": "🤩",
+  "calm": "😌",
+  "nervous": "😬",
+  "tears": "😭",
+  "laughter": "😂",
+  "worried": "😟",
+  "football": "⚽",
+  "goal": "🥅",
+  "team": "👥",
+  "swimming": "🏊",
+  "diving": "🤿",
+  "gymnastics": "🤸",
+  "climbing": "🧗",
+  "riding": "🏇",
+  "cycling": "🚴",
+  "skiing": "⛷️",
+  "sledge": "🛷",
+  "skating": "⛸️",
+  "karate": "🥋",
+  "tennis": "🎾",
+  "basketball": "🏀",
+  "race": "🏃",
+  "medal": "🏅",
+  "trophy": "🏆",
+  "winner": "🥇",
+  "finish": "🏁",
+  "piano": "🎹",
+  "violin": "🎻",
+  "trumpet": "🎺",
+  "drums": "🥁",
+  "microphone": "🎤",
+  "concert": "🎵",
+  "stage": "🎭",
+  "note": "🎵",
+  "applause": "👏",
+  "speaker": "🔊",
+  "headphones": "🎧",
+  "skyscraper": "🏢",
+  "crossroads": "🚦",
+  "zebra crossing": "🚸",
+  "tram": "🚊",
+  "car park": "🅿️",
+  "petrol station": "⛽",
+  "post office": "🏤",
+  "library": "📚",
+  "museum": "🏛️",
+  "chemist": "💊",
+  "bakery": "🥐",
+  "supermarket": "🛒",
+  "restaurant": "🍽️",
+  "hotel": "🏨",
+  "swimming pool": "🏊",
+  "police station": "🚓",
+  "fire station": "🚒",
+  "statue": "🗽",
+  "shopping centre": "🛍️",
+  "bus stop": "🚏",
+  "suitcase": "🧳",
+  "holiday": "🏖️",
+  "map": "🗺️",
+  "ticket": "🎫",
+  "passport": "🛂",
+  "tent": "⛺",
+  "caravan": "🚐",
+  "postcard": "💌",
+  "flight": "✈️",
+  "cruise": "🛳️",
+  "sun cream": "🧴",
+  "sunglasses": "🕶️",
+  "pocket money": "💰",
+  "thunderstorm": "⛈️",
+  "fog": "🌫️",
+  "hail": "🧊",
+  "frost": "🥶",
+  "heat": "🥵",
+  "snowflake": "❄️",
+  "snowman": "⛄",
+  "puddle": "💦",
+  "umbrella": "☂️",
+  "raincoat": "🧥",
+  "thermometer": "🌡️",
+  "sunshine": "☀️",
+  "sunrise": "🌅",
+  "sunset": "🌇",
+  "castle": "🏰",
+  "dragon": "🐉",
+  "wand": "🪄",
+  "fairy": "🧚",
+  "witch": "🧙‍♀️",
+  "giant": "🧌",
+  "dwarf": "🧝",
+  "unicorn": "🦄",
+  "knight": "🛡️",
+  "crown": "👑",
+  "throne": "🪑",
+  "treasure chest": "💎",
+  "carriage": "🐎",
+  "hero": "🦸",
+  "heroine": "🦸‍♀️",
+  "storybook": "📖",
+  "computer": "💻",
+  "tablet": "📱",
+  "phone": "📱",
+  "screen": "🖥️",
+  "keyboard": "⌨️",
+  "camera": "📷",
+  "battery": "🔋",
+  "cable": "🔌",
+  "plug": "🔌",
+  "power": "⚡",
+  "light": "💡",
+  "remote": "📺",
+  "printer": "🖨️",
+  "alarm": "⏰",
+  "calculator": "🧮",
+  "windmill": "🌬️",
+  "rose": "🌹",
+  "tulip": "🌷",
+  "sunflower": "🌻",
+  "daisy": "🌼",
+  "cactus": "🌵",
+  "palm": "🌴",
+  "root": "🌱",
+  "blossom": "🌸",
+  "seed": "🌱",
+  "pumpkin": "🎃",
+  "pea": "🫛",
+  "bean": "🫘",
+  "onion": "🧅",
+  "garlic": "🧄",
+  "watering can": "🚿",
+  "ladybird": "🐞",
+  "butterfly": "🦋",
+  "caterpillar": "🐛",
+  "cricket": "🦗",
+  "mosquito": "🦟",
+  "fly": "🪰",
+  "bumblebee": "🐝",
+  "earthworm": "🪱",
+  "cobweb": "🕸️",
+  "beehive": "🐝",
+  "honeycomb": "🍯",
+  "magnifier": "🔍",
+  "bathtub": "🛁",
+  "shower": "🚿",
+  "toothbrush": "🪥",
+  "soap": "🧼",
+  "comb": "🪮",
+  "curtain": "🪟",
+  "letterbox": "📫",
+  "doorbell": "🛎️",
+  "lift": "🛗",
+  "bunk bed": "🛏️",
+  "crocodile": "🐊",
+  "kangaroo": "🦘",
+  "koala": "🐨",
+  "panda": "🐼",
+  "parrot": "🦜",
+  "peacock": "🦚",
+  "flamingo": "🦩",
+  "camel": "🐫",
+  "hippo": "🦛",
+  "rhino": "🦏",
+  "leopard": "🐆",
+  "gorilla": "🦍",
+  "otter": "🦦",
+  "beaver": "🦫"
+ }
+}

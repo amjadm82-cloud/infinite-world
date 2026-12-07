@@ -19,6 +19,9 @@ import { schildTextur, himmelSterne } from './textures.js';
 import { regelnEinbauen } from './regeln.js';
 import { pizzaEinbauen } from './pizza.js';
 import './texte2.js';
+import { Lernen } from './lernen.js';
+import { Geschichte } from './geschichte.js';
+import { setzeLernAudio } from './sound.js';
 
 const ladeJSON = async (u, opt = false) => { try { const r = await fetch(u); if (!r.ok) throw new Error(u); return await r.json(); } catch (e) { if (opt) return null; throw e; } };
 const fortschritt = (p, text) => { $('ladebalken-fuell').style.width = Math.round(p * 100) + '%'; if (text) $('laden-text').textContent = text; };
@@ -43,7 +46,8 @@ const CFG = {};
 async function laden() {
   fortschritt(0.05, t('laden'));
   [CFG.spieler, CFG.bank, CFG.laeden, CFG.rayan, CFG.wuensche, CFG.polizei] = await Promise.all(['spieler', 'bank', 'laeden', 'rayan', 'wuensche', 'polizei'].map(n => ladeJSON(`config/${n}.json`)));
-  [CFG.regeln, CFG.jobs] = await Promise.all(['regeln', 'jobs'].map(n => ladeJSON(`config/${n}.json`, true)));
+  [CFG.regeln, CFG.jobs, CFG.lernBelohnung] = await Promise.all(['regeln', 'jobs', 'lernen-belohnung'].map(n => ladeJSON(`config/${n}.json`, true)));
+  setzeLernAudio(await ladeJSON('audio/lernen/index.json', true));
   CFG.audio = await ladeJSON('audio/index.json', true);
   kiEinrichten(CFG.rayan.ki, []);
   setzeRayan(CFG.audio, CFG.rayan.saetze);
@@ -108,10 +112,11 @@ class Spiel {
     this.orteBauen();
     this.navi = new Navi(CFG.stadt, s); this.karte = new Karte(CFG.stadt);
     this.strassen = new Strassen(CFG.stadt); this.ampeln = new Ampeln(CFG.stadt, this.navi.adj, this.strassen, this.stadt, s); this.polizei = new Polizei(s); this.regel = { t: 0, schnell: 0, maxKmh: 0 };
+    this.geschichte = new Geschichte(this, CFG); this.lernen = new Lernen(this, CFG); this.buehneOrt = this.lernen.buehneBauen();
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
     this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
-    this.meinSchild = this.namensSchild(this.fig.group, this.spielerName(this.sp), this.sp.farbe); // Name über dem Kopf (auch bei mir)
+    this.meinSchild = this.namensSchild(this.fig.group, this.spielerName(this.sp), this.sp.farbe); this.meinSchild.scale.set(0.95, 0.38, 1); this.meinSchild.position.y = 2.25; // Name über dem Kopf (auch bei mir)
     const st = this.stand; const start = st.pos || { x: CFG.stadt.start.x, z: CFG.stadt.start.z, rot: Math.PI };
     this.p = { x: start.x, z: start.z, y: 0, vy: 0, rot: start.rot || 0, tempo: 0 };
     if (!this.stadt.frei(this.p.x, this.p.z)) { const f = this.freierPlatz(this.p.x, this.p.z); this.p.x = f.x; this.p.z = f.z; }
@@ -136,6 +141,7 @@ class Spiel {
     this.kameraUpdate(1); r.compile(s, this.kamera);
   }
   los() {
+    this.lernen?.hud(); this.geschichte?.start();
     this.uhr = new THREE.Clock(); this.renderer.setAnimationLoop(() => this.frame());
     const g = this.stand.gefaengnis; if (g) { if (g.geflohen) this.fluchtGeschafft(); else this.insGefaengnis(g.grund, Math.max(1000, g.bis - Date.now())); }
     if (this.stand.job?.art === 'pizza') { this.pizzaMarker(); setTimeout(() => this.wo === 'welt' && this.navigiere(this.pizzaOrt()), 1200); }
@@ -214,6 +220,7 @@ class Spiel {
     const h = this.meinHaus(); if (h) L.unshift({ id: 'zuhause', name: t('zuhause'), icon: '⭐', farbe: this.sp.farbe, x: h.x, z: h.z, sprach: 'weg_zuhause' });
     for (const s of CFG.spieler.spieler) if (s.id !== this.sp.id) { const fh = this.freundHaus(s); if (fh) L.push({ id: 'haus_' + s.id, name: t('haus_von', { name: this.spielerName(s) }), icon: '🏠', farbe: s.farbe, x: fh.x, z: fh.z, sprach: 'weg_haus' }); }
     const pz = this.pizzaOrt?.(); if (pz) L.unshift(pz);
+    if (this.buehneOrt) L.push({ ...this.buehneOrt, name: t('buehne') });
     return L;
   }
   freundHaus(s) { const h = this.stadt.homes[s.haus]; if (!h) return null; const r = h.obj.rotation.y; const v = { x: Math.sin(r), z: Math.cos(r) }; return { x: h.tuer.x + v.x * 1.5, z: h.tuer.z + v.z * 1.5, nx: v.x, nz: v.z }; }
@@ -585,10 +592,12 @@ class Spiel {
     const stufen = CFG.laeden.eigenesHaus.stufen, fStufe = o.freund ? (this.freundStufe?.[o.freund.id] || 0) : 0;
     const def = o.eigen ? { id: 'haus', name: stufen[st.hausStufe].name, icon: '⭐', farbe: this.sp.farbe, raum: stufen[st.hausStufe].raum }
       : o.freund ? { id: 'haus', name: { de: t('haus_von', { name: this.spielerName(o.freund) }) }, icon: '🏠', farbe: o.freund.farbe, raum: stufen[fStufe].raum } : o.def;
-    this.innen = this.innenraum.bauen(def, { stand: st, haus: o.haus || o.eigen || !!o.freund, eigenes: !!o.eigen, freund: !!o.freund, moebel: o.freund ? (this.freunde.get(o.freund.id)?.daten?.mb || []) : null, stufe: st.hausStufe, stufen, farbe: o.freund ? o.freund.farbe : this.sp.farbe, ...extra });
+    this.innen = this.innenraum.bauen(def, { stand: st, haus: o.haus || o.eigen || !!o.freund, eigenes: !!o.eigen, freund: !!o.freund, moebel: o.freund ? (this.freunde.get(o.freund.id)?.daten?.mb || []) : null, stufe: st.hausStufe, stufen, farbe: o.freund ? o.freund.farbe : this.sp.farbe, doppel: o.id === 'doppelgaenger' ? CFG.spieler.spieler.filter(x => !x.gast) : null, ...extra });
     this.innenOrt = o; this.wo = 'innen'; this.aussenPos = { x: o.x + o.nx * 1.5, z: o.z + o.nz * 1.5, rot: Math.atan2(o.nx, o.nz) };
     this.innen.scene.add(this.fig.group); this.p.x = this.innen.start.x; this.p.z = this.innen.start.z; this.p.rot = this.innen.startRot; this.p.y = 0; this.kam.yaw = this.p.rot; this.kam.dist = 6; this.kam.pitch = 0.32;
     if (this.begleiter) { this.innen.scene.add(this.begleiter.obj); this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z); }
+    if (o.eigen) this.geschichte?.zuhause();
+    if (this.lernen?.st.auftrag?.laden === o.id) this.lernen.auftragImLaden(o.id);
     SFX.tuer(); if (!o.haus && !o.eigen && !o.freund && o.id !== 'bank' && !CFG.laeden.sonderorte?.some(x => x.id === o.id)) sprich('willkommen_laden');
     if (extra.zelle) { this.kam.yaw = 0; this.p.rot = 0; }
     this.hudAktualisieren();
@@ -612,11 +621,13 @@ class Spiel {
         st.geld -= preis; st.haeuser.push(o.id); SFX.kauf(); sprich('gekauft'); schliessePanel(); this.hudAktualisieren(); this.speichern(); this.betreten(o);
       }, 'gruen bank-gross'), knopf('🚪 ' + t('raus'), schliessePanel, 'rot bank-gross'))]);
   }
-  kaufen(a) {
+  kaufen(a, rabatt = null) {
     const st = this.stand;
     if ((a.typ === 'auto' && st.autos.some(x => x.id === a.id)) || (a.typ === 'kleid' && st.kleiderBesitz.includes(a.id))) { if (a.typ === 'kleid') this.anziehen(a, true); toast('✅ ' + t('gekauft_schon')); return; }
     if (st.geld < a.preis) { SFX.fehler(); sprich('nicht_genug'); toast(t('nicht_genug', { x: geld(st.geld) }), 3200); return; }
-    st.geld -= a.preis; SFX.kauf();
+    // Lernen im Laden: zuerst ein Wort zum Laden → Rabatt (überspringen geht immer)
+    if (rabatt === null && this.lernen && a.preis >= (CFG.lernBelohnung?.ladenAbPreis || 20) && this.innenOrt?.id) { this.lernen.ladenWort(this.innenOrt.id, a, r => this.kaufen(a, r || 0)); return; }
+    st.geld -= a.preis - (rabatt || 0); SFX.kauf(); if (rabatt) toast('🏷️ −' + geld(rabatt), 2000);
     if (a.typ === 'auto') { st.autos.push({ id: a.id, art: a.art, farbe: a.farbe }); st.aktivAuto = st.autos.length - 1; this.stand.autoPos = null; this.autoNeu = true; }
     else if (a.typ === 'kleid') { st.kleiderBesitz.push(a.id); this.anziehen(a, true); }
     else if (a.typ === 'tier') { st.tiere.push({ art: a.art, farbe: a.farbe }); st.begleiter = st.tiere.length - 1; this.begleiterSetzen(); if (this.begleiter && this.wo === 'innen') { this.innen.scene.add(this.begleiter.obj); this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z); } }
@@ -637,7 +648,7 @@ class Spiel {
     let a = null; const st = this.stand;
     if (this.wo === 'welt') {
       const pos = this.imAuto ? this.auto : this.p; const r = this.imAuto ? 7 : 3.2;
-      for (const o of this.orte) if (Math.hypot(o.x - pos.x, o.z - pos.z) < r) {
+      for (const o of this.orte) if (Math.hypot(o.x - pos.x, o.z - pos.z) < r && (!o.def.versteckt || this.doppelSichtbar)) {
         const name = tn(o.def.name);
         a = o.haus && !st.haeuser.includes(o.id) ? { text: `${o.def.icon} ${t('haus_kaufen')}`, f: () => this.betreten(o) } : { text: `${o.def.icon} ${t('hinein')}: ${name}`, f: () => this.betreten(o) };
       }
@@ -646,6 +657,10 @@ class Spiel {
       if (!this.imAuto && !a) { // Regel 1: fremde Autos und Polizeiautos nicht nehmen (der Knopf ist da – Ryan will, dass man es könnte)
         for (const pa of this.polizeiAutos || []) if (Math.hypot(pa.x - pos.x, pa.z - pos.z) < 3.6) a = { text: '🚓 ' + t('polizeiauto_nehmen'), f: () => this.regelGebrochen(1) };
         if (!a) for (const n of this.npc) if (n.auto && Math.hypot(n.obj.position.x - pos.x, n.obj.position.z - pos.z) < 3.2) { a = { text: '🚗 ' + t('fremdes_auto'), f: () => this.regelGebrochen(1) }; break; }
+      }
+      if (!a && !this.imAuto && this.lernen) { // Schild lesen: beim Laden stehen bleiben
+        for (const o of this.orte) { const d = Math.hypot(o.x - pos.x, o.z - pos.z); if (d >= 3.2 && d < 9 && !o.def.versteckt && this.lernen.schildBereit(o)) { a = { text: `🪧 ${t('schild_lesen')}: ${tn(o.def.name)}`, f: () => this.lernen.schildLesen(o) }; break; } }
+        const bu = this.lernen.buehne; if (bu && Math.hypot(bu.x - pos.x, bu.z - pos.z) < 3.5) a = { text: '🎤 ' + t('auf_die_buehne'), f: () => this.lernen.buehnePanel() };
       }
       if (this.pizzaNah?.()) a = { text: '🍕 ' + t('pizza_abgeben_kurz'), f: () => this.pizzaAbliefern() };
       if (this.geschichte?.aktion) a = this.geschichte.aktion(pos) || a;
@@ -659,8 +674,10 @@ class Spiel {
       else if (pkt?.schlafen) a = { text: '😴 ' + t('schlafen'), f: () => this.schlafen() };
       else if (pkt?.pizzaJob) a = { text: '🍕 ' + t('pizza_job'), f: () => this.pizzaPanel() };
       else if (pkt?.doppel && this.geschichte) a = this.geschichte.doppelAktion?.() || null;
+      else if (pkt?.doppel) a = null;
       else if (pkt?.umbau) { const n = CFG.laeden.eigenesHaus.stufen[st.hausStufe + 1]; a = n ? { text: `🔨 ${t('umbauen', { x: tn(n.name) })} · ${geld(n.preis)}`, f: () => this.umbauen() } : { text: '🏰 ' + t('schon_schloss'), f: () => {} }; }
     }
+    if (this.wo === 'innen' && this.innen && this.geschichte) { const ga = this.geschichte.innenAktion(this.innen.naechsterPunkt(this.p.x, this.p.z)); if (ga) a = ga; }
     this.aktion = a; setzeKnopf('k-aktion', a?.text, !!a);
     // Auto-Knopf
     let autoText = null;
@@ -759,6 +776,7 @@ class Spiel {
   }
   // ---------- Mehrspieler ----------
   netzDaten(von, d) {
+    if (d.typ === 'geschichte') { this.geschichte?.netz(von, d); return; }
     const s = CFG.spieler.spieler.find(x => x.id === von); if (!s) return;
     let f = this.freunde.get(von);
     if (!f) { const fig = figur({ shirt: s.jacke || s.farbe, haare: s.haare, haut: s.haut }); fig.schild = this.namensSchild(fig.group, d.name || s.name, s.farbe); this.welt.add(fig.group); f = { fig, name: s.name, farbe: s.farbe, auto: null, autoKey: '' }; this.freunde.set(von, f); sprich('freund_da'); toast('👋 ' + t('freund_online', { name: s.name })); }
@@ -816,7 +834,7 @@ class Spiel {
       // Münzen
       const r = this.imAuto ? 3.2 : 1.8;
       for (const c of this.muenzen) { if (!c.aktiv) continue; c.m.rotation.y += dt * 3; c.m.position.y = 1 + Math.sin(this.zeit * 3 + c.x) * 0.15;
-        if (Math.abs(c.x - this.p.x) < r && Math.abs(c.z - this.p.z) < r && this.p.y < 2.5) { c.aktiv = false; c.m.visible = false; st.geld += CFG.bank.muenzeWert; st.gesammelt++; SFX.muenze(); toast(t('muenze', { x: CFG.bank.muenzeWert }), 900); this.hudAktualisieren(); setTimeout(() => this.muenzeVerteilen(c), 60000); } }
+        if (Math.abs(c.x - this.p.x) < r && Math.abs(c.z - this.p.z) < r && this.p.y < 2.5) { c.aktiv = false; c.m.visible = false; st.geld += CFG.bank.muenzeWert; st.gesammelt++; SFX.muenze(); toast(t('muenze', { x: CFG.bank.muenzeWert }), 900); this.hudAktualisieren(); this.lernen?.muenze(); setTimeout(() => this.muenzeVerteilen(c), 60000); } }
       for (const o of this.orte) o.ring.material.opacity = 0.5 + Math.sin(this.zeit * 4) * 0.3;
       this.stadt.update(echt, this.zeit); this.freundeUpdate(echt); this.tagNacht();
     } else {
@@ -828,7 +846,7 @@ class Spiel {
     if ((this.hudT = (this.hudT || 0) + echt) > 0.25) { this.hudT = 0; this.hudAktualisieren(); this.aktionBestimmen(); const h = Math.floor(st.tageszeit), m = Math.floor((st.tageszeit - h) * 60); $('uhr').textContent = `${h}:${String(m).padStart(2, '0')}`; }
     // Netz: Position senden
     if ((this.netzT = (this.netzT || 0) + echt) > 0.12 && this.netz.verbunden().length) { this.netzT = 0; const k = st.kleider; const kat = CFG.laeden.laeden.flatMap(l => l.artikel); const fa = id => kat.find(a => a.id === id);
-      this.netz.senden({ name: this.spielerName(this.sp), mb: st.moebel.slice(0, 20), x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
+      this.netz.senden({ io: this.wo === 'innen' ? this.innenOrt?.id : null, name: this.spielerName(this.sp), mb: st.moebel.slice(0, 20), x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
         kl: { shirt: k.shirt ? (fa(k.shirt)?.farbe || k.shirt) : (this.sp.jacke || this.sp.farbe), hose: k.hose ? (fa(k.hose)?.farbe || k.hose) : '#22262e', hut: k.hut ? (fa(k.hut)?.art || k.hut) : null, hutFarbe: k.hutFarbe, brille: k.brille } }); }
     this.kameraUpdate(echt);
     this.renderer.render(this.wo === 'welt' ? this.welt : this.innen.scene, this.kamera);

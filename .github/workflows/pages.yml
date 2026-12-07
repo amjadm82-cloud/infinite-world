@@ -37,6 +37,7 @@ jobs:
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
         run: |
           if [ -f config/rayan.json ]; then node tools/tts/generate.mjs; fi
+          node tools/tts/lernen.mjs
           if [ -z "$GOOGLE_TTS_KEY" ]; then echo "::warning::Secret GOOGLE_TTS_KEY fehlt – Rayan nutzt die Gerätestimme."; fi
 
       - name: Erzeugte Dateien ins Repo zurückschreiben

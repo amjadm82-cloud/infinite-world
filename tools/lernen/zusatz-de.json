@@ -1,0 +1,1910 @@
+{
+ "woerter": [
+  {
+   "w": "Lenkrad",
+   "bild": "🚗",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Reifen",
+   "bild": "🛞",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Bremse",
+   "bild": "🛑",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Gaspedal",
+   "bild": "🦶",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Kupplung",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Scheinwerfer",
+   "bild": "💡",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Blinker",
+   "bild": "🟠",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Hupe",
+   "bild": "📯",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Kofferraum",
+   "bild": "🧳",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Motorhaube",
+   "bild": "🚗",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Scheibenwischer",
+   "bild": "🌧️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Windschutzscheibe",
+   "bild": "🪟",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Rückspiegel",
+   "bild": "🪞",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Sicherheitsgurt",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Kindersitz",
+   "bild": "💺",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Nummernschild",
+   "bild": "🔢",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Auspuff",
+   "bild": "💨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Tank",
+   "bild": "⛽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Benzin",
+   "bild": "⛽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Diesel",
+   "bild": "⛽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Zapfsäule",
+   "bild": "⛽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Autobahn",
+   "bild": "🛣️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Tunnel",
+   "bild": "🚇",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Kreisverkehr",
+   "bild": "🔄",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Verkehrsschild",
+   "bild": "🚸",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Stoppschild",
+   "bild": "🛑",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Einbahnstrasse",
+   "bild": "⬆️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Umleitung",
+   "bild": "↪️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Baustelle",
+   "bild": "🚧",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Stau",
+   "bild": "🚗",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Fahrspur",
+   "bild": "🛣️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Leitplanke",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Parkhaus",
+   "bild": "🅿️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Parkuhr",
+   "bild": "🅿️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Parkbusse",
+   "bild": "🧾",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Polizeiauto",
+   "bild": "🚓",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Blaulicht",
+   "bild": "🚨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Sirene",
+   "bild": "🚨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Krankenwagen",
+   "bild": "🚑",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Feuerwehrauto",
+   "bild": "🚒",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Lastwagen",
+   "bild": "🚚",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Lieferwagen",
+   "bild": "🚐",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Motorrad",
+   "bild": "🏍️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Anhänger",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Bushaltestelle",
+   "bild": "🚏",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Tramhaltestelle",
+   "bild": "🚊",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Fahrplan",
+   "bild": "📋",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Billett",
+   "bild": "🎫",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Buschauffeur",
+   "bild": "🚌",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Führerausweis",
+   "bild": "🪪",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Abschleppwagen",
+   "bild": "🛻",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Waschanlage",
+   "bild": "🧽",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Werkstatt",
+   "bild": "🔧",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Wagenheber",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Ersatzrad",
+   "bild": "🛞",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Pannendreieck",
+   "bild": "⚠️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Warnweste",
+   "bild": "🦺",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Velohelm",
+   "bild": "🚲",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Fussgänger",
+   "bild": "🚶",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Unterführung",
+   "bild": "",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Geschwindigkeit",
+   "bild": "💨",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Blitzer",
+   "bild": "📸",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Mofa",
+   "bild": "🛵",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Elektroauto",
+   "bild": "🔌",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Ladestation",
+   "bild": "🔌",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Navi",
+   "bild": "🧭",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Tacho",
+   "bild": "⏱️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Schranke",
+   "bild": "🚧",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Bahnübergang",
+   "bild": "🚦",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Gleis",
+   "bild": "🛤️",
+   "thema": "verkehr"
+  },
+  {
+   "w": "Einkaufswagen",
+   "bild": "🛒",
+   "thema": "essen"
+  },
+  {
+   "w": "Kasse",
+   "bild": "💰",
+   "thema": "essen"
+  },
+  {
+   "w": "Quittung",
+   "bild": "🧾",
+   "thema": "essen"
+  },
+  {
+   "w": "Einkaufskorb",
+   "bild": "🧺",
+   "thema": "essen"
+  },
+  {
+   "w": "Einkaufsliste",
+   "bild": "📝",
+   "thema": "essen"
+  },
+  {
+   "w": "Tiefkühler",
+   "bild": "🧊",
+   "thema": "essen"
+  },
+  {
+   "w": "Gipfeli",
+   "bild": "🥐",
+   "thema": "essen"
+  },
+  {
+   "w": "Zopf",
+   "bild": "🍞",
+   "thema": "essen"
+  },
+  {
+   "w": "Weggli",
+   "bild": "🥯",
+   "thema": "essen"
+  },
+  {
+   "w": "Brezel",
+   "bild": "🥨",
+   "thema": "essen"
+  },
+  {
+   "w": "Baguette",
+   "bild": "🥖",
+   "thema": "essen"
+  },
+  {
+   "w": "Mozzarella",
+   "bild": "🧀",
+   "thema": "essen"
+  },
+  {
+   "w": "Salami",
+   "bild": "🍕",
+   "thema": "essen"
+  },
+  {
+   "w": "Schinken",
+   "bild": "🥓",
+   "thema": "essen"
+  },
+  {
+   "w": "Olive",
+   "bild": "🫒",
+   "thema": "essen"
+  },
+  {
+   "w": "Peperoni",
+   "bild": "🫑",
+   "thema": "essen"
+  },
+  {
+   "w": "Ananas",
+   "bild": "🍍",
+   "thema": "essen"
+  },
+  {
+   "w": "Pizzaofen",
+   "bild": "🔥",
+   "thema": "essen"
+  },
+  {
+   "w": "Pizzakarton",
+   "bild": "📦",
+   "thema": "essen"
+  },
+  {
+   "w": "Pizzastück",
+   "bild": "🍕",
+   "thema": "essen"
+  },
+  {
+   "w": "Wallholz",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Glace",
+   "bild": "🍨",
+   "thema": "essen"
+  },
+  {
+   "w": "Waffel",
+   "bild": "🧇",
+   "thema": "essen"
+  },
+  {
+   "w": "Cornet",
+   "bild": "🍦",
+   "thema": "essen"
+  },
+  {
+   "w": "Schokolade",
+   "bild": "🍫",
+   "thema": "essen"
+  },
+  {
+   "w": "Vanille",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Glacekugel",
+   "bild": "🍨",
+   "thema": "essen"
+  },
+  {
+   "w": "Schlagrahm",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Rahm",
+   "bild": "🥛",
+   "thema": "essen"
+  },
+  {
+   "w": "Mandarine",
+   "bild": "🍊",
+   "thema": "essen"
+  },
+  {
+   "w": "Melone",
+   "bild": "🍈",
+   "thema": "essen"
+  },
+  {
+   "w": "Wassermelone",
+   "bild": "🍉",
+   "thema": "essen"
+  },
+  {
+   "w": "Pfirsich",
+   "bild": "🍑",
+   "thema": "essen"
+  },
+  {
+   "w": "Aprikose",
+   "bild": "🍑",
+   "thema": "essen"
+  },
+  {
+   "w": "Pflaume",
+   "bild": "🟣",
+   "thema": "essen"
+  },
+  {
+   "w": "Himbeere",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Heidelbeere",
+   "bild": "🫐",
+   "thema": "essen"
+  },
+  {
+   "w": "Kiwi",
+   "bild": "🥝",
+   "thema": "essen"
+  },
+  {
+   "w": "Mango",
+   "bild": "🥭",
+   "thema": "essen"
+  },
+  {
+   "w": "Avocado",
+   "bild": "🥑",
+   "thema": "essen"
+  },
+  {
+   "w": "Brokkoli",
+   "bild": "🥦",
+   "thema": "essen"
+  },
+  {
+   "w": "Blumenkohl",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Spinat",
+   "bild": "🥬",
+   "thema": "essen"
+  },
+  {
+   "w": "Lauch",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Zucchetti",
+   "bild": "🥒",
+   "thema": "essen"
+  },
+  {
+   "w": "Aubergine",
+   "bild": "🍆",
+   "thema": "essen"
+  },
+  {
+   "w": "Fleisch",
+   "bild": "🥩",
+   "thema": "essen"
+  },
+  {
+   "w": "Poulet",
+   "bild": "🍗",
+   "thema": "essen"
+  },
+  {
+   "w": "Wienerli",
+   "bild": "🌭",
+   "thema": "essen"
+  },
+  {
+   "w": "Cervelat",
+   "bild": "🌭",
+   "thema": "essen"
+  },
+  {
+   "w": "Bratwurst",
+   "bild": "🌭",
+   "thema": "essen"
+  },
+  {
+   "w": "Hamburger",
+   "bild": "🍔",
+   "thema": "essen"
+  },
+  {
+   "w": "Pommes",
+   "bild": "🍟",
+   "thema": "essen"
+  },
+  {
+   "w": "Ketchup",
+   "bild": "🍅",
+   "thema": "essen"
+  },
+  {
+   "w": "Senf",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Mayonnaise",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Essig",
+   "bild": "",
+   "thema": "essen"
+  },
+  {
+   "w": "Rösti",
+   "bild": "🥔",
+   "thema": "essen"
+  },
+  {
+   "w": "Fondue",
+   "bild": "🫕",
+   "thema": "essen"
+  },
+  {
+   "w": "Raclette",
+   "bild": "🧀",
+   "thema": "essen"
+  },
+  {
+   "w": "Hamster",
+   "bild": "🐹",
+   "thema": "tiere"
+  },
+  {
+   "w": "Meerschweinchen",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "Wellensittich",
+   "bild": "🦜",
+   "thema": "tiere"
+  },
+  {
+   "w": "Goldfisch",
+   "bild": "🐠",
+   "thema": "tiere"
+  },
+  {
+   "w": "Taube",
+   "bild": "🕊️",
+   "thema": "tiere"
+  },
+  {
+   "w": "Spatz",
+   "bild": "🐦",
+   "thema": "tiere"
+  },
+  {
+   "w": "Amsel",
+   "bild": "🐦‍⬛",
+   "thema": "tiere"
+  },
+  {
+   "w": "Krähe",
+   "bild": "🐦‍⬛",
+   "thema": "tiere"
+  },
+  {
+   "w": "Schwan",
+   "bild": "🦢",
+   "thema": "tiere"
+  },
+  {
+   "w": "Storch",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "Fledermaus",
+   "bild": "🦇",
+   "thema": "tiere"
+  },
+  {
+   "w": "Ratte",
+   "bild": "🐀",
+   "thema": "tiere"
+  },
+  {
+   "w": "Dackel",
+   "bild": "🐕",
+   "thema": "tiere"
+  },
+  {
+   "w": "Eidechse",
+   "bild": "🦎",
+   "thema": "tiere"
+  },
+  {
+   "w": "Schlange",
+   "bild": "🐍",
+   "thema": "tiere"
+  },
+  {
+   "w": "Lama",
+   "bild": "🦙",
+   "thema": "tiere"
+  },
+  {
+   "w": "Murmeltier",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "Steinbock",
+   "bild": "",
+   "thema": "tiere"
+  },
+  {
+   "w": "Adler",
+   "bild": "🦅",
+   "thema": "tiere"
+  },
+  {
+   "w": "Rotkehlchen",
+   "bild": "🐦",
+   "thema": "tiere"
+  },
+  {
+   "w": "Grossmutter",
+   "bild": "👵",
+   "thema": "familie"
+  },
+  {
+   "w": "Grossvater",
+   "bild": "👴",
+   "thema": "familie"
+  },
+  {
+   "w": "Eltern",
+   "bild": "👪",
+   "thema": "familie"
+  },
+  {
+   "w": "Geschwister",
+   "bild": "👫",
+   "thema": "familie"
+  },
+  {
+   "w": "Zwilling",
+   "bild": "👯",
+   "thema": "familie"
+  },
+  {
+   "w": "Nichte",
+   "bild": "👧",
+   "thema": "familie"
+  },
+  {
+   "w": "Neffe",
+   "bild": "👦",
+   "thema": "familie"
+  },
+  {
+   "w": "Enkel",
+   "bild": "👦",
+   "thema": "familie"
+  },
+  {
+   "w": "Enkelin",
+   "bild": "👧",
+   "thema": "familie"
+  },
+  {
+   "w": "Götti",
+   "bild": "👨",
+   "thema": "familie"
+  },
+  {
+   "w": "Gotte",
+   "bild": "👩",
+   "thema": "familie"
+  },
+  {
+   "w": "Familie",
+   "bild": "👨‍👩‍👧‍👦",
+   "thema": "familie"
+  },
+  {
+   "w": "Wohnung",
+   "bild": "🏢",
+   "thema": "haus"
+  },
+  {
+   "w": "Haustür",
+   "bild": "🚪",
+   "thema": "haus"
+  },
+  {
+   "w": "Hausnummer",
+   "bild": "🔢",
+   "thema": "haus"
+  },
+  {
+   "w": "Schlafzimmer",
+   "bild": "🛏️",
+   "thema": "haus"
+  },
+  {
+   "w": "Wohnzimmer",
+   "bild": "🛋️",
+   "thema": "haus"
+  },
+  {
+   "w": "Esszimmer",
+   "bild": "🍽️",
+   "thema": "haus"
+  },
+  {
+   "w": "Gang",
+   "bild": "",
+   "thema": "haus"
+  },
+  {
+   "w": "Toilette",
+   "bild": "🚽",
+   "thema": "haus"
+  },
+  {
+   "w": "Kamin",
+   "bild": "🔥",
+   "thema": "haus"
+  },
+  {
+   "w": "Sessel",
+   "bild": "🪑",
+   "thema": "haus"
+  },
+  {
+   "w": "Bücherregal",
+   "bild": "📚",
+   "thema": "haus"
+  },
+  {
+   "w": "Bettdecke",
+   "bild": "",
+   "thema": "haus"
+  },
+  {
+   "w": "Abfallkübel",
+   "bild": "🗑️",
+   "thema": "haus"
+  },
+  {
+   "w": "Waschmaschine",
+   "bild": "🧺",
+   "thema": "haus"
+  },
+  {
+   "w": "Wäschekorb",
+   "bild": "🧺",
+   "thema": "haus"
+  },
+  {
+   "w": "Fussmatte",
+   "bild": "",
+   "thema": "haus"
+  },
+  {
+   "w": "Fensterladen",
+   "bild": "🪟",
+   "thema": "haus"
+  },
+  {
+   "w": "Wasserhahn",
+   "bild": "🚰",
+   "thema": "haus"
+  },
+  {
+   "w": "T-Shirt",
+   "bild": "👕",
+   "thema": "kleider"
+  },
+  {
+   "w": "Turnschuh",
+   "bild": "👟",
+   "thema": "kleider"
+  },
+  {
+   "w": "Sandale",
+   "bild": "👡",
+   "thema": "kleider"
+  },
+  {
+   "w": "Finken",
+   "bild": "🥿",
+   "thema": "kleider"
+  },
+  {
+   "w": "Badehose",
+   "bild": "🩳",
+   "thema": "kleider"
+  },
+  {
+   "w": "Badeanzug",
+   "bild": "🩱",
+   "thema": "kleider"
+  },
+  {
+   "w": "Unterhose",
+   "bild": "🩲",
+   "thema": "kleider"
+  },
+  {
+   "w": "Strumpfhose",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "Krawatte",
+   "bild": "👔",
+   "thema": "kleider"
+  },
+  {
+   "w": "Reissverschluss",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "Kapuze",
+   "bild": "🧥",
+   "thema": "kleider"
+  },
+  {
+   "w": "Shorts",
+   "bild": "🩳",
+   "thema": "kleider"
+  },
+  {
+   "w": "Jeans",
+   "bild": "👖",
+   "thema": "kleider"
+  },
+  {
+   "w": "Bluse",
+   "bild": "👚",
+   "thema": "kleider"
+  },
+  {
+   "w": "Weste",
+   "bild": "🦺",
+   "thema": "kleider"
+  },
+  {
+   "w": "Stirnband",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "Armbanduhr",
+   "bild": "⌚",
+   "thema": "kleider"
+  },
+  {
+   "w": "Fäustling",
+   "bild": "🧤",
+   "thema": "kleider"
+  },
+  {
+   "w": "Latzhose",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "Schürze",
+   "bild": "",
+   "thema": "kleider"
+  },
+  {
+   "w": "null",
+   "bild": "0️⃣",
+   "thema": "zahlen"
+  },
+  {
+   "w": "dreizehn",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "vierzehn",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "fünfzehn",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "sechzehn",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "siebzehn",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "achtzehn",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "neunzehn",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "dreissig",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "vierzig",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "fünfzig",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "sechzig",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "tausend",
+   "bild": "",
+   "thema": "zahlen"
+  },
+  {
+   "w": "zweite",
+   "bild": "🥈",
+   "thema": "zahlen"
+  },
+  {
+   "w": "türkis",
+   "bild": "",
+   "thema": "farben"
+  },
+  {
+   "w": "beige",
+   "bild": "",
+   "thema": "farben"
+  },
+  {
+   "w": "grau",
+   "bild": "🩶",
+   "thema": "farben"
+  },
+  {
+   "w": "gold",
+   "bild": "🥇",
+   "thema": "farben"
+  },
+  {
+   "w": "silber",
+   "bild": "🥈",
+   "thema": "farben"
+  },
+  {
+   "w": "violett",
+   "bild": "🟣",
+   "thema": "farben"
+  },
+  {
+   "w": "dunkelblau",
+   "bild": "🔵",
+   "thema": "farben"
+  },
+  {
+   "w": "hellgrün",
+   "bild": "🟢",
+   "thema": "farben"
+  },
+  {
+   "w": "Tramführerin",
+   "bild": "🚊",
+   "thema": "berufe"
+  },
+  {
+   "w": "Taxifahrer",
+   "bild": "🚕",
+   "thema": "berufe"
+  },
+  {
+   "w": "Pizzabäcker",
+   "bild": "🍕",
+   "thema": "berufe"
+  },
+  {
+   "w": "Pizzakurier",
+   "bild": "🛵",
+   "thema": "berufe"
+  },
+  {
+   "w": "Kassierer",
+   "bild": "💰",
+   "thema": "berufe"
+  },
+  {
+   "w": "Bankangestellte",
+   "bild": "🏦",
+   "thema": "berufe"
+  },
+  {
+   "w": "Bauarbeiter",
+   "bild": "👷",
+   "thema": "berufe"
+  },
+  {
+   "w": "Kranführer",
+   "bild": "🏗️",
+   "thema": "berufe"
+  },
+  {
+   "w": "Elektriker",
+   "bild": "⚡",
+   "thema": "berufe"
+  },
+  {
+   "w": "Sanitäter",
+   "bild": "🚑",
+   "thema": "berufe"
+  },
+  {
+   "w": "Pflegefachfrau",
+   "bild": "🧑‍⚕️",
+   "thema": "berufe"
+  },
+  {
+   "w": "Postbotin",
+   "bild": "📮",
+   "thema": "berufe"
+  },
+  {
+   "w": "Schneiderin",
+   "bild": "🧵",
+   "thema": "berufe"
+  },
+  {
+   "w": "Metzger",
+   "bild": "🔪",
+   "thema": "berufe"
+  },
+  {
+   "w": "Konditorin",
+   "bild": "🎂",
+   "thema": "berufe"
+  },
+  {
+   "w": "Glaceverkäufer",
+   "bild": "🍦",
+   "thema": "berufe"
+  },
+  {
+   "w": "Architektin",
+   "bild": "📐",
+   "thema": "berufe"
+  },
+  {
+   "w": "Richterin",
+   "bild": "⚖️",
+   "thema": "berufe"
+  },
+  {
+   "w": "Bank",
+   "bild": "🏦",
+   "thema": "stadt"
+  },
+  {
+   "w": "Geldautomat",
+   "bild": "🏧",
+   "thema": "stadt"
+  },
+  {
+   "w": "Bankkarte",
+   "bild": "💳",
+   "thema": "stadt"
+  },
+  {
+   "w": "Münze",
+   "bild": "🪙",
+   "thema": "stadt"
+  },
+  {
+   "w": "Banknote",
+   "bild": "💵",
+   "thema": "stadt"
+  },
+  {
+   "w": "Franken",
+   "bild": "🪙",
+   "thema": "stadt"
+  },
+  {
+   "w": "Rappen",
+   "bild": "🪙",
+   "thema": "stadt"
+  },
+  {
+   "w": "Kiosk",
+   "bild": "📰",
+   "thema": "stadt"
+  },
+  {
+   "w": "Marktplatz",
+   "bild": "🏛️",
+   "thema": "stadt"
+  },
+  {
+   "w": "Theater",
+   "bild": "🎭",
+   "thema": "stadt"
+  },
+  {
+   "w": "Schaufenster",
+   "bild": "🪟",
+   "thema": "stadt"
+  },
+  {
+   "w": "Spielzeugladen",
+   "bild": "🧸",
+   "thema": "stadt"
+  },
+  {
+   "w": "Buchhandlung",
+   "bild": "📚",
+   "thema": "stadt"
+  },
+  {
+   "w": "Blumenladen",
+   "bild": "💐",
+   "thema": "stadt"
+  },
+  {
+   "w": "Fussgängerzone",
+   "bild": "🚶",
+   "thema": "stadt"
+  },
+  {
+   "w": "Rolltreppe",
+   "bild": "",
+   "thema": "stadt"
+  },
+  {
+   "w": "Parkbank",
+   "bild": "",
+   "thema": "stadt"
+  },
+  {
+   "w": "Stadtplan",
+   "bild": "🗺️",
+   "thema": "stadt"
+  },
+  {
+   "w": "Altstadt",
+   "bild": "🏘️",
+   "thema": "stadt"
+  },
+  {
+   "w": "Fasnacht",
+   "bild": "🎭",
+   "thema": "stadt"
+  }
+ ],
+ "langeSaetze": [
+  "Papa fährt langsam, weil die Ampel gleich rot wird.",
+  "Beim Zebrastreifen schauen wir zuerst links und dann rechts.",
+  "Der Pizzakurier bringt die heisse Pizza mit dem Mofa.",
+  "An der Tankstelle füllt Mama Benzin in den Tank.",
+  "Wir legen immer den Sicherheitsgurt an, bevor das Auto losfährt.",
+  "Im Supermarkt schiebe ich den Einkaufswagen zwischen den Regalen.",
+  "Mein Bruder bezahlt an der Kasse mit zwei Franken.",
+  "Auf der Bank legen wir unser Taschengeld in das Sparschwein.",
+  "Das grüne Tram fährt über die Brücke zum Marktplatz.",
+  "Der Polizist hilft den Kindern sicher über die Strasse.",
+  "Wenn das Blaulicht leuchtet, machen alle Autos Platz.",
+  "Am Samstag kaufen wir frische Gipfeli in der Bäckerei.",
+  "Die Glace schmilzt schnell, weil die Sonne so heiss scheint.",
+  "Mein Freund ist hingefallen, und ich helfe ihm wieder auf.",
+  "Im Parkhaus suchen wir lange einen freien Parkplatz für das Auto.",
+  "Der Lastwagen bringt Äpfel und Bananen zum grossen Supermarkt.",
+  "Bei der Baustelle müssen alle Autos ganz langsam fahren.",
+  "Ich schreibe eine Einkaufsliste mit Milch, Brot und Käse.",
+  "Der Pizzabäcker legt Tomaten und Mozzarella auf den Teig.",
+  "Vor der Schule warten wir geduldig an der Bushaltestelle.",
+  "Im Stau hören wir Musik und singen zusammen ein Lied.",
+  "Mit der Fähre fahren wir langsam über den breiten Rhein.",
+  "Am Geldautomaten holt Papa Geld für den Wocheneinkauf.",
+  "Wir teilen die Pizza, damit alle Freunde ein Stück bekommen.",
+  "Der Krankenwagen fährt mit lauter Sirene schnell zum Spital.",
+  "Meine kleine Schwester darf heute den Knopf im Lift drücken.",
+  "Auf dem Markt kaufen wir rote Kirschen und süsse Erdbeeren.",
+  "Der Mechaniker wechselt in der Werkstatt einen kaputten Reifen.",
+  "Mit dem Velohelm auf dem Kopf fahre ich sicher zur Schule.",
+  "In der Nacht schalten wir die Scheinwerfer am Auto ein.",
+  "Mein Freund hat sein Billett verloren, und ich helfe suchen.",
+  "Am Kiosk kaufen wir eine Zeitung und ein kleines Bonbon.",
+  "Das Feuerwehrauto steht neben dem Brunnen auf dem grossen Platz.",
+  "Der Pizzakurier klingelt und sagt freundlich: Guten Appetit!",
+  "Wir räumen zusammen auf, damit der Laden wieder schön aussieht.",
+  "Im Schaufenster vom Spielzeugladen steht ein rotes Polizeiauto.",
+  "Nach dem Einkaufen tragen wir die schweren Taschen gemeinsam nach Hause.",
+  "Bei Regen schaltet Mama die Scheibenwischer am Auto ein.",
+  "An der Fasnacht spielen viele Leute Trommel in der Altstadt.",
+  "Wenn jemand traurig ist, setzen wir uns zu ihm hin."
+ ],
+ "zungenbrecher": [
+  {
+   "t": "Tim tankt Tee im Tram.",
+   "schwer": 1
+  },
+  {
+   "t": "Bunte Busse brummen beim Bahnhof.",
+   "schwer": 1
+  },
+  {
+   "t": "Pia packt Pizza in den Pizzakarton.",
+   "schwer": 2
+  },
+  {
+   "t": "Kleine Kinder kaufen knackige Karotten.",
+   "schwer": 2
+  },
+  {
+   "t": "Rote Reifen rollen rund um den Rathausplatz.",
+   "schwer": 3
+  },
+  {
+   "t": "Glace glänzt, Gipfeli glänzen, glänzende Glace im Gipfeli.",
+   "schwer": 3
+  },
+  {
+   "t": "Der Blinker blinkt, die Bremse bremst, der Bus brummt bis Basel.",
+   "schwer": 4
+  },
+  {
+   "t": "Sieben sausende Sirenen surren sachte durch die Strassen.",
+   "schwer": 4
+  },
+  {
+   "t": "Zehn zappelnde Zwerge zahlen zwölf Franken für zwei Zitronenglaces.",
+   "schwer": 5
+  },
+  {
+   "t": "Flinke Füchse fahren fünf frisch geflickte Velos fröhlich durch Frenkendorf.",
+   "schwer": 5
+  }
+ ],
+ "bilder": {
+  "Mama": "👩",
+  "Papa": "👨",
+  "Oma": "👵",
+  "Opa": "👴",
+  "Baby": "👶",
+  "Kind": "🧒",
+  "Hund": "🐶",
+  "Maus": "🐭",
+  "Kuh": "🐮",
+  "Ente": "🦆",
+  "Löwe": "🦁",
+  "Brot": "🍞",
+  "Ei": "🥚",
+  "Käse": "🧀",
+  "Saft": "🧃",
+  "Eis": "🍦",
+  "Kopf": "🙂",
+  "Hand": "✋",
+  "Fuss": "🦶",
+  "Auge": "👁️",
+  "Junge": "👦",
+  "Mädchen": "👧",
+  "Bruder": "👦",
+  "Schwester": "👧",
+  "Katze": "🐱",
+  "Pferd": "🐴",
+  "Fisch": "🐟",
+  "Vogel": "🐦",
+  "Schaf": "🐑",
+  "Apfel": "🍎",
+  "Milch": "🥛",
+  "Banane": "🍌",
+  "Wasser": "💧",
+  "Nudeln": "🍝",
+  "Bauch": "🫃",
+  "Haare": "💇",
+  "Puppe": "🪆",
+  "Teddy": "🧸",
+  "Stift": "✏️",
+  "Block": "🧱",
+  "Freund": "🧑",
+  "Freundin": "👩",
+  "Lehrer": "👨‍🏫",
+  "Lehrerin": "👩‍🏫",
+  "Arzt": "👨‍⚕️",
+  "Ärztin": "👩‍⚕️",
+  "Polizist": "👮",
+  "Bäcker": "🧑‍🍳",
+  "Koch": "👨‍🍳",
+  "Bauer": "👨‍🌾",
+  "Mann": "👨",
+  "Frau": "👩",
+  "König": "🤴",
+  "Prinzessin": "👸",
+  "Hase": "🐰",
+  "Igel": "🦔",
+  "Fuchs": "🦊",
+  "Wolf": "🐺",
+  "Bär": "🐻",
+  "Affe": "🐵",
+  "Tiger": "🐯",
+  "Zebra": "🦓",
+  "Giraffe": "🦒",
+  "Elefant": "🐘",
+  "Frosch": "🐸",
+  "Biene": "🐝",
+  "Käfer": "🪲",
+  "Schnecke": "🐌",
+  "Spinne": "🕷️",
+  "Eule": "🦉",
+  "Huhn": "🐔",
+  "Ziege": "🐐",
+  "Schwein": "🐷",
+  "Delfin": "🐬",
+  "Birne": "🍐",
+  "Kirsche": "🍒",
+  "Erdbeere": "🍓",
+  "Traube": "🍇",
+  "Zitrone": "🍋",
+  "Tomate": "🍅",
+  "Gurke": "🥒",
+  "Karotte": "🥕",
+  "Kartoffel": "🥔",
+  "Reis": "🍚",
+  "Suppe": "🍲",
+  "Pizza": "🍕",
+  "Kuchen": "🍰",
+  "Keks": "🍪",
+  "Honig": "🍯",
+  "Butter": "🧈",
+  "Wurst": "🌭",
+  "Salat": "🥗",
+  "Tee": "🍵",
+  "Hose": "👖",
+  "Jacke": "🧥",
+  "Mütze": "🧢",
+  "Schuh": "👟",
+  "Socke": "🧦",
+  "Kleid": "👗",
+  "Hemd": "👔",
+  "Schal": "🧣",
+  "Handschuh": "🧤",
+  "Stiefel": "👢",
+  "Hut": "👒",
+  "Brille": "👓",
+  "Tasche": "👜",
+  "Rucksack": "🎒",
+  "Mantel": "🧥",
+  "Schule": "🏫",
+  "Heft": "📓",
+  "Papier": "📄",
+  "Schere": "✂️",
+  "Lineal": "📏",
+  "Pinsel": "🖌️",
+  "Farbe": "🎨",
+  "Tafel": "🧑‍🏫",
+  "Lied": "🎵",
+  "Zahl": "🔢",
+  "Buchstabe": "🔤",
+  "Bild": "🖼️",
+  "Frage": "❓",
+  "Spiel": "🎲",
+  "Arm": "💪",
+  "Finger": "☝️",
+  "Knie": "🦵",
+  "Zahn": "🦷",
+  "Zunge": "👅",
+  "Lippe": "👄",
+  "Daumen": "👍",
+  "Herz": "❤️",
+  "Nagel": "💅",
+  "Gesicht": "🙂",
+  "Küche": "🍳",
+  "Treppe": "🪜",
+  "Garten": "🏡",
+  "Kissen": "🛏️",
+  "Spiegel": "🪞",
+  "Uhr": "🕰️",
+  "Kühlschrank": "🧊",
+  "Teller": "🍽️",
+  "Tasse": "☕",
+  "Löffel": "🥄",
+  "Gabel": "🍴",
+  "Wald": "🌲",
+  "Wiese": "🌼",
+  "Fluss": "🏞️",
+  "Meer": "🌊",
+  "Strand": "🏖️",
+  "Stein": "🪨",
+  "Blatt": "🍃",
+  "Gras": "🌱",
+  "Pilz": "🍄",
+  "Wind": "🌬️",
+  "Sturm": "🌪️",
+  "Blitz": "⚡",
+  "Himmel": "🌌",
+  "Erde": "🌍",
+  "Feuer": "🔥",
+  "Insel": "🏝️",
+  "Regenbogen": "🌈",
+  "Nacht": "🌃",
+  "Morgen": "🌅",
+  "Abend": "🌆",
+  "Sommer": "🌞",
+  "Winter": "⛄",
+  "Frühling": "🌷",
+  "Herbst": "🍂",
+  "Geburtstag": "🎂",
+  "eins": "1️⃣",
+  "zwei": "2️⃣",
+  "drei": "3️⃣",
+  "vier": "4️⃣",
+  "fünf": "5️⃣",
+  "sechs": "6️⃣",
+  "sieben": "7️⃣",
+  "acht": "8️⃣",
+  "neun": "9️⃣",
+  "zehn": "🔟",
+  "hundert": "💯",
+  "heiss": "🔥",
+  "kalt": "🥶",
+  "nass": "💦",
+  "laut": "📢",
+  "leise": "🤫",
+  "schnell": "⚡",
+  "langsam": "🐢",
+  "müde": "😴",
+  "froh": "😊",
+  "traurig": "😢",
+  "Ampel": "🚦",
+  "Brücke": "🌉",
+  "Stadt": "🏙️",
+  "Dorf": "🏘️",
+  "Park": "🌳",
+  "Spielplatz": "🛝",
+  "Laden": "🏪",
+  "Markt": "🧺",
+  "Bahnhof": "🚉",
+  "Flughafen": "🛫",
+  "Spital": "🏥",
+  "Kirche": "⛪",
+  "Turm": "🗼",
+  "Brunnen": "⛲",
+  "Zoo": "🦁",
+  "Bauernhof": "🚜",
+  "Kino": "🎬",
+  "Hafen": "⚓",
+  "Schaukel": "🎠",
+  "Rutsche": "🛝",
+  "Puzzle": "🧩",
+  "Karte": "🃏",
+  "Musik": "🎶",
+  "Trommel": "🥁",
+  "Gitarre": "🎸",
+  "Flöte": "🪈",
+  "Geschenk": "🎁",
+  "Party": "🎉",
+  "Torte": "🎂",
+  "Kerze": "🕯️",
+  "Ballon": "🎈",
+  "Zirkus": "🎪",
+  "Clown": "🤡",
+  "Zauberer": "🧙",
+  "Pirat": "🏴‍☠️",
+  "danke": "🙏",
+  "hallo": "👋",
+  "tschüss": "👋",
+  "ja": "👍",
+  "nein": "👎",
+  "gut": "👌",
+  "Freude": "😄",
+  "Angst": "😨",
+  "Wut": "😠",
+  "Liebe": "❤️",
+  "Hilfe": "🆘",
+  "umarmen": "🤗",
+  "Feuerwehrmann": "🧑‍🚒",
+  "Feuerwehrfrau": "👩‍🚒",
+  "Pilotin": "👩‍✈️",
+  "Pilot": "👨‍✈️",
+  "Bäuerin": "👩‍🌾",
+  "Gärtner": "🧑‍🌾",
+  "Maler": "🧑‍🎨",
+  "Mechaniker": "🧑‍🔧",
+  "Zahnarzt": "🦷",
+  "Tierärztin": "🐾",
+  "Briefträger": "📮",
+  "Polizistin": "👮‍♀️",
+  "Lokführer": "🚂",
+  "Kapitän": "⚓",
+  "Astronaut": "👨‍🚀",
+  "Forscherin": "👩‍🔬",
+  "Sängerin": "👩‍🎤",
+  "Tänzer": "🕺",
+  "Fotograf": "📷",
+  "Friseurin": "💇",
+  "Kellner": "🍽️",
+  "Musiker": "🎼",
+  "Erfinder": "💡",
+  "Planet": "🪐",
+  "Komet": "☄️",
+  "Raumschiff": "🚀",
+  "Astronautin": "👩‍🚀",
+  "Sternbild": "✨",
+  "Galaxie": "🌌",
+  "Satellit": "🛰️",
+  "Teleskop": "🔭",
+  "Weltall": "🌌",
+  "Meteorit": "☄️",
+  "Sternschnuppe": "🌠",
+  "Welle": "🌊",
+  "Muschel": "🐚",
+  "Krabbe": "🦀",
+  "Qualle": "🪼",
+  "Wal": "🐳",
+  "Hai": "🦈",
+  "Schildkröte": "🐢",
+  "Koralle": "🪸",
+  "Leuchtturm": "🗼",
+  "Segelboot": "⛵",
+  "Anker": "⚓",
+  "Taucher": "🤿",
+  "Möwe": "🕊️",
+  "Pinguin": "🐧",
+  "Robbe": "🦭",
+  "Tintenfisch": "🐙",
+  "Schatz": "💰",
+  "Kompass": "🧭",
+  "Fernrohr": "🔭",
+  "Scheune": "🛖",
+  "Heu": "🌾",
+  "Hahn": "🐓",
+  "Küken": "🐥",
+  "Kalb": "🐄",
+  "Lamm": "🐑",
+  "Ferkel": "🐖",
+  "Esel": "🫏",
+  "Gans": "🪿",
+  "Truthahn": "🦃",
+  "Weizen": "🌾",
+  "Mais": "🌽",
+  "Mühle": "🌬️",
+  "Gummistiefel": "🥾",
+  "Eichhörnchen": "🐿️",
+  "Reh": "🦌",
+  "Hirsch": "🦌",
+  "Dachs": "🦡",
+  "Specht": "🐦",
+  "Ameise": "🐜",
+  "Tanne": "🌲",
+  "Eiche": "🌳",
+  "Nuss": "🌰",
+  "Eichel": "🌰",
+  "Höhle": "🕳️",
+  "Hütte": "🛖",
+  "Picknick": "🧺",
+  "Wanderung": "🥾",
+  "Taschenlampe": "🔦",
+  "Lagerfeuer": "🔥",
+  "Hammer": "🔨",
+  "Säge": "🪚",
+  "Bohrer": "🪛",
+  "Schraube": "🔩",
+  "Zange": "🔧",
+  "Leiter": "🪜",
+  "Eimer": "🪣",
+  "Schaufel": "🧹",
+  "Besen": "🧹",
+  "Schlüssel": "🔑",
+  "Schloss": "🔒",
+  "Kette": "⛓️",
+  "Helm": "⛑️",
+  "Kiste": "📦",
+  "Rad": "🛞",
+  "Motor": "⚙️",
+  "Pfanne": "🍳",
+  "Topf": "🍲",
+  "Messer": "🔪",
+  "Schüssel": "🥣",
+  "Glas": "🥛",
+  "Flasche": "🍾",
+  "Mehl": "🌾",
+  "Zucker": "🍬",
+  "Salz": "🧂",
+  "Brötchen": "🥖",
+  "Müsli": "🥣",
+  "Kakao": "☕",
+  "Gemüse": "🥦",
+  "Obst": "🍎",
+  "Frühstück": "🍳",
+  "glücklich": "😊",
+  "wütend": "😠",
+  "ängstlich": "😨",
+  "mutig": "💪",
+  "stolz": "😌",
+  "neugierig": "🧐",
+  "überrascht": "😲",
+  "gelangweilt": "🥱",
+  "aufgeregt": "🤩",
+  "ruhig": "😌",
+  "fröhlich": "😄",
+  "nervös": "😬",
+  "Weinen": "😭",
+  "Fussball": "⚽",
+  "Tor": "🥅",
+  "Schiedsrichter": "🧑‍⚖️",
+  "Mannschaft": "👥",
+  "Trikot": "👕",
+  "Schwimmen": "🏊",
+  "Tauchen": "🤿",
+  "Turnen": "🤸",
+  "Klettern": "🧗",
+  "Reiten": "🏇",
+  "Velofahren": "🚴",
+  "Skifahren": "⛷️",
+  "Schlitten": "🛷",
+  "Eislaufen": "⛸️",
+  "Karate": "🥋",
+  "Tennis": "🎾",
+  "Basketball": "🏀",
+  "Rennen": "🏃",
+  "Medaille": "🏅",
+  "Pokal": "🏆",
+  "Sieger": "🥇",
+  "Ziel": "🏁",
+  "Klavier": "🎹",
+  "Geige": "🎻",
+  "Trompete": "🎺",
+  "Schlagzeug": "🥁",
+  "Mikrofon": "🎤",
+  "Konzert": "🎵",
+  "Bühne": "🎭",
+  "Note": "🎵",
+  "Tanz": "💃",
+  "Applaus": "👏",
+  "Lautsprecher": "🔊",
+  "Kopfhörer": "🎧",
+  "Lieblingslied": "🎶",
+  "Hochhaus": "🏢",
+  "Kreuzung": "🚦",
+  "Zebrastreifen": "🚸",
+  "Tram": "🚊",
+  "Parkplatz": "🅿️",
+  "Tankstelle": "⛽",
+  "Post": "🏤",
+  "Bibliothek": "📚",
+  "Museum": "🏛️",
+  "Apotheke": "💊",
+  "Bäckerei": "🥐",
+  "Supermarkt": "🛒",
+  "Restaurant": "🍽️",
+  "Hotel": "🏨",
+  "Schwimmbad": "🏊",
+  "Polizeiwache": "🚓",
+  "Feuerwehrhaus": "🚒",
+  "Denkmal": "🗽",
+  "Springbrunnen": "⛲",
+  "Einkaufszentrum": "🛍️",
+  "Koffer": "🧳",
+  "Ferien": "🏖️",
+  "Reise": "🧳",
+  "Landkarte": "🗺️",
+  "Ticket": "🎫",
+  "Pass": "🛂",
+  "Zelt": "⛺",
+  "Wohnwagen": "🚐",
+  "Postkarte": "💌",
+  "Bahnreise": "🚆",
+  "Flugreise": "✈️",
+  "Schiffsreise": "🛳️",
+  "Berghütte": "🛖",
+  "Sonnencreme": "🧴",
+  "Sonnenbrille": "🕶️",
+  "Gewitter": "⛈️",
+  "Nebel": "🌫️",
+  "Hagel": "🧊",
+  "Frost": "🥶",
+  "Hitze": "🥵",
+  "Kälte": "🥶",
+  "Schneeflocke": "❄️",
+  "Schneemann": "⛄",
+  "Pfütze": "💦",
+  "Regenschirm": "☂️",
+  "Regenjacke": "🧥",
+  "Thermometer": "🌡️",
+  "Sonnenschein": "☀️",
+  "Sonnenaufgang": "🌅",
+  "Sonnenuntergang": "🌇",
+  "Prinz": "🤴",
+  "Königin": "👸",
+  "Drache": "🐉",
+  "Zauberstab": "🪄",
+  "Fee": "🧚",
+  "Hexe": "🧙‍♀️",
+  "Riese": "🧌",
+  "Zwerg": "🧝",
+  "Einhorn": "🦄",
+  "Ritter": "🛡️",
+  "Krone": "👑",
+  "Thron": "🪑",
+  "Schatzkiste": "💎",
+  "Kutsche": "🐎",
+  "Held": "🦸",
+  "Heldin": "🦸‍♀️",
+  "Märchenbuch": "📖",
+  "Computer": "💻",
+  "Tablet": "📱",
+  "Handy": "📱",
+  "Bildschirm": "🖥️",
+  "Tastatur": "⌨️",
+  "Kamera": "📷",
+  "Batterie": "🔋",
+  "Kabel": "🔌",
+  "Stecker": "🔌",
+  "Strom": "⚡",
+  "Licht": "💡",
+  "Fernbedienung": "📺",
+  "Drucker": "🖨️",
+  "Wecker": "⏰",
+  "Taschenrechner": "🧮",
+  "Windrad": "🌬️",
+  "Rose": "🌹",
+  "Tulpe": "🌷",
+  "Sonnenblume": "🌻",
+  "Gänseblümchen": "🌼",
+  "Kaktus": "🌵",
+  "Palme": "🌴",
+  "Wurzel": "🌱",
+  "Blüte": "🌸",
+  "Samen": "🌱",
+  "Kürbis": "🎃",
+  "Erbse": "🫛",
+  "Bohne": "🫘",
+  "Zwiebel": "🧅",
+  "Knoblauch": "🧄",
+  "Giesskanne": "🚿",
+  "Marienkäfer": "🐞",
+  "Schmetterling": "🦋",
+  "Raupe": "🐛",
+  "Grille": "🦗",
+  "Mücke": "🦟",
+  "Fliege": "🪰",
+  "Hummel": "🐝",
+  "Regenwurm": "🪱",
+  "Spinnennetz": "🕸️",
+  "Bienenstock": "🐝",
+  "Honigwabe": "🍯",
+  "Lupe": "🔍",
+  "Badewanne": "🛁",
+  "Dusche": "🚿",
+  "Handtuch": "🧻",
+  "Zahnbürste": "🪥",
+  "Seife": "🧼",
+  "Kamm": "🪮",
+  "Vorhang": "🪟",
+  "Briefkasten": "📫",
+  "Klingel": "🛎️",
+  "Lift": "🛗",
+  "Staubsauger": "🧹",
+  "Hochbett": "🛏️"
+ }
+}
