@@ -40,6 +40,7 @@
     <div id="job-chip" hidden><span id="job-text"></span></div>
     <div id="gesucht-chip" hidden>📜 <span data-t="gesucht"></span></div>
     <div id="lern-chip" hidden></div>
+    <div id="korb-chip" hidden>🧺 <span id="korb-text"></span></div>
     <div id="tempo-chip" hidden><span id="tempo">0</span> km/h <span class="limit-schild" id="limit">30</span></div>
   </div>
   <div id="oben-rechts">
@@ -48,13 +49,17 @@
     <button class="rund-knopf" id="k-wunsch"><span class="ico">🎤</span><span class="lbl" data-t="wunsch"></span></button>
     <button class="rund-knopf" id="k-tasche"><span class="ico">🎒</span><span class="lbl" data-t="tasche"></span></button>
     <button class="rund-knopf" id="k-befreien"><span class="ico">🛟</span><span class="lbl" data-t="befreien"></span></button>
+    <button class="rund-knopf" id="k-handy"><span class="ico">📱</span><span class="lbl" data-t="handy"></span></button>
     <button class="rund-knopf" id="k-einst"><span class="ico">⚙️</span></button>
   </div>
+  <canvas id="minikarte" width="320" height="320"></canvas>
+  <button id="k-streiten" class="streit-knopf" hidden><span class="x">✕</span><span class="lbl" data-t="streiten"></span></button>
   <button id="k-raus" class="raus-knopf" hidden>🚪 <span data-t="raus"></span></button>
   <div id="ziel-anzeige" hidden><span id="ziel-text"></span> <span id="ziel-dist"></span>
     <button id="k-autopilot" class="mini-knopf" hidden></button><button id="k-ziel-weg" class="mini-knopf">✕</button></div>
   <div id="joystick"><div id="joy-knauf"></div></div>
   <div id="rechts-unten">
+    <button class="aktion-knopf leise" id="leise-knopf" hidden>🤫 <span id="leise-text"></span></button>
     <button class="aktion-knopf" id="k-aktion" hidden></button>
     <button class="aktion-knopf blau" id="k-auto" hidden></button>
     <button class="aktion-knopf gelb" id="k-springen"><span data-t="springen"></span></button>

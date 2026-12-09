@@ -21,6 +21,9 @@ import { pizzaEinbauen } from './pizza.js';
 import './texte2.js';
 import { Lernen } from './lernen.js';
 import { Geschichte } from './geschichte.js';
+import { Streit } from './streit.js';
+import { Handy } from './handy.js';
+import './texte3.js';
 import { setzeLernAudio } from './sound.js';
 
 const ladeJSON = async (u, opt = false) => { try { const r = await fetch(u); if (!r.ok) throw new Error(u); return await r.json(); } catch (e) { if (opt) return null; throw e; } };
@@ -46,7 +49,8 @@ const CFG = {};
 async function laden() {
   fortschritt(0.05, t('laden'));
   [CFG.spieler, CFG.bank, CFG.laeden, CFG.rayan, CFG.wuensche, CFG.polizei] = await Promise.all(['spieler', 'bank', 'laeden', 'rayan', 'wuensche', 'polizei'].map(n => ladeJSON(`config/${n}.json`)));
-  [CFG.regeln, CFG.jobs, CFG.lernBelohnung] = await Promise.all(['regeln', 'jobs', 'lernen-belohnung'].map(n => ladeJSON(`config/${n}.json`, true)));
+  [CFG.regeln, CFG.jobs, CFG.lernBelohnung, CFG.bewegung, CFG.streit] = await Promise.all(['regeln', 'jobs', 'lernen-belohnung', 'bewegung', 'streit'].map(n => ladeJSON(`config/${n}.json`, true)));
+  CFG.bewegung = Object.assign({ laufen: 10, laufenInnen: 5, sprungHoehe: 5, autoBeschleunigung: 14, tagMinuten: 2, nachtMinuten: 2, nachtHelligkeit: 0.45 }, CFG.bewegung || {});
   setzeLernAudio(await ladeJSON('audio/lernen/index.json', true));
   CFG.audio = await ladeJSON('audio/index.json', true);
   kiEinrichten(CFG.rayan.ki, []);
@@ -87,6 +91,8 @@ let G = null; // Spielzustand
 class Spiel {
   constructor(sp) {
     this.sp = sp; this.stand = ladeStand(sp.id, CFG.bank); this.zeit = 0;
+    if (!this.stand.million && CFG.bank.startgeld >= 1000000) { this.stand.million = true; if (this.stand.geld < CFG.bank.startgeld) this.stand.geld += CFG.bank.startgeld; } // Wunsch Ryan: Start mit 1 Million
+    this.korb = [];
     if (!this.stand.autos.length) { this.stand.autos.push({ id: 'start_kometa', art: 'kleinwagen', farbe: sp.farbe, name: { de: 'Kometa Mini (Geschenk)', en: 'Kometa Mini (gift)', ar: 'كوميتا ميني (هدية)' } }); this.stand.aktivAuto = 0; } // Startauto: jeder kann sofort fahren
     if (this.stand.stadt !== CFG.stadt.id) { this.stand.pos = null; this.stand.autoPos = null; this.stand.imAuto = false; this.stand.stadt = CFG.stadt.id; } // andere Karte: auf dem Platz neu starten
     this.schoen = E.grafik === 'schoen';
@@ -120,7 +126,7 @@ class Spiel {
     this.orteBauen();
     this.navi = new Navi(CFG.stadt, s); this.karte = new Karte(CFG.stadt);
     this.strassen = new Strassen(CFG.stadt); this.ampeln = new Ampeln(CFG.stadt, this.navi.adj, this.strassen, this.stadt, s); this.polizei = new Polizei(s); this.regel = { t: 0, schnell: 0, maxKmh: 0 };
-    this.geschichte = new Geschichte(this, CFG); this.lernen = new Lernen(this, CFG); this.buehneOrt = this.lernen.buehneBauen();
+    this.geschichte = new Geschichte(this, CFG); this.streitFilm = new Streit(this, CFG); this.handy = new Handy(this, CFG); this.lernen = new Lernen(this, CFG); this.buehneOrt = this.lernen.buehneBauen();
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
     this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
@@ -175,14 +181,14 @@ class Spiel {
     const sonnenWinkel = (h - 6) / 12 * Math.PI; // 6 Uhr Aufgang, 18 Uhr Untergang
     const hoehe = Math.sin(sonnenWinkel);
     const tag = THREE.MathUtils.smoothstep(hoehe, -0.12, 0.25), abend = Math.max(0, 1 - Math.abs(hoehe) * 4) * (hoehe > -0.2 ? 1 : 0);
-    const nacht = 1 - tag; this.nacht = nacht;
+    const nacht = (1 - tag) * (1 - (CFG.bewegung?.nachtHelligkeit ?? 0) * 0.6); this.nacht = nacht; // Nacht nie ganz dunkel (Bauauftrag 3)
     const C = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
-    const oben = C('#06102a', '#3b82d6', tag), hor = C('#16233f', '#bfe3ff', tag).lerp(new THREE.Color('#ff9f5a'), abend * 0.6);
+    const oben = C('#14254f', '#3b82d6', tag), hor = C('#2c3f66', '#bfe3ff', tag).lerp(new THREE.Color('#ff9f5a'), abend * 0.6);
     this.himmelMat.uniforms.oben.value.copy(oben); this.himmelMat.uniforms.horizont.value.copy(hor); this.welt.fog.color.copy(hor);
     const dir = new THREE.Vector3(Math.cos(sonnenWinkel) * 0.8, Math.max(0.08, hoehe), 0.45).normalize();
     const mondDir = new THREE.Vector3(-dir.x, Math.max(0.25, -hoehe), -0.3).normalize();
-    this.sonne.intensity = 0.5 + 2.0 * tag; this.sonne.color.copy(C('#9fb6ff', '#fff4e0', tag).lerp(new THREE.Color('#ffb070'), abend * 0.5));
-    this.hemi.intensity = (this.welt.environment ? 0.6 : 0.9) + 0.3 * tag; if (this.welt.environment) this.welt.environmentIntensity = 0.08 + 0.5 * tag; this.hemi.color.copy(C('#5b6fa8', '#dcefff', tag));
+    const hell = CFG.bewegung?.nachtHelligkeit ?? 0; this.sonne.intensity = 0.5 + hell * 0.9 + 2.0 * tag; this.sonne.color.copy(C('#9fb6ff', '#fff4e0', tag).lerp(new THREE.Color('#ffb070'), abend * 0.5));
+    this.hemi.intensity = (this.welt.environment ? 0.6 : 0.9) + hell * 0.6 + 0.3 * tag; if (this.welt.environment) this.welt.environmentIntensity = 0.08 + 0.5 * tag; this.hemi.color.copy(C('#5b6fa8', '#dcefff', tag));
     const ziel = this.wo === 'welt' ? new THREE.Vector3(this.p.x, 0, this.p.z) : new THREE.Vector3();
     this.sonne.position.copy(ziel).addScaledVector(tag > 0.05 ? dir : mondDir, 150); this.sonne.target.position.copy(ziel);
     const k = this.kamera.position;
@@ -253,6 +259,7 @@ class Spiel {
   }
   // ---------- Verkehrsregeln und Polizei ----------
   verkehrsRegeln(dt) {
+    if (this.film) return; // während der Film läuft, fängt die Polizei niemanden
     const pos = this.imAuto ? this.auto : this.p, R = this.regel, P = CFG.polizei;
     this.polizei.merke(pos.x, pos.z); this.ampeln.update(this.zeit);
     R.t -= dt;
@@ -263,9 +270,10 @@ class Spiel {
     const geschuetzt = (this.schutzBis && Date.now() < this.schutzBis) || this.stand.gefaengnis;
     if (this.imAuto && !geschuetzt) {
       const kmh = Math.round(Math.abs(this.auto.v) * 3.6); $('tempo').textContent = kmh; $('limit').textContent = R.limit;
-      $('tempo-chip').classList.toggle('zu-schnell', kmh > R.limit + P.toleranz);
+      const ohneLimit = CFG.regeln?.tempolimit === false; $('tempo-chip').classList.toggle('ohne-limit', ohneLimit);
+      $('tempo-chip').classList.toggle('zu-schnell', !ohneLimit && kmh > R.limit + P.toleranz);
       if (kmh > R.limit + P.toleranz) { R.schnell += dt; R.maxKmh = Math.max(R.maxKmh, kmh); R.maxLimit = R.limit; } else { R.schnell = Math.max(0, R.schnell - dt); if (R.schnell === 0) R.maxKmh = 0; }
-      if (R.schnell > P.sekundenZuSchnell && this.polizei.start({ art: 'schnell', kmh: R.maxKmh, limit: R.maxLimit })) this.polizeiKommt();
+      if (CFG.regeln?.tempolimit !== false && R.schnell > P.sekundenZuSchnell && this.polizei.start({ art: 'schnell', kmh: R.maxKmh, limit: R.maxLimit })) this.polizeiKommt();
       if (this.ampeln.rotGefahren(this.auto.x, this.auto.z, this.auto.v, this.zeit) && this.polizei.start({ art: 'rot' })) this.polizeiKommt();
     }
     const r = this.polizei.update(dt, this.zeit, pos, this.imAuto, this.imAuto ? this.auto.v : this.p.tempo || 0);
@@ -382,14 +390,14 @@ class Spiel {
   verkehrBauen() {
     const nodes = CFG.stadt.graph.nodes; this.npc = [];
     const farben = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#ecf0f1', '#9b59b6', '#e67e22', '#1abc9c', '#34495e'], arten = ['kleinwagen', 'limousine', 'suv', 'bus', 'cabrio'];
-    const anz = this.schoen ? 14 : 8, fuss = this.schoen ? 16 : 8;
+    const anz = this.schoen ? 14 : 8, fuss = this.schoen ? 30 : 16; // mehr Menschen auf dem Trottoir (Bauauftrag 3)
     for (let i = 0; i < anz + fuss; i++) {
       const auto = i < anz; let a = (Math.random() * nodes.length) | 0; for (let k = 0; k < 30 && this.navi.adj[a].length < 2; k++) a = (Math.random() * nodes.length) | 0;
       let obj, fig = null;
       if (auto) obj = autoModell(arten[i % arten.length], farben[i % farben.length]);
       else { fig = figur({ shirt: ['#4a4f3a', '#b98a86', '#3a3f48', '#7a5a3e', '#5c6b73', '#2e2e30', '#8c7b6a', '#6e2f2f'][i % 8], hose: ['#2b3140', '#3d4a5c', '#4a3f35', '#1f2228'][i % 4], haare: ['#2b1d14', '#d4a056', '#5a3825', '#111'][i % 4], haut: ['#d9a27a', '#f1c27d', '#8d5524', '#e0ac84'][i % 4] }); obj = fig.group; }
       this.welt.add(obj);
-      const n = { obj, auto, fig, von: a, nach: this.navi.adj[a][0]?.[0] ?? a, t: Math.random(), v: auto ? 6 + Math.random() * 3 : 1.2 + Math.random() * 0.4, seite: (i % 2 ? 1 : -1) * 0.4 };
+      const n = { obj, auto, fig, von: a, nach: this.navi.adj[a][0]?.[0] ?? a, t: Math.random(), v: auto ? 6 + Math.random() * 3 : 1.2 + Math.random() * 0.4, seite: (i % 2 ? 1 : -1) * (auto ? 0.4 : 3.1 + Math.random() * 0.6) };
       this.npc.push(n);
     }
   }
@@ -397,8 +405,9 @@ class Spiel {
     const nodes = CFG.stadt.graph.nodes; const ich = this.imAuto ? this.auto : this.p;
     for (const n of this.npc) {
       const [ax, az] = nodes[n.von], [bx, bz] = nodes[n.nach]; const L = Math.hypot(bx - ax, bz - az) || 0.01;
-      const dx = (bx - ax) / L, dz = (bz - az) / L; const off = n.auto ? 1.6 : n.seite;
-      const x = ax + dx * n.t * L - dz * off, z = az + dz * n.t * L + dx * off;
+      const dx = (bx - ax) / L, dz = (bz - az) / L; let off = n.auto ? 1.6 : n.seite;
+      let x = ax + dx * n.t * L - dz * off, z = az + dz * n.t * L + dx * off;
+      if (!n.auto && !this.stadt.frei(x, z)) { off = Math.sign(off) * 1.2; x = ax + dx * n.t * L - dz * off; z = az + dz * n.t * L + dx * off; } // schmale Gasse: nicht in die Hauswand
       // anhalten, wenn jemand vorne steht
       let stop = false; const vx = x + dx * (n.auto ? 5 : 1.5), vz = z + dz * (n.auto ? 5 : 1.5);
       if (this.wo === 'welt' && Math.hypot(vx - ich.x, vz - ich.z) < (n.auto ? 4.5 : 1.4)) stop = true;
@@ -435,6 +444,10 @@ class Spiel {
     tap('k-tasche', () => this.tasche());
     tap('k-einst', () => this.einstellungen());
     tap('k-befreien', () => this.befreien());
+    tap('k-handy', () => this.handy?.oeffnen());
+    tap('k-streiten', () => this.streiten?.());
+    tap('leise-knopf', () => { this.leise = !this.leise; this.leiseAnzeigen(); });
+    $('minikarte').addEventListener('click', () => { entsperren(); SFX.klick(); this.gpsOeffnen(); });
     tap('k-raus', () => this.raus());
     tap('k-springen', () => this.springen());
     tap('k-auto', () => this.autoKnopf());
@@ -444,7 +457,40 @@ class Spiel {
     $('karte-zu').addEventListener('click', () => this.karte.schliesse());
     $('panel').addEventListener('pointerdown', e => e.stopPropagation());
   }
-  springen() { if (this.wo === 'welt' && this.imAuto) { SFX.hupe(); return; } if (this.p.y <= 0.001) { this.p.vy = 9; SFX.sprung(); } } // Ryans Wunsch: höher springen (gut 2 m), nie bestraft
+  // ---------- Mini-Karte oben rechts (Bauauftrag 3): dreht mit, Ich in der Mitte, Läden, Route, Freunde ----------
+  minikarteBild() {
+    if (this.miniBild) return this.miniBild; const d = CFG.stadt, [x0, z0, x1, z1] = d.bounds;
+    const S = Math.min(1.4, 4096 / Math.max(x1 - x0, z1 - z0)); const c = document.createElement('canvas'); c.width = Math.ceil((x1 - x0) * S); c.height = Math.ceil((z1 - z0) * S); const g = c.getContext('2d');
+    const P = (x, z) => [(x - x0) * S, (z - z0) * S];
+    g.fillStyle = '#e8e4d8'; g.fillRect(0, 0, c.width, c.height);
+    const poly = (p, f) => { g.beginPath(); p.forEach(([x, z], i) => { const [a, b] = P(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); g.fillStyle = f; g.fill(); };
+    for (const w of d.green || []) poly(w.p, '#b5dc9c'); for (const w of d.water || []) poly(w.p, '#7fbfe8'); for (const b of d.buildings || []) poly(b.p, b.shop ? '#f6c98f' : '#c9c0b1');
+    g.lineCap = g.lineJoin = 'round';
+    for (const pass of [0, 1]) for (const r of d.roads || []) { g.beginPath(); r.p.forEach(([x, z], i) => { const [a, b] = P(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.strokeStyle = pass ? '#ffffff' : '#9a9286'; g.lineWidth = Math.max(1.5, (r.w || 6) * S * (pass ? 0.75 : 1.05)); g.stroke(); }
+    if (d.platz) { const [a, b] = P(d.platz.x, d.platz.z); g.beginPath(); g.arc(a, b, d.platz.r * S, 0, 7); g.fillStyle = '#ffe08a'; g.fill(); }
+    return (this.miniBild = { c, S, x0, z0 });
+  }
+  minikarteZeichnen() {
+    const cv = $('minikarte'); if (!cv || cv.hidden && this.wo !== 'welt') return; const g = cv.getContext('2d'), W = cv.width, H = cv.height; const M = this.minikarteBild();
+    const ich = this.imAuto ? this.auto : this.p; const zoom = this.imAuto ? 0.9 : 1.6; const blick = this.kam.yaw; // Kamera-Richtung nach oben
+    g.save(); g.clearRect(0, 0, W, H); g.beginPath(); g.arc(W / 2, H / 2, W / 2, 0, 7); g.clip(); g.fillStyle = '#d8d2c4'; g.fillRect(0, 0, W, H);
+    g.translate(W / 2, H / 2); g.rotate(Math.PI + blick); g.scale(zoom, zoom);
+    g.drawImage(M.c, -(ich.x - M.x0) * M.S, -(ich.z - M.z0) * M.S);
+    const P = (x, z) => [(x - ich.x) * M.S, (z - ich.z) * M.S];
+    if (this.navi?.route) { g.beginPath(); this.navi.route.forEach(([x, z], i) => { const [a, b] = P(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.strokeStyle = '#2ecc71'; g.lineWidth = 6 / zoom; g.lineCap = 'round'; g.stroke(); }
+    g.restore();
+    // Läden und Freunde (aufrecht)
+    const dreh = (x, z) => { const dx = (x - ich.x) * M.S * zoom, dz = (z - ich.z) * M.S * zoom, w = Math.PI + blick; return [W / 2 + dx * Math.cos(w) - dz * Math.sin(w), H / 2 + dx * Math.sin(w) + dz * Math.cos(w)]; };
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '26px sans-serif';
+    for (const o of this.orte) { if (o.def.versteckt && !this.doppelSichtbar) continue; const [a, b] = dreh(o.x, o.z); if (Math.hypot(a - W / 2, b - H / 2) > W / 2 - 14) continue; g.beginPath(); g.arc(a, b, 15, 0, 7); g.fillStyle = 'rgba(255,255,255,.92)'; g.fill(); g.fillStyle = '#000'; g.fillText(o.def.icon, a, b + 1); }
+    for (const [, f] of this.freunde) { const dd = f.daten; if (!dd || dd.ort !== 'welt') continue; const [a, b] = dreh(dd.x, dd.z); if (Math.hypot(a - W / 2, b - H / 2) > W / 2 - 8) continue; g.beginPath(); g.arc(a, b, 9, 0, 7); g.fillStyle = f.farbe || '#3498db'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); }
+    if (this.polizei?.aktiv?.()) { g.fillStyle = 'rgba(220,40,40,.25)'; g.fillRect(0, 0, W, H); }
+    // Ich: Pfeil in der Mitte
+    g.save(); g.translate(W / 2, H / 2); g.rotate(-(this.p.rot - blick)); g.beginPath(); g.moveTo(0, -20); g.lineTo(13, 14); g.lineTo(0, 7); g.lineTo(-13, 14); g.closePath(); g.fillStyle = this.sp.farbe || '#e74c3c'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); g.restore();
+  }
+  streiten() { if (!CFG.streit || this.film) return; schliessePanel(); this.streitFilm.start(); }
+  leiseAnzeigen() { const b = $('leise-knopf'); b.classList.toggle('an', !!this.leise); $('leise-text').textContent = this.leise ? t('leise_an') : t('leise_aus'); }
+  springen() { if (this.wo === 'welt' && this.imAuto) { SFX.hupe(); return; } if (this.p.y <= 0.001) { const h = this.wo === 'innen' ? Math.min(1.6, CFG.bewegung.sprungHoehe) : CFG.bewegung.sprungHoehe; this.p.vy = Math.sqrt(2 * 18 * h); SFX.sprung(); } } // Ryans Wunsch: noch höher springen (config/bewegung.json), nie bestraft
   autoKnopf() {
     if (this.wo !== 'welt') return;
     if (this.imAuto) this.aussteigen();
@@ -497,7 +543,7 @@ class Spiel {
       if (ziel) { schliessePanel(); if (this.wo !== 'welt') { sprechblase(text); return; } this.navigiere(ziel); sprechblase(text, 7000); }
     };
     const frage = async (text) => {
-      if (!text || laeuft) return; laeuft = true; antwort().textContent = '🤔 ' + t('rayan_denkt'); inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text;
+      if (!text || laeuft) return; if (this.falscherSatz?.(text)) return; laeuft = true; antwort().textContent = '🤔 ' + t('rayan_denkt'); inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text;
       try {
         if (!kiBereit()) throw new Error('aus');
         const a = await kiFrage(text, this.sp.name); antwort().textContent = a.text;
@@ -613,13 +659,22 @@ class Spiel {
   raus() {
     if (this.wo !== 'innen') return;
     const g = this.stand.gefaengnis; if (g && !g.geflohen) { toast('🔒 ' + t('noch_im_gefaengnis'), 2500); return; }
-    schliessePanel(); const warPolizei = this.innenOrt?.id === 'polizei';
+    schliessePanel(); const warPolizei = this.innenOrt?.id === 'polizei'; const geklaut = this.innenOrt?.id === 'supermarkt' && this.korb.length;
     this.welt.add(this.fig.group); if (this.begleiter) this.welt.add(this.begleiter.obj);
     const a = this.aussenPos; let { x, z } = a; if (!this.stadt.frei(x, z)) ({ x, z } = this.freierPlatz(x, z));
     this.p.x = x; this.p.z = z; this.p.rot = a.rot; this.kam.yaw = a.rot; this.kam.dist = 9; this.wo = 'welt'; this.innen = null;
     if (this.begleiter) this.begleiter.obj.position.set(x + 1, 0, z);
     SFX.tuer(); this.hudAktualisieren(); this.speichern();
     if (warPolizei && g?.geflohen) this.fluchtGeschafft();
+    if (geklaut) { const n = this.korb.length; this.korb = []; this.korbAnzeigen(); sprechblase('🚨 ' + t('nicht_bezahlt', { n }), 5000); setTimeout(() => this.regelGebrochen(4, true), 1200); }
+  }
+  // ---------- Supermarkt: Korb + Kasse (Regel 4) ----------
+  inDenKorb(a) { this.korb.push(a); SFX.klick(); toast('🧺 ' + t('im_korb', { x: tn(a.name) }), 1800); if (this.korb.length === 1) sprechblase('🧺 ' + t('korb_tipp'), 6000); this.korbAnzeigen(); }
+  korbAnzeigen() { const n = this.korb.length, sum = this.korb.reduce((x, a) => x + a.preis, 0); $('korb-chip').hidden = !n; $('korb-text').textContent = n ? `${n} · ${geld(sum)}` : ''; }
+  bezahlen() {
+    const st = this.stand, sum = this.korb.reduce((x, a) => x + a.preis, 0); if (!this.korb.length) { toast('🧺 ' + t('korb_leer'), 2000); return; }
+    if (st.geld < sum) { SFX.fehler(); sprich('nicht_genug'); toast(t('nicht_genug', { x: geld(st.geld) }), 3200); return; }
+    st.geld -= sum; const n = this.korb.length; this.korb = []; this.korbAnzeigen(); SFX.kauf(); toast('✅ ' + t('bezahlt', { n, x: geld(sum) }), 3000); sprich(null, t('bezahlt', { n, x: geld(sum) })); this.hudAktualisieren(); this.speichern();
   }
   hausKaufen(o) {
     const st = this.stand, preis = o.def.preis;
@@ -631,6 +686,7 @@ class Spiel {
   }
   kaufen(a, rabatt = null) {
     const st = this.stand;
+    if (this.innenOrt?.id === 'supermarkt' && a.typ === 'essen' && !a.ausKorb) { this.inDenKorb(a); return; }
     if ((a.typ === 'auto' && st.autos.some(x => x.id === a.id)) || (a.typ === 'kleid' && st.kleiderBesitz.includes(a.id))) { if (a.typ === 'kleid') this.anziehen(a, true); toast('✅ ' + t('gekauft_schon')); return; }
     if (st.geld < a.preis) { SFX.fehler(); sprich('nicht_genug'); toast(t('nicht_genug', { x: geld(st.geld) }), 3200); return; }
     // Lernen im Laden: zuerst ein Wort zum Laden → Rabatt (überspringen geht immer)
@@ -674,11 +730,12 @@ class Spiel {
       if (this.geschichte?.aktion) a = this.geschichte.aktion(pos) || a;
     } else if (this.innen) {
       const pkt = this.innen.naechsterPunkt(this.p.x, this.p.z);
-      if (pkt?.artikel) { const ar = pkt.artikel; const hat = (ar.typ === 'auto' && st.autos.some(x => x.id === ar.id)) || (ar.typ === 'kleid' && st.kleiderBesitz.includes(ar.id)); a = { text: hat ? `✅ ${tn(ar.name)}` : `🛒 ${t('kaufen')}: ${tn(ar.name)} · ${geld(ar.preis)}`, f: () => this.kaufen(ar) }; }
+      if (pkt?.artikel) { const ar = pkt.artikel; const hat = (ar.typ === 'auto' && st.autos.some(x => x.id === ar.id)) || (ar.typ === 'kleid' && st.kleiderBesitz.includes(ar.id)); a = { text: hat ? `✅ ${tn(ar.name)}` : (this.innenOrt?.id === 'supermarkt' && ar.typ === 'essen') ? `🧺 ${t('in_den_korb')}: ${tn(ar.name)} · ${geld(ar.preis)}` : `🛒 ${t('kaufen')}: ${tn(ar.name)} · ${geld(ar.preis)}`, f: () => this.kaufen(ar) }; }
       else if (pkt?.bank) a = { text: '🏦 ' + t('bank_oeffnen'), f: () => bankPanel(st, CFG.bank, () => this.hudAktualisieren()) };
+      else if (pkt?.kasse && this.innenOrt?.id === 'supermarkt') a = { text: '💳 ' + t('an_kasse_bezahlen', { x: geld(this.korb.reduce((x, a) => x + a.preis, 0)) }), f: () => this.bezahlen() };
       else if (pkt?.anzeige) a = { text: '📝 ' + t('anzeige_knopf'), f: () => this.anzeigePanel() };
-      else if (pkt?.gefangener && !st.gefaengnis) a = { text: '🔓 ' + t('gefangenen_befreien'), f: () => this.regelGebrochen(4, true) };
-      else if (pkt?.zellenTuer && st.gefaengnis && !st.gefaengnis.geflohen) a = this.innen.wacheSchlaeft ? { text: '🤫 ' + t('hinausschleichen'), f: () => this.hinausschleichen() } : { text: '🔒 ' + t('zelle_zu'), f: () => toast('🔒 ' + t('noch_im_gefaengnis'), 2500) };
+      else if (pkt?.gefangener && !st.gefaengnis) { const pp = this.gefangenerPartner(); a = { text: '🔓 ' + (pp ? t('partner_leise_befreien', { name: this.spielerName(pp) }) : t('gefangenen_leise_befreien')), f: () => this.gefangenenBefreien(pkt.gefangener, pp) }; }
+      else if (pkt?.zellenTuer && st.gefaengnis && !st.gefaengnis.geflohen) a = { text: '🔒 ' + t('zelle_knopf'), f: () => this.zellePanel() };
       else if (pkt?.schlafen) a = { text: '😴 ' + t('schlafen'), f: () => this.schlafen() };
       else if (pkt?.pizzaJob) a = { text: '🍕 ' + t('pizza_job'), f: () => this.pizzaPanel() };
       else if (pkt?.doppel && this.geschichte) a = this.geschichte.doppelAktion?.() || null;
@@ -709,7 +766,7 @@ class Spiel {
     const e = this.eingabe, p = this.p; const frei = this.wo === 'welt' ? (x, z) => this.stadt.frei(x, z) : (x, z) => this.innen.frei(x, z);
     const fx = Math.sin(this.kam.yaw), fz = Math.cos(this.kam.yaw);
     let mx = fx * e.y - fz * e.x, mz = fz * e.y + fx * e.x; // vorwärts + rechts (relativ zur Kamera)
-    const l = Math.hypot(mx, mz); const tempo = Math.min(1, l) * (this.wo === 'welt' ? 6 : 4);
+    const l = Math.hypot(mx, mz); const leise = this.leise && this.wo === 'innen'; const tempo = Math.min(1, l) * (leise ? 2 : this.wo === 'welt' ? CFG.bewegung.laufen : CFG.bewegung.laufenInnen);
     if (l > 0.05) {
       mx /= l; mz /= l; const nx = p.x + mx * tempo * dt, nz = p.z + mz * tempo * dt; const R = 0.35;
       const ok = (x, z) => frei(x + R, z) && frei(x - R, z) && frei(x, z + R) && frei(x, z - R);
@@ -736,7 +793,7 @@ class Spiel {
         if (Math.abs(a.v) < 1) { a.steck = (a.steck || 0) + dt; if (a.steck > 0.8) { a.steck = 0; this.aufRouteSetzen(a); } } else a.steck = 0; } }
     }
     const max = (CFG.polizei?.hoechstTempoKmh || 100) / 3.6, rueck = -5;
-    if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : 8) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
+    if (gas > 0.05) a.v += gas * (a.v < 0 ? 14 : CFG.bewegung.autoBeschleunigung * (a.v > 40 ? 0.7 : 1)) * dt; else if (gas < -0.05) a.v += gas * (a.v > 0 ? 14 : 4) * dt; else a.v *= Math.max(0, 1 - 1.6 * dt);
     a.v = THREE.MathUtils.clamp(a.v, rueck, max);
     const lenkKraft = Math.min(1, Math.abs(a.v) / 4) * Math.sign(a.v);
     a.lenk = lerp(a.lenk, lenk, Math.min(1, dt * 8)); a.rot -= a.lenk * 1.5 * lenkKraft * dt;
@@ -785,6 +842,7 @@ class Spiel {
   // ---------- Mehrspieler ----------
   netzDaten(von, d) {
     if (d.typ === 'geschichte') { this.geschichte?.netz(von, d); return; }
+    if (d.typ === 'befreit') { if (d.an === this.sp.id) { const vs = CFG.spieler.spieler.find(x => x.id === von); const n = vs ? this.spielerName(vs) : von; if (this.geschichte?.s?.schritt === 'gefaengnis') this.geschichte.s = { ...this.geschichte.s, schritt: 'frei', fertig: true }; this.freilassen('🎉 ' + t(d.wie === 'leise' ? 'du_leise_befreit' : 'du_befreit', { name: n })); } return; }
     const s = CFG.spieler.spieler.find(x => x.id === von); if (!s) return;
     let f = this.freunde.get(von);
     if (!f) { const fig = figur({ shirt: s.jacke || s.farbe, haare: s.haare, haut: s.haut }); fig.schild = this.namensSchild(fig.group, d.name || s.name, s.farbe); this.welt.add(fig.group); f = { fig, name: s.name, farbe: s.farbe, auto: null, autoKey: '' }; this.freunde.set(von, f); sprich('freund_da'); toast('👋 ' + t('freund_online', { name: s.name })); }
@@ -814,9 +872,9 @@ class Spiel {
     const echt = Math.min(0.25, this.uhr.getDelta()); const st = this.stand;
     // feste Teilschritte: auch bei wenig Bildern pro Sekunde läuft das Spiel gleich schnell
     const schritte = Math.max(1, Math.ceil(echt / 0.034)); const dt = echt / schritte; this.zeit += echt;
-    if (!document.hidden) { st.spielzeit += echt; st.tageszeit = (st.tageszeit + echt * 24 / (20 * 60)) % 24; }
+    if (!document.hidden) { st.spielzeit += echt; if (!st.gefaengnis) st.tageszeit = (st.tageszeit + echt * 12 / ((st.tageszeit >= 6 && st.tageszeit < 18 ? CFG.bewegung.tagMinuten : CFG.bewegung.nachtMinuten) * 60)) % 24; }
     this.eingabe.frame();
-    const blockiert = panelOffen() || !$('karte').hidden;
+    const blockiert = panelOffen() || !$('karte').hidden || !!this.film;
     if (blockiert) { this.eingabe.x = this.eingabe.y = 0; }
     // Tastatur-Kürzel
     const e = this.eingabe;
@@ -850,11 +908,14 @@ class Spiel {
       motorTon(false, 0); if (this.wo === 'innen') { this.innen.update(echt, this.zeit, this.kamera); this.polizeistationUpdate(); }
     }
     this.gefaengnisUpdate(echt);
-    if (reifen(st)) { sprich('fertig'); toast('🏦 ' + t('bereit'), 1500); }
+    { const inPol = this.wo === 'innen' && this.innenOrt?.id === 'polizei'; const lb = $('leise-knopf'); if (lb.hidden === inPol) { lb.hidden = !inPol; if (!inPol) this.leise = false; this.leiseAnzeigen(); } }
+    { const sk = $('k-streiten'); const zeigen = !!CFG.streit && !this.film && ((this.stand.gefaengnis && !this.stand.gefaengnis.geflohen) || this.polizei.aktiv?.()); if (sk.hidden === zeigen) sk.hidden = !zeigen; }
+    if ((this.miniT = (this.miniT || 0) + echt) > 0.2 && this.wo === 'welt') { this.miniT = 0; this.minikarteZeichnen(); } $('minikarte').hidden = this.wo !== 'welt';
+    { const aus = reifen(st, CFG.bank); if (aus) { SFX.muenze(); sprich(null, t('bank_ausgezahlt', { x: geld(aus) })); toast('🏦 ' + t('bank_ausgezahlt', { x: geld(aus) }), 4000); this.hudAktualisieren(); this.speichern(); } }
     if ((this.hudT = (this.hudT || 0) + echt) > 0.25) { this.hudT = 0; this.hudAktualisieren(); this.aktionBestimmen(); const h = Math.floor(st.tageszeit), m = Math.floor((st.tageszeit - h) * 60); $('uhr').textContent = `${h}:${String(m).padStart(2, '0')}`; }
     // Netz: Position senden
     if ((this.netzT = (this.netzT || 0) + echt) > 0.12 && this.netz.verbunden().length) { this.netzT = 0; const k = st.kleider; const kat = CFG.laeden.laeden.flatMap(l => l.artikel); const fa = id => kat.find(a => a.id === id);
-      this.netz.senden({ io: this.wo === 'innen' ? this.innenOrt?.id : null, name: this.spielerName(this.sp), mb: st.moebel.slice(0, 20), x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
+      this.netz.senden({ gf: !!(st.gefaengnis && !st.gefaengnis.geflohen), io: this.wo === 'innen' ? this.innenOrt?.id : null, name: this.spielerName(this.sp), mb: st.moebel.slice(0, 20), x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
         kl: { shirt: k.shirt ? (fa(k.shirt)?.farbe || k.shirt) : (this.sp.jacke || this.sp.farbe), hose: k.hose ? (fa(k.hose)?.farbe || k.hose) : '#22262e', hut: k.hut ? (fa(k.hut)?.art || k.hut) : null, hutFarbe: k.hutFarbe, brille: k.brille } }); }
     this.kameraUpdate(echt);
     this.renderer.render(this.wo === 'welt' ? this.welt : this.innen.scene, this.kamera);

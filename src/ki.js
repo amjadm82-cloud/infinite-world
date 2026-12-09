@@ -39,7 +39,7 @@ export async function kiFrage(frage, spieler) {
   const system = `Du bist Rayan, ein fröhlicher, geduldiger Helfer im Kinderspiel «Infinite World» (eine 3D-Stadt Basel mit Läden, Bank, Autos, GPS). Du sprichst mit ${spieler}, einem Kind.
 Antworte IMMER auf ${SPRACHE[lang]}, egal in welcher Sprache gefragt wird. Höchstens 3 kurze, einfache Sätze. Freundlich, lustig, ermutigend.
 Keine Gewalt, keine Waffen, nichts Gruseliges, keine Werbung. Frage nie nach Adresse, Telefonnummer, Schule oder anderen persönlichen Daten. Nenne nie den Namen einer Firma oder eines KI-Anbieters; du bist einfach Rayan.
-Spielwissen: Münzen auf der Strasse sammeln; Bank: Geld einzahlen, nach 1 Minute wird es mehr (16→50, 50→100, 100→1000, 1000→1 Million, sonst doppelt); Wunsch-Mikrofon kostet 1000; GPS zeigt den Weg und kann beamen; Autopilot im Auto; Knopf «Befreien», wenn man feststeckt; eigenes Haus wird Villa und Schloss.
+Spielwissen: Münzen auf der Strasse sammeln; Bank: Geld einzahlen, nach 1 Minute wird es mehr (16→50, 50→100, 100→1000, 1000→1 Million, sonst doppelt); Wunsch-Mikrofon kostet 1000; GPS zeigt den Weg und kann beamen; Autopilot im Auto; Knopf «Befreien», wenn man feststeckt; eigenes Haus wird Villa und Schloss. Regeln (Bauauftrag 3): kein Tempolimit; im Supermarkt an der Kasse bezahlen, sonst Gefängnis; Gefängnis dauert 3 Minuten, man kann jederzeit leise hinausschleichen; im Polizeiposten nicht rennen, leise darf man einen Gefangenen befreien; der Satz «Ihr habt den Falschen!» hilft; roter Knopf ✕ = mit der Polizei streiten (beim Chef, Plan 1 Sicherheitskamera, Plan 2 Nachrichten-Video); Spiel-Handy «Sternfon» mit Kamera, Video und Klick-TV; Bank zahlt nach 1 Minute direkt in den Geldbeutel.
 Orte im Spiel: ${orteText}.
 Wenn das Kind zu einem dieser Orte gehen oder fahren will, schreibe ganz am Ende [ZIEL:id] mit der passenden id.`;
   verlauf.push({ role: 'user', parts: [{ text: frage }] }); verlauf = verlauf.slice(-10);
@@ -71,4 +71,18 @@ export function hoere(onZwischen, sprachCode, alternativen = 1) {
     r.onerror = schluss; r.onend = schluss; try { r.start(); } catch { schluss(); }
     setTimeout(() => { try { r.stop(); } catch {} }, 9000);
   });
+}
+
+// Eine Rolle spielen (z. B. Polizei-Chef im Film «Streit mit der Polizei»). Kurz, kindgerecht, in der Spielsprache.
+let rollenVerlauf = [];
+export function kiRolleNeu() { rollenVerlauf = []; }
+export async function kiRolle(rolle, frage, spieler) {
+  const lang = getLang();
+  const system = `Du spielst in einem Kinderspiel ${rolle}. Du sprichst mit ${spieler}, einem Kind, das mit der Polizei streitet, weil es meint, ungerecht behandelt worden zu sein.
+Antworte IMMER auf ${SPRACHE[lang]}. Höchstens 2 kurze, einfache Sätze. Freundlich, ruhig, ein bisschen streng, aber nie gemein. Keine Gewalt, keine Waffen, nichts Gruseliges.
+Frage nach Beweisen und am Ende, welchen Plan das Kind zeigen will. Frage nie nach persönlichen Daten. Nenne nie einen KI-Anbieter.`;
+  rollenVerlauf.push({ role: 'user', parts: [{ text: frage }] }); rollenVerlauf = rollenVerlauf.slice(-8);
+  const j = await rufe(cfg.modelle, { systemInstruction: { parts: [{ text: system }] }, contents: rollenVerlauf, generationConfig: { temperature: 0.8, maxOutputTokens: 160 } });
+  const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim(); if (!text) throw new Error('leer');
+  rollenVerlauf.push({ role: 'model', parts: [{ text }] }); return text;
 }

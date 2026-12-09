@@ -157,8 +157,8 @@ export class Stadt {
       for (let i = 0; i < P.length; i++) {
         const a = P[i], c = P[(i + 1) % P.length]; const L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.01) continue;
         const out = [(c[1] - a[1]) / L, 0, -(c[0] - a[0]) / L]; const u2 = u + L / 3;
-        unten[st].quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], eg, c[1]], [a[0], eg, a[1]], [u, 0], [u2, 0], [u2, 1], [u, 1], out);
-        if (h > eg) { const vt = (h - eg) / 3.2; oben[st].quad([a[0], eg, a[1]], [c[0], eg, c[1]], [c[0], h, c[1]], [a[0], h, a[1]], [u, 0], [u2, 0], [u2, vt], [u, vt], out); }
+        unten[st].quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], eg, c[1]], [a[0], eg, a[1]], [u2, 0], [u, 0], [u, 1], [u2, 1], out); // u läuft von rechts nach links: Schrift von aussen lesbar (nicht gespiegelt)
+        if (h > eg) { const vt = (h - eg) / 3.2; oben[st].quad([a[0], eg, a[1]], [c[0], eg, c[1]], [c[0], h, c[1]], [a[0], h, a[1]], [u2, 0], [u, 0], [u, vt], [u2, vt], out); }
         u = Math.round(u2);
       }
       // Dach

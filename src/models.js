@@ -202,7 +202,7 @@ const AUTO = {
 export function auto(art = 'kleinwagen', farbe = '#e74c3c') {
   const d = AUTO[art] || AUTO.kleinwagen;
   const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
-  const lack = mat(farbe, { r: 0.3, m: 0.4 }), glas = mat('#22303f', { r: 0.1, m: 0.6 }), chrom = mat('#cfd6dd', { r: 0.2, m: 0.9 }), schwarz = mat('#1a1a1a');
+  const lack = mat(farbe, { r: 0.16, m: 0.55 }) /* glänzender Lack (Bauauftrag 3) */, glas = mat('#22303f', { r: 0.1, m: 0.6 }), chrom = mat('#cfd6dd', { r: 0.2, m: 0.9 }), schwarz = mat('#1a1a1a');
   const y0 = d.rad + 0.05;
   B(lack, d.W, d.H, d.L, 0, y0 + d.H / 2, 0, body);
   // abgerundete Kanten-Andeutung

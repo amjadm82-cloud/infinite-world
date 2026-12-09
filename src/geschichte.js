@@ -98,7 +98,7 @@ export class Geschichte {
     if (!this.g.navi.route && Date.now() - (this.routeT || 0) > 3000) { this.routeT = Date.now(); this.g.navigiere('doppelgaenger'); }
     if (Date.now() - s.start < 6000 || $('panel').hidden === false) return;
     const tempo = this.g.imAuto ? Math.abs(this.g.auto.v) : (this.g.p.tempo || 0);
-    if (tempo < 0.6) { const jetzt = performance.now(); this.stehT += Math.min(0.5, (jetzt - (this.stehZuletzt || jetzt)) / 1000); this.stehZuletzt = jetzt; if (this.stehT > 2.5 && !this.gewarnt) { this.gewarnt = true; sag('⚠️ ' + t('g_nicht_anhalten'), 3000); } if (this.stehT > 6) this.erwischt(); }
+    if (tempo < 0.6) { const jetzt = performance.now(); this.stehT += Math.min(1.5, (jetzt - (this.stehZuletzt || jetzt)) / 1000); this.stehZuletzt = jetzt; if (this.stehT > 2.5 && !this.gewarnt) { this.gewarnt = true; sag('⚠️ ' + t('g_nicht_anhalten'), 3000); } if (this.stehT > 6) this.erwischt(); }
     else { this.stehT = 0; this.gewarnt = false; this.stehZuletzt = 0; }
   }
   erwischt() {
@@ -123,7 +123,7 @@ export class Geschichte {
     if (d.was === 'hilfe') { sag('📢 ' + t('g_partner_hilfe', { name: this.g.spielerName(this.CFG.spieler.spieler.find(x => x.id === von)) }), 9000); this.g.navigiere('polizei'); }
     else if (d.was === 'geld') { s.geld += d.betrag; this.g.hudAktualisieren(); toast(`🪙 +${d.betrag}`); }
     else if (d.was === 'gefaengnis') { this.s = { schritt: 'gefaengnis' }; this.g.insGefaengnis({ art: 'regel', nr: 5 }); }
-    else if (d.was === 'doppel') { if (s.gefaengnis) { s.gefaengnis = null; this.g.innen?.zelleAuf(); this.g.innen?.nacht(0); } this.s = { schritt: 'flucht', start: Date.now() }; this.doppelZeigen(true); sag('👣 ' + t('g_folge'), 7000); }
+    else if (d.was === 'doppel') { if (s.gefaengnis) this.g.freilassen(); this.s = { schritt: 'flucht', start: Date.now() }; this.doppelZeigen(true); sag('👣 ' + t('g_folge'), 7000); }
     else if (d.was === 'frei') { this.s = { schritt: 'frei', fertig: true }; this.doppelZeigen(false); sag('🎉 ' + t('g_fuer_immer_frei'), 8000); }
   }
   // Beim Laden des Spielstands

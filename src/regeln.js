@@ -18,7 +18,7 @@ export function regelnEinbauen(Spiel, CFG) {
   P.regelnPanel = function () {
     const inhalt = el('div', {}, el('div', { class: 'info-zeile', style: 'font-size:18px' }, t('regeln_info')),
       el('ol', { class: 'regel-liste' }, ...R().regeln.map(r => el('li', {}, el('span', { class: 'regel-icon' }, r.icon), ' ', tn(r.text)))),
-      el('div', { class: 'info-zeile gruen-text' }, '🦘 ' + tn(R().extra.springen)), el('div', { class: 'info-zeile gruen-text' }, '🏠 ' + tn(R().extra.zuhause)),
+      el('div', { class: 'info-zeile gruen-text' }, '🦘 ' + tn(R().extra.springen)), el('div', { class: 'info-zeile gruen-text' }, '🏠 ' + tn(R().extra.zuhause)), ...(R().extra.tempo ? [el('div', { class: 'info-zeile gruen-text' }, '🏎️ ' + tn(R().extra.tempo))] : []), ...(R().extra.gefaengnis ? [el('div', { class: 'info-zeile' }, '⏳ ' + tn(R().extra.gefaengnis))] : []),
       el('div', { class: 'knopf-reihe' }, knopf('🔊 ' + t('vorlesen'), () => sprich(null, R().regeln.map(r => r.nr + '. ' + tn(r.text)).join(' ')), 'blau')));
     panel('📜 ' + t('regeln_titel'), inhalt);
   };
@@ -40,7 +40,7 @@ export function regelnEinbauen(Spiel, CFG) {
     const min = R().gefaengnisMinuten;
     const text = warum + ' ' + t('ins_gefaengnis', { m: min });
     const inhalt = el('div', {}, el('div', { class: 'polizei-kopf' }, '👮'), el('div', { class: 'info-zeile', style: 'font-size:22px' }, text),
-      el('div', { class: 'knopf-reihe' }, knopf('🚓 ' + t('mitkommen'), () => schliessePanel(), 'blau')));
+      el('div', { class: 'knopf-reihe' }, knopf('🚓 ' + t('mitkommen'), () => schliessePanel(), 'blau'), ...(CFG.streit ? [knopf('✕ ' + t('streiten'), () => { weiter = true; this.polizei.fertig(); schliessePanel(); this.insGefaengnis(grund); setTimeout(() => this.streiten(), 400); }, 'rot')] : [])));
     let weiter = false; const los = () => { if (weiter) return; weiter = true; this.polizei.fertig(); this.insGefaengnis(grund); };
     panel('🚓 ' + t('polizei_titel'), inhalt, los); sprich(null, text);
   };
@@ -70,7 +70,7 @@ export function regelnEinbauen(Spiel, CFG) {
     // Nacht bis kurz vor Schluss, dann geht die Sonne auf
     const morgen = Math.min(1, Math.max(0, 1 - rest / 15000)); st.tageszeit = 23 + morgen * 7.5; if (st.tageszeit >= 24) st.tageszeit -= 24;
     this.innen.nacht(1 - morgen);
-    const schlaf = R().wacheSchlaeftNachSekunden; const drin = (Date.now() - g.start) / 1000;
+    const schlaf = R().fluchtJederzeit ? 0 : R().wacheSchlaeftNachSekunden; const drin = (Date.now() - g.start) / 1000;
     const schlaeft = schlaf > 0 && drin > schlaf && rest > 0; if (schlaeft !== !!this.innen.wacheSchlaeft) { this.innen.wacheSchlaeft = schlaeft; if (schlaeft) sag('💤 ' + t('wache_schlaeft')); }
     if (rest <= 0) this.gefaengnisFrei();
   };
@@ -84,7 +84,7 @@ export function regelnEinbauen(Spiel, CFG) {
 
   // Hinausschleichen am schlafenden Polizisten vorbei (Ryans Wunsch) → man wird gesucht
   P.hinausschleichen = function () {
-    const g = this.stand.gefaengnis; if (!g || !this.innen?.wacheSchlaeft) return;
+    const g = this.stand.gefaengnis; if (!g || (!this.innen?.wacheSchlaeft && !R().fluchtJederzeit)) return;
     this.innen.zelleAuf(); g.geflohen = true; this.innen.wacheSchlaeft = true; SFX.tuer();
     sag('🤫 ' + t('schleichen_los'), 6000); this.speichern();
   };
@@ -164,7 +164,61 @@ export function regelnEinbauen(Spiel, CFG) {
   // ---------- Polizeistation: Schleichen (Regel 3), Gefangene befreien (Regel 4), Anzeige ----------
   P.polizeistationUpdate = function () {
     const i = this.innen; if (!i || this.innenOrt?.id !== 'polizei' || this.stand.gefaengnis || this.besuchErlaubt) return;
-    if (this.p.z < i.sperrZ && this.p.x > i.W / 2 - 5) this.regelGebrochen(3, true);
+    const leise = R().leiseSchleichen; const chip = $('leise-knopf'); if (chip) chip.hidden = false;
+    if (this.p.z < i.sperrZ && this.p.x > i.W / 2 - 5) {
+      if (!leise) { this.regelGebrochen(3, true); return; }
+      const rennt = (this.p.tempo || 0) > (leise.maxTempo || 2.6) || this.p.y > 0.3; const wacheNah = i.wache && Math.hypot(this.p.x - i.wache.group.position.x, this.p.z - i.wache.group.position.z) < 7;
+      if (rennt && wacheNah && !i.wacheSchlaeft) { sag('😲 ' + t('wache_erschrocken'), 4000); this.regelGebrochen(3, true); }
+    }
+  };
+  // ---------- Freilassen («Ihr habt den Falschen!») ----------
+  P.freilassen = function (warum) {
+    const st = this.stand; if (!st.gefaengnis) return false;
+    st.gefaengnis = null; st.tageszeit = 8; this.schutzBis = Date.now() + R().schutzSekunden * 1000;
+    this.innen?.zelleAuf?.(); this.innen?.nacht?.(0); if (this.innen) this.innen.wacheSchlaeft = false;
+    $('gefaengnis-chip').hidden = true; SFX.wunsch?.(); this.speichern();
+    if (warum) sag(warum, 8000);
+    return true;
+  };
+  // Erkennt den Satz (gesprochen oder geschrieben) in DE/EN/AR
+  P.istFalscherSatz = function (text) { return /falsch|verwechs|wrong (one|guy|person|man|kid|boy)|not me|nicht ich|war (es )?nicht|الخطأ|غلط|ليس أنا|مش أنا/i.test(text || ''); };
+  // Gibt true zurück, wenn der Satz etwas bewirkt hat
+  P.falscherSatz = function (text) {
+    if (!this.istFalscherSatz(text)) return false;
+    const st = this.stand;
+    if (st.gefaengnis && !st.gefaengnis.geflohen) {
+      if (this.geschichte?.s?.schritt === 'gefaengnis') { schliessePanel(); this.geschichte.falscherMann(); return true; }
+      schliessePanel(); sag(`🗣️ «${t('g_falscher_satz')}»`, 4000);
+      setTimeout(() => this.freilassen('👮 ' + t('polizist_glaubt_frei')), 2500); return true;
+    }
+    const p = this.gefangenerPartner(); if (p && this.wo === 'innen' && this.innenOrt?.id === 'polizei') { schliessePanel(); this.partnerBefreien(p, 'satz'); return true; }
+    return false;
+  };
+  // Ein Mitspieler sitzt gerade im Gefängnis?
+  P.gefangenerPartner = function () { for (const [id, f] of this.freunde || []) if (f.daten?.gf) return CFG.spieler.spieler.find(s => s.id === id) || { id, name: f.name }; return null; };
+  P.partnerBefreien = function (p, wie) {
+    this.netz.senden({ typ: 'befreit', an: p.id, von: this.sp.id, wie }); SFX.tuer();
+    sag(wie === 'leise' ? '🤫 ' + t('partner_leise_befreit', { name: this.spielerName(p) }) : `🗣️ «${t('g_falscher_satz')}» 👮 ${t('partner_frei', { name: this.spielerName(p) })}`, 8000);
+  };
+  // Leise einen Gefangenen befreien (Bauauftrag 3): Zelle auf, er bedankt sich und geht. Ist ein Mitspieler im Gefängnis, wird er frei.
+  P.gefangenenBefreien = function (z, partner) {
+    const i = this.innen; if (!z || !i) return;
+    if ((this.p.tempo || 0) > (R().leiseSchleichen?.maxTempo || 2.6)) { sag('😲 ' + t('wache_erschrocken'), 4000); this.regelGebrochen(3, true); return; }
+    z.frei(); SFX.tuer();
+    if (partner) { this.partnerBefreien(partner, 'leise'); }
+    else sag('🤫 ' + t('gefangener_danke'), 6000);
+    const f = i.gefangenerFig; if (f) { let k = 0; const ziel = { x: i.W / 2 - 2, z: i.D / 2 - 1.5 }; const weg = setInterval(() => { k++; const gp = f.group.position; const dx = ziel.x - gp.x, dz = ziel.z - gp.z, d = Math.hypot(dx, dz);
+      if (d < 0.6 || k > 200 || this.innen !== i) { clearInterval(weg); i.scene.remove(f.group); return; } gp.x += dx / d * 0.09; gp.z += dz / d * 0.09; f.group.rotation.y = Math.atan2(dx, dz); f.update(0.05, 1.6, false); }, 50); }
+  };
+  // Zelle: Knöpfe (leise hinausschleichen, «Ihr habt den Falschen!», warten)
+  P.zellePanel = function () {
+    const g = this.stand.gefaengnis; if (!g || g.geflohen) return;
+    const inhalt = el('div', {}, el('div', { class: 'polizei-kopf' }, '🔒'), el('div', { class: 'info-zeile', style: 'font-size:20px' }, t('zelle_frage', { z: uhrText(g.bis - Date.now()) })),
+      el('div', { class: 'knopf-reihe' },
+        knopf('🤫 ' + t('hinausschleichen'), () => { schliessePanel(); this.hinausschleichen(); }, 'blau'),
+        knopf('🗣️ ' + t('g_falscher_knopf'), () => { schliessePanel(); this.falscherSatz(t('g_falscher_satz')); }, 'gruen'),
+        knopf('⏳ ' + t('warten'), () => schliessePanel(), '')));
+    panel('🔒 ' + t('gefaengnis_titel'), inhalt);
   };
   P.anzeigePanel = function () {
     const inhalt = el('div', {}, el('div', { class: 'polizei-kopf' }, '👮'), el('div', { class: 'info-zeile', style: 'font-size:22px' }, t('anzeige_frage')),

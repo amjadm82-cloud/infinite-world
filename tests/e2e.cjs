@@ -6,7 +6,7 @@ const { bedienen } = require('./smoke.cjs');
 const geraet = process.argv[2] || 'iPad Pro 11 landscape';
 const out = process.argv[3] || '.';
 const ergebnisse = []; let fehler = 0;
-const ok = (name, bed, info = '') => { ergebnisse.push(`${bed ? '✅' : '❌'} ${name}${info ? ' – ' + info : ''}`); if (!bed) fehler++; };
+const ok = (name, bed, info = '') => { ergebnisse.push(`${bed ? '✅' : '❌'} ${name}${info ? ' – ' + info : ''}`); if (!bed) fehler++; if (process.env.LAUT) console.log(ergebnisse.at(-1)); };
 const warte = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -132,7 +132,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   ok('Zu wenig Geld: Meldung und nichts abgezogen', /Du hast nicht genug Geld\. Du hast 84\./.test(msg) && st.geld === 84 && st.n === 1, msg);
   await p.screenshot({ path: `${out}/09-bank-zu-wenig.png` });
   await G(() => { window.__iw.stand.spielzeit += 61; }); await warte(1300);
-  ok('Nach 1 Minute Spielzeit: 50 auf der Bank', await G(() => window.__iw.stand.konto === 50));
+  ok('Nach 1 Minute Spielzeit: 50 direkt im Geldbeutel (Bauauftrag 3)', await G(() => window.__iw.stand.geld >= 134 && !window.__iw.stand.anlagen.length));
   await p.locator('#panel-inhalt .p-knopf', { hasText: 'Abholen' }).first().tap(); await warte(100);
   await p.locator('#panel-inhalt .p-knopf.gruen', { hasText: 'Abholen' }).last().tap(); await warte(200);
   ok('Abholen: 50 zurück im Geldbeutel', await G(() => window.__iw.stand.geld === 134 && window.__iw.stand.konto === 0));

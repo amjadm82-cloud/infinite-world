@@ -60,6 +60,7 @@ export class Innenraum {
   laden() {
     const def = this.def, W = this.W, D = this.D; const autos = def.id === 'autohaus';
     this.verkaeufer(0, -D / 2 + 2.2);
+    if (def.id === 'supermarkt') { this.punkte.push({ x: 0, z: -D / 2 + 3.3, r: 2.4, kasse: true }); const k = this.schild('💳 ' + t('kasse'), '', '#27ae60', 2.6, 0.7); k.position.set(0, 2.6, -D / 2 + 2.2); this.scene.add(k); }
     const items = def.artikel || []; const sp = autos ? 8 : 3.4;
     const proReihe = Math.max(1, Math.floor((W - 4) / sp)); const reihen = Math.ceil(items.length / proReihe);
     items.forEach((a, i) => {
@@ -152,8 +153,8 @@ export class Innenraum {
     const wache = figur({ shirt: '#1d4ed8', hose: '#1b2638', haare: '#2b1d14', haut: '#d9a27a' }); wache.setKleider({ shirt: '#1d4ed8', hose: '#1b2638', hut: 'kappe', hutFarbe: '#0f1f4d' });
     wache.group.position.set(W / 2 - 2.4, -0.42, -3.1); wache.sitzen(true); const stuhl = artikel({ art: 'stuhl', farbe: '#5d6d7e' }); stuhl.position.set(W / 2 - 2.4, 0, -3.2); sc.add(stuhl); sc.add(wache.group); this.wache = wache; this.block(W / 2 - 2.4, -3.1, 0.8, 0.8);
     this.zzz = this.schild('💤 Zzz', '', '#34495e', 1.4, 0.6); this.zzz.position.set(W / 2 - 2.4, 2.6, -3.1); this.zzz.visible = false; this.zzz.userData.billboard = true; sc.add(this.zzz);
-    // anderer Gefangener in der linken Zelle (Regel 4: nicht befreien)
-    const g = figur({ shirt: '#e67e22', hose: '#e67e22', haare: '#5a3825', haut: '#c68642' }); g.group.position.set(zl[0].cx, 0, -D / 2 + 3.6); sc.add(g.group); this.figuren.push(g);
+    // anderer Gefangener in der linken Zelle (Bauauftrag 3: leise befreien ist erlaubt)
+    const g = figur({ shirt: '#e67e22', hose: '#e67e22', haare: '#5a3825', haut: '#c68642' }); g.group.position.set(zl[0].cx, 0, -D / 2 + 3.6); sc.add(g.group); this.figuren.push(g); this.gefangenerFig = g;
     this.punkte.push({ x: zl[0].cx, z: gz + 1.3, r: 1.6, gefangener: zl[0] });
     if (ctx.zelle) { const z = zl[1]; this.meineZelle = z; this.start = new THREE.Vector3(z.cx, 0, -D / 2 + 3.4); this.startRot = 0; this.punkte.push({ x: z.cx, z: gz - 0.9, r: 1.4, zellenTuer: z }); }
     else this.start = new THREE.Vector3(0, 0, D / 2 - 3);

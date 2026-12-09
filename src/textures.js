@@ -21,12 +21,20 @@ export const FASSADEN = [
   { wand: '#d8c3a5', rahmen: '#6b4f3a', laden: null, dach: 2 },        // beige
   { wand: '#b7c9c4', rahmen: '#ffffff', laden: null, dach: 1 },        // mint
   { wand: '#e8b86d', rahmen: '#ffffff', laden: '#7a3b2e', dach: 0 },   // ocker
-  { wand: '#9fa8b3', rahmen: '#e0e0e0', laden: null, dach: 2, modern: true } // modern grau-glas
+  { wand: '#9fa8b3', rahmen: '#e0e0e0', laden: null, dach: 2, modern: true }, // modern grau-glas
+  { wand: '#9c4a32', rahmen: '#f4efe6', laden: null, dach: 1, backstein: true }, // Backstein rot (Bauauftrag 3: wie Ryans Vorbild)
+  { wand: '#7a3a2a', rahmen: '#e9e2d6', laden: '#2f3b2f', dach: 0, backstein: true }, // Backstein dunkel
+  { wand: '#b06a4a', rahmen: '#ffffff', laden: null, dach: 2, backstein: true } // Backstein hell
 ];
+// Backsteinmauer (Fugen, unterschiedliche Steine)
+function backstein(g, w, h, farbe, r) {
+  g.fillStyle = '#cfc6b8'; g.fillRect(0, 0, w, h); const c = new THREE.Color(farbe);
+  for (let y = 0, z = 0; y < h; y += 12, z++) for (let x = (z % 2) * -13; x < w; x += 26) { const k = 0.82 + r() * 0.3; g.fillStyle = `rgb(${Math.min(255, c.r * 255 * k) | 0},${Math.min(255, c.g * 255 * k) | 0},${Math.min(255, c.b * 255 * k) | 0})`; g.fillRect(x + 1, y + 1, 24, 10); }
+}
 export function fassadenTextur(i, beleuchtet = false) {
   const f = FASSADEN[i], r = rnd(17 + i * 31);
   const [c, g] = cv(256, 256);
-  g.fillStyle = f.wand; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = f.wand; g.fillRect(0, 0, 256, 256); if (f.backstein) backstein(g, 256, 256, f.wand, r);
   noise(g, 256, 256, 900, r, 0.07);
   // Gesims
   g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, 246, 256, 10);
@@ -52,19 +60,26 @@ export function fassadenTextur(i, beleuchtet = false) {
   return tex(c);
 }
 // Erdgeschoss: Schaufenster und Türen
+export const LADEN_SCHRIFT = ['CAFÉ', 'BÄCKEREI', 'MODE', 'BÜCHER', 'BLUMEN', 'SPIELZEUG', 'OBST', 'KIOSK', 'SCHUHE', 'PIZZA'];
 export function erdgeschossTextur(i, beleuchtet = false) {
   const f = FASSADEN[i], r = rnd(99 + i * 7);
   const [c, g] = cv(256, 256);
-  g.fillStyle = f.wand; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 700, r, 0.08);
-  g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 226, 256, 30); // Sockel
-  g.fillStyle = 'rgba(80,60,40,0.9)'; g.fillRect(20, 50, 216, 176);
-  const grd = g.createLinearGradient(0, 60, 0, 220);
-  if (beleuchtet) { grd.addColorStop(0, '#fff2c0'); grd.addColorStop(1, '#f0b860'); } else { grd.addColorStop(0, '#b7d4ea'); grd.addColorStop(1, '#4a6478'); }
-  g.fillStyle = grd; g.fillRect(28, 58, 200, 160);
-  g.fillStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.moveTo(40, 60); g.lineTo(90, 60); g.lineTo(50, 216); g.lineTo(30, 216); g.fill();
-  const markise = ['#b03a2e', '#1f618d', '#196f3d', '#7d3c98', '#b9770e'][i % 5];
-  g.fillStyle = markise; g.fillRect(10, 22, 236, 30);
-  g.fillStyle = 'rgba(255,255,255,0.8)'; for (let x = 10; x < 246; x += 30) g.fillRect(x, 22, 15, 30);
+  g.fillStyle = f.wand; g.fillRect(0, 0, 256, 256); if (f.backstein) backstein(g, 256, 256, f.wand, r); noise(g, 256, 256, 700, r, 0.08);
+  g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(0, 228, 256, 28); // Sockel
+  g.fillStyle = '#2b2622'; g.fillRect(14, 54, 228, 174); // Rahmen dunkel
+  // Schaufenster links, Tür rechts
+  const glas = (x, y, w, h) => { const grd = g.createLinearGradient(0, y, 0, y + h); if (beleuchtet) { grd.addColorStop(0, '#fff4cc'); grd.addColorStop(1, '#f2b866'); } else { grd.addColorStop(0, '#c8dcea'); grd.addColorStop(1, '#4f6779'); } g.fillStyle = grd; g.fillRect(x, y, w, h); };
+  glas(20, 60, 150, 162); glas(180, 70, 56, 152);
+  // Waren im Fenster (Regale mit bunten Dingen, Tassen beim Café)
+  const art = i % LADEN_SCHRIFT.length; g.fillStyle = 'rgba(60,40,30,.85)'; g.fillRect(24, 150, 142, 6); g.fillRect(24, 196, 142, 6);
+  for (const y of [130, 176]) for (let x = 30; x < 160; x += 18) { g.fillStyle = ['#e74c3c', '#f1c40f', '#3498db', '#2ecc71', '#ecf0f1', '#9b59b6', '#e67e22'][(x + y + i) % 7]; if (art === 0) { g.fillRect(x, y + 6, 10, 14); g.fillRect(x + 10, y + 9, 4, 6); } else if (art === 1 || art === 9) { g.beginPath(); g.arc(x + 7, y + 13, 7, 0, 7); g.fill(); } else g.fillRect(x, y + (x % 3) * 2, 12, 20 - (x % 3) * 2); }
+  g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(30, 60); g.lineTo(80, 60); g.lineTo(40, 222); g.lineTo(22, 222); g.fill();
+  g.fillStyle = '#3a2f28'; g.fillRect(205, 70, 4, 152); g.fillStyle = '#c9a227'; g.fillRect(188, 140, 6, 16); // Türgriff
+  // Markise mit Schrift
+  const markise = ['#b03a2e', '#1f618d', '#196f3d', '#7d3c98', '#b9770e', '#2c3e50'][i % 6];
+  g.fillStyle = markise; g.fillRect(8, 14, 240, 38);
+  g.fillStyle = 'rgba(255,255,255,0.75)'; for (let x = 8; x < 248; x += 30) g.fillRect(x, 44, 15, 8);
+  g.fillStyle = '#fff'; g.font = '900 24px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(LADEN_SCHRIFT[art], 128, 30);
   return tex(c);
 }
 export function dachTextur() {

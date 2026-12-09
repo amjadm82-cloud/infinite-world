@@ -1,20 +1,82 @@
 {
-  "_info": "Ryans Regeln. Wer eine Regel bricht, kommt ins Gefängnis (keine Busse). gefaengnisMinuten = echte Minuten («ein Jahr»). wacheSchlaeftNachSekunden = nach so vielen Sekunden im Gefängnis schläft der Polizist ein und man kann hinausschleichen (Ryans Wunsch); 0 = nie (dann nur warten). schutzSekunden = so lange fängt die Polizei einen nach dem Gefängnis nicht.",
-  "polizeiAbKmh": 120,
-  "gefaengnisMinuten": 5,
-  "wacheSchlaeftNachSekunden": 180,
+  "_info": "Regeln (Bauauftrag 3, 09.12.2026 – ersetzt Bauauftrag 2). Wer eine Regel bricht, kommt ins Gefängnis (keine Busse). tempolimit=false: Schnellfahren bringt keine Polizei. gefaengnisMinuten = echte Minuten. fluchtJederzeit: man kann sofort am Wächter vorbei hinausschleichen (nicht nur nachts). leiseSchleichen: im Polizeiposten langsam gehen = niemand erschrickt; wer rennt, wird gesehen. schutzSekunden = so lange fängt die Polizei einen nach dem Gefängnis nicht.",
+  "gefaengnisMinuten": 3,
+  "wacheSchlaeftNachSekunden": 0,
   "schutzSekunden": 120,
   "plakate": 14,
   "regeln": [
-    { "nr": 1, "icon": "🚗", "text": { "de": "Keine Autos stehlen – vor allem keine Polizeiautos.", "en": "Don't steal cars – especially not police cars.", "ar": "لا تسرق السيارات، وخاصةً سيارات الشرطة." } },
-    { "nr": 2, "icon": "✋", "text": { "de": "Niemanden schlagen.", "en": "Don't hit anyone.", "ar": "لا تضرب أحداً." } },
-    { "nr": 3, "icon": "🚓", "text": { "de": "Nicht in die Polizeistation schleichen.", "en": "Don't sneak into the police station.", "ar": "لا تتسلل إلى مركز الشرطة." } },
-    { "nr": 4, "icon": "🔓", "text": { "de": "Keine anderen Gefangenen befreien.", "en": "Don't free other prisoners.", "ar": "لا تُطلق سراح السجناء الآخرين." } },
-    { "nr": 5, "icon": "📝", "text": { "de": "Keine falsche Anzeige bei der Polizei machen.", "en": "Don't make a false report to the police.", "ar": "لا تقدّم بلاغاً كاذباً للشرطة." } },
-    { "nr": 6, "icon": "🏎️", "text": { "de": "Nicht schneller als 120 km/h fahren. Sonst: Gefängnis!", "en": "Don't drive faster than 120 km/h. Otherwise: prison!", "ar": "لا تقد أسرع من ١٢٠ كم/س، وإلا: السجن!" } }
+    {
+      "nr": 1,
+      "icon": "🚗",
+      "text": {
+        "de": "Keine Autos stehlen – vor allem keine Polizeiautos.",
+        "en": "Don't steal cars – especially not police cars.",
+        "ar": "لا تسرق السيارات، وخاصةً سيارات الشرطة."
+      }
+    },
+    {
+      "nr": 2,
+      "icon": "✋",
+      "text": {
+        "de": "Niemanden schlagen.",
+        "en": "Don't hit anyone.",
+        "ar": "لا تضرب أحداً."
+      }
+    },
+    {
+      "nr": 3,
+      "icon": "🤫",
+      "text": {
+        "de": "Im Polizeiposten nicht rennen und niemanden erschrecken. Leise schleichen ist erlaubt – auch um einen Gefangenen zu befreien.",
+        "en": "Don't run or scare anyone in the police station. Sneaking quietly is allowed – even to free a prisoner.",
+        "ar": "لا تركض ولا تُخِف أحداً في مركز الشرطة. التسلل بهدوء مسموح، حتى لتحرير سجين."
+      }
+    },
+    {
+      "nr": 4,
+      "icon": "🛒",
+      "text": {
+        "de": "Im Supermarkt immer bezahlen. Wer ohne Bezahlen hinausgeht, kommt ins Gefängnis.",
+        "en": "Always pay in the supermarket. Leaving without paying means prison.",
+        "ar": "ادفع دائماً في السوبرماركت. من يخرج دون أن يدفع يذهب إلى السجن."
+      }
+    },
+    {
+      "nr": 5,
+      "icon": "📝",
+      "text": {
+        "de": "Keine falsche Anzeige bei der Polizei machen.",
+        "en": "Don't make a false report to the police.",
+        "ar": "لا تقدّم بلاغاً كاذباً للشرطة."
+      }
+    }
   ],
   "extra": {
-    "springen": { "de": "Springen ist immer erlaubt – so hoch du willst!", "en": "Jumping is always allowed – as high as you like!", "ar": "القفز مسموح دائماً، بأي ارتفاع تريد!" },
-    "zuhause": { "de": "Im eigenen Haus bist du immer sicher.", "en": "In your own house you are always safe.", "ar": "في بيتك أنت دائماً في أمان." }
+    "springen": {
+      "de": "Springen ist immer erlaubt – so hoch du willst!",
+      "en": "Jumping is always allowed – as high as you like!",
+      "ar": "القفز مسموح دائماً، بأي ارتفاع تريد!"
+    },
+    "zuhause": {
+      "de": "Im eigenen Haus bist du immer sicher.",
+      "en": "In your own house you are always safe.",
+      "ar": "في بيتك أنت دائماً في أمان."
+    },
+    "tempo": {
+      "de": "Kein Tempolimit – fahr so schnell du willst!",
+      "en": "No speed limit – drive as fast as you like!",
+      "ar": "لا يوجد حد للسرعة، قُد بالسرعة التي تريدها!"
+    },
+    "gefaengnis": {
+      "de": "Gefängnis dauert 3 Minuten. Du kannst jederzeit leise hinausschleichen.",
+      "en": "Prison lasts 3 minutes. You can sneak out quietly at any time.",
+      "ar": "السجن يدوم ٣ دقائق. يمكنك التسلل للخارج بهدوء في أي وقت."
+    }
+  },
+  "tempolimit": false,
+  "fluchtJederzeit": true,
+  "leiseSchleichen": {
+    "maxTempo": 2.6,
+    "_info": "Bis zu diesem Tempo (m/s) gilt man im Polizeiposten als leise. Schneller = rennen = der Polizist erschrickt → Gefängnis."
   }
 }

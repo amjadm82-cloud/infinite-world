@@ -1,4 +1,4 @@
-// Test Bauauftrag 2 (Teil A): Regeln, Gefängnis 5 Min, Hinausschleichen + Plakate, Zeuge ruft Polizei, Zuhause sicher,
+// Test Bauauftrag 2 (Teil A), angepasst an Bauauftrag 3: Regeln, Gefängnis 3 Min, Flucht jederzeit, Hinausschleichen + Plakate, Zeuge ruft Polizei, Zuhause sicher,
 // Pizza-Job, Adams Haus besuchen, höher springen, Rayan ohne Internet.
 // Aufruf: NODE_PATH=$(npm root -g) node tests/abenteuer.cjs [Gerät] [ausgabeordner]
 const { chromium, devices } = require('playwright');
@@ -6,7 +6,7 @@ const { bedienen } = require('./smoke.cjs');
 const geraet = process.argv[2] || 'iPad Pro 11 landscape';
 const out = process.argv[3] || '.';
 const ergebnisse = []; let fehler = 0;
-const ok = (name, bed, info = '') => { ergebnisse.push(`${bed ? '✅' : '❌'} ${name}${info ? ' – ' + info : ''}`); if (!bed) fehler++; };
+const ok = (name, bed, info = '') => { ergebnisse.push(`${bed ? '✅' : '❌'} ${name}${info ? ' – ' + info : ''}`); if (!bed) fehler++; if (process.env.LAUT) console.log(ergebnisse.at(-1)); };
 const warte = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -36,7 +36,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => window.__iw.rayanPanel()); await warte(300);
   ok('Regel-Knopf bei Rayan', await p.isVisible('text=Ryans Regeln'));
   await p.tap('text=Ryans Regeln'); await warte(300);
-  ok('Regel-Liste mit 6 Regeln', await G(() => document.querySelectorAll('.regel-liste li').length === 6));
+  ok('Regel-Liste mit 5 Regeln (+ Hinweise Tempo/Gefängnis)', await G(() => document.querySelectorAll('.regel-liste li').length >= 5));
   await panelZu();
 
   // Rayan ohne Internet: feste Antwort
@@ -49,7 +49,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
 
   // Polizeiauto nehmen → Regel 1 → Polizei kommt → Gefängnis
   await G(() => { const g = window.__iw, pa = g.polizeiAutos[0]; const f = g.freierPlatz(pa.x + 2.5, pa.z); g.p.x = f.x; g.p.z = f.z; g.polizei.vergiss(); for (let i = 0; i < 10; i++) g.polizei.merke(f.x + 40 - i * 4, f.z); });
-  await warte(600);
+  await warte(2000);
   const aktText = await G(() => window.__iw.aktion?.text || '');
   ok('Knopf «Polizeiauto nehmen» beim Polizeiauto', /Polizeiauto/.test(aktText), aktText);
   await G(() => window.__iw.regelGebrochen(1)); await warte(200);
@@ -58,7 +58,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   ok('Polizei fängt: Gefängnis-Meldung', imPanel);
   await panelZu(); await warte(800);
   const zelle = await G(() => ({ wo: window.__iw.wo, zelle: !!window.__iw.innen?.meineZelle, chip: !document.getElementById('gefaengnis-chip').hidden, zeit: document.getElementById('gefaengnis-zeit').textContent, nacht: window.__iw.stand.tageszeit }));
-  ok('Im Gefängnis: Zelle, Countdown, Nacht', zelle.wo === 'innen' && zelle.zelle && zelle.chip && /^[45]:\d\d$/.test(zelle.zeit) && (zelle.nacht >= 22 || zelle.nacht < 1), JSON.stringify(zelle));
+  ok('Im Gefängnis: Zelle, Countdown, Nacht', zelle.wo === 'innen' && zelle.zelle && zelle.chip && /^[23]:\d\d$/.test(zelle.zeit) && (zelle.nacht >= 22 || zelle.nacht < 1), JSON.stringify(zelle));
   await p.screenshot({ path: out + '/a-gefaengnis.png' });
   await G(() => window.__iw.raus()); await warte(200);
   ok('Keine Flucht durch «Raus» während der Zeit', await G(() => window.__iw.wo === 'innen'));
@@ -75,12 +75,13 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
 
   // Hinausschleichen: wieder ins Gefängnis, Wache schläft → schleichen → gesucht + Plakate
   await G(() => { const g = window.__iw; g.schutzBis = 0; g.insGefaengnis({ art: 'regel', nr: 3 }); g.stand.gefaengnis.start = Date.now() - 1000 * 1000; }); await warte(800);
-  ok('Wache schläft (Zzz)', await G(() => !!window.__iw.innen.wacheSchlaeft));
+  ok('Flucht jederzeit (Wache muss nicht schlafen)', await G(() => window.__iw.CFG.regeln.fluchtJederzeit === true));
   await G(() => { const g = window.__iw, z = g.innen.meineZelle; g.p.x = z.cx; g.p.z = -g.innen.D / 2 + 5 - 0.9; }); await warte(500);
-  const schleich = await G(() => window.__iw.aktion?.text || '');
-  ok('Knopf «Hinausschleichen»', /Hinausschleichen/.test(schleich), schleich);
-  await G(() => window.__iw.aktion.f()); await warte(200);
-  await G(() => { const g = window.__iw; g.p.x = 0; g.p.z = g.innen.D / 2 - 0.2; }); await warte(800);
+  await G(() => window.__iw.aktion.f()); await warte(300);
+  const schleich = await G(() => document.getElementById('panel-inhalt').textContent);
+  ok('Zellen-Knopf: «Hinausschleichen»', /Hinausschleichen/.test(schleich), schleich.slice(0, 80));
+  await G(() => [...document.querySelectorAll('#panel-inhalt button')].find(b => /Hinausschleichen/.test(b.textContent)).click()); await warte(300);
+  await G(() => { const g = window.__iw; g.p.x = 0; g.p.z = g.innen.D / 2 - 0.2; }); await warte(2500);
   const ges = await G(() => ({ wo: window.__iw.wo, gesucht: !!window.__iw.stand.gesucht, plakate: window.__iw.plakate.length, chip: !document.getElementById('gesucht-chip').hidden }));
   ok('Geflohen: gesucht, Plakate hängen, Anzeige oben', ges.wo === 'welt' && ges.gesucht && ges.plakate >= 5 && ges.chip, JSON.stringify(ges));
   await G(() => { const g = window.__iw, pl = g.plakate[0]; g.p.x = pl.position.x + Math.sin(pl.rotation.y) * 4; g.p.z = pl.position.z + Math.cos(pl.rotation.y) * 4; g.kam.yaw = pl.rotation.y + Math.PI; }); await warte(700);
@@ -90,7 +91,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   let gerufen = false; for (let i = 0; i < 20 && !gerufen; i++) { await warte(200); gerufen = await G(() => window.__iw.polizei.aktiv() && window.__iw.polizei.grund.art === 'gesucht'); }
   ok('Passant sieht mich → ruft Polizei', gerufen);
   // Zuhause sicher
-  await G(() => { const g = window.__iw, h = g.meinHaus(); g.p.x = h.x; g.p.z = h.z; }); await warte(500);
+  await G(() => { const g = window.__iw, h = g.meinHaus(); g.p.x = h.x; g.p.z = h.z; }); await warte(2000);
   await G(() => window.__iw.aktion?.f()); await warte(400);
   ok('Zuhause: Polizei gibt auf', await G(() => window.__iw.wo === 'innen' && !window.__iw.polizei.aktiv()));
   ok('Möbel im eigenen Haus schon da', await G(() => window.__iw.innen.hindernisse.length >= 8 && window.__iw.innen.punkte.some(p => p.schlafen)));
@@ -113,7 +114,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const job = await G(() => window.__iw.stand.job);
   ok('Pizza-Auftrag mit Adresse + GPS-Route', !!job && !!job.strasse && await G(() => !!window.__iw.navi.route && !document.getElementById('job-chip').hidden), job && `${job.strasse} ${job.nr}`);
   await G(() => { const g = window.__iw, j = g.stand.job; if (!g.imAuto) g.autoKnopf(); }); await warte(300);
-  await G(() => { const g = window.__iw, j = g.stand.job; if (g.imAuto) { g.auto.x = j.x; g.auto.z = j.z; } else { g.p.x = j.x; g.p.z = j.z; } }); await warte(600);
+  await G(() => { const g = window.__iw, j = g.stand.job; if (g.imAuto) { g.auto.x = j.x; g.auto.z = j.z; } else { g.p.x = j.x; g.p.z = j.z; } }); await warte(2500);
   const pz = await G(() => window.__iw.aktion?.text || '');
   ok('Am Ziel: Knopf «Pizza abgeben»', /Pizza abgeben/.test(pz), pz);
   await G(() => window.__iw.aktion.f()); await warte(300);

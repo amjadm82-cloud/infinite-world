@@ -1,0 +1,10 @@
+{
+  "_info": "Bewegung (Bauauftrag 3): laufen = m/s draussen, laufenInnen = m/s in Häusern, sprungHoehe = Meter, autoBeschleunigung = m/s² Gas. Tag/Nacht: tagMinuten = so lange ist Tag, nachtMinuten = so lange ist Nacht (Wechsel alle 2 Minuten). nachtHelligkeit 0..1: wie hell die Nacht mindestens bleibt.",
+  "laufen": 10,
+  "laufenInnen": 5,
+  "sprungHoehe": 5,
+  "autoBeschleunigung": 14,
+  "tagMinuten": 2,
+  "nachtMinuten": 2,
+  "nachtHelligkeit": 0.45
+}
