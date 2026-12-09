@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2a41">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Infinite World">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://generativelanguage.googleapis.com https://rayan.mmchad99.workers.dev; worker-src 'self'">
+<title>Infinite World</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="welt"></canvas>
+
+<div id="laden-bildschirm">
+  <div class="titel">Infinite World</div>
+  <div id="laden-gruss"></div>
+  <div class="ladebalken"><div id="ladebalken-fuell"></div></div>
+  <div id="laden-text">…</div>
+  <div id="spieler-wahl" hidden></div>
+  <button id="start-knopf" class="gross-knopf" hidden></button>
+</div>
+
+<div id="hud" hidden>
+  <div id="oben-links">
+    <div id="spieler-chip"></div>
+    <div id="geld-chip">🪙 <span id="geld">0</span></div>
+    <div id="bank-chip" hidden>🏦 <span id="konto">0</span></div>
+    <div id="uhr-chip">🕑 <span id="uhr">10:00</span></div>
+    <div id="freund-chip" hidden></div>
+    <div id="strasse-chip" hidden>📍 <span id="strasse"></span></div>
+    <div id="gefaengnis-chip" hidden>🔒 <span id="gefaengnis-zeit">5:00</span></div>
+    <div id="job-chip" hidden><span id="job-text"></span></div>
+    <div id="gesucht-chip" hidden>📜 <span data-t="gesucht"></span></div>
+    <div id="lern-chip" hidden></div>
+    <div id="korb-chip" hidden>🧺 <span id="korb-text"></span></div>
+    <div id="tempo-chip" hidden><span id="tempo">0</span> km/h <span class="limit-schild" id="limit">30</span></div>
+  </div>
+  <div id="oben-rechts">
+    <button class="rund-knopf" id="k-gps"><span class="ico">🗺️</span><span class="lbl" data-t="gps"></span></button>
+    <button class="rund-knopf" id="k-rayan"><span class="ico rayan-ico"></span><span class="lbl">Rayan</span></button>
+    <button class="rund-knopf" id="k-wunsch"><span class="ico">🎤</span><span class="lbl" data-t="wunsch"></span></button>
+    <button class="rund-knopf" id="k-tasche"><span class="ico">🎒</span><span class="lbl" data-t="tasche"></span></button>
+    <button class="rund-knopf" id="k-befreien"><span class="ico">🛟</span><span class="lbl" data-t="befreien"></span></button>
+    <button class="rund-knopf" id="k-handy"><span class="ico">📱</span><span class="lbl" data-t="handy"></span></button>
+    <button class="rund-knopf" id="k-einst"><span class="ico">⚙️</span></button>
+  </div>
+  <canvas id="minikarte" width="320" height="320"></canvas>
+  <button id="k-streiten" class="streit-knopf" hidden><span class="x">✕</span><span class="lbl" data-t="streiten"></span></button>
+  <button id="k-raus" class="raus-knopf" hidden>🚪 <span data-t="raus"></span></button>
+  <div id="ziel-anzeige" hidden><span id="ziel-text"></span> <span id="ziel-dist"></span>
+    <button id="k-autopilot" class="mini-knopf" hidden></button><button id="k-ziel-weg" class="mini-knopf">✕</button></div>
+  <div id="joystick"><div id="joy-knauf"></div></div>
+  <div id="rechts-unten">
+    <button class="aktion-knopf leise" id="leise-knopf" hidden>🤫 <span id="leise-text"></span></button>
+    <button class="aktion-knopf" id="k-aktion" hidden></button>
+    <button class="aktion-knopf blau" id="k-auto" hidden></button>
+    <button class="aktion-knopf gelb" id="k-springen"><span data-t="springen"></span></button>
+  </div>
+  <div id="sprechblase" hidden><div class="rayan-gesicht"></div><div id="sprechtext"></div></div>
+  <div id="toast" hidden></div>
+  <div id="osm-hinweis">© OpenStreetMap-Mitwirkende</div>
+</div>
+
+<div id="panel" class="panel" hidden>
+  <div class="panel-kopf"><div id="panel-titel"></div><button class="panel-zu" id="panel-zu">✕</button></div>
+  <div id="panel-inhalt"></div>
+</div>
+
+<div id="karte" hidden>
+  <canvas id="karte-canvas"></canvas>
+  <div id="karte-liste"></div>
+  <div id="karte-oben"><span id="karte-modus"><button id="km-weg" class="modus-knopf">🧭 <span data-t="weg_zeigen"></span></button><button id="km-beam" class="modus-knopf">✨ <span data-t="beamen"></span></button></span><span id="karte-tipp" data-t="karte_tipp"></span><button class="panel-zu" id="karte-zu">✕</button></div>
+  <div id="karte-osm">© OpenStreetMap-Mitwirkende</div>
+</div>
+
+<script src="vendor/peerjs.min.js" defer></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

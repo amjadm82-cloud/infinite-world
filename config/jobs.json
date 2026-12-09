@@ -1,0 +1,4 @@
+{
+  "_info": "Jobs in der Stadt. pizza.lohn = Geld pro Lieferung; abstand = Lieferadresse so weit (Meter) von der Pizzeria; bonusVorlesen = Extra-Geld, wenn man an der Tür die Adresse richtig vorliest.",
+  "pizza": { "lohn": 1000, "abstandMin": 200, "abstandMax": 750, "bonusVorlesen": 50 }
+}

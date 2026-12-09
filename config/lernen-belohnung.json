@@ -1,0 +1,20 @@
+{
+  "_info": "Lernen: Spielgeld pro richtiger Aufgabe (Amjad kann alles ändern). zungenbrecher = Grundbetrag, pro Stern Schwierigkeit kommt zungenbrecherProStufe dazu. gelerntNach = so oft richtig, dann gilt ein Wort als gelernt. muenzeAufgabeJedeNte = jede wievielte Münze eine Wort-Aufgabe bringt; pauseSekunden = so lange mindestens keine neue Münz-Aufgabe. ladenAbPreis = ab diesem Preis kommt im Laden ein Wort (Rabatt ladenRabattProzent). sekunden = Höchstzeit pro Aufgabe.",
+  "buchstabe": 5,
+  "kurzesWort": 10,
+  "langesWort": 20,
+  "satz": 50,
+  "langerSatz": 100,
+  "zungenbrecher": 200,
+  "zungenbrecherProStufe": 100,
+  "gelerntNach": 3,
+  "zielWoerter": 1000,
+  "muenzeAufgabeJedeNte": 3,
+  "pauseSekunden": 45,
+  "ladenAbPreis": 20,
+  "ladenRabattProzent": 10,
+  "ladenRabattMax": 5000,
+  "auftragWoerter": 5,
+  "auftragBonus": 100,
+  "sekunden": 30
+}

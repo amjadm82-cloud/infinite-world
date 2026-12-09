@@ -1,0 +1,88 @@
+// Rayan als echte KI: freie Fragen per Mikrofon oder Tastatur, Antwort mit Stimme.
+// Nur wenn ein Elternteil in den Einstellungen einen Schlüssel eingetragen hat UND Internet da ist.
+// Der Schlüssel bleibt nur auf diesem Gerät (localStorage) und steht nie in der Webseite.
+import { getLang } from './i18n.js';
+import { spielePCM } from './sound.js';
+
+const KEY = 'iw-ki-schluessel', HOST = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const SPRACHE = { de: 'Deutsch (Schweizer Schreibweise, kein ß)', en: 'English', ar: 'العربية (Arabisch, einfaches Hocharabisch für Kinder)' };
+const ERKENNUNG = { de: 'de-CH', en: 'en-US', ar: 'ar-SA' };
+let verlauf = [], cfg = { modelle: ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'], stimmModelle: ['gemini-2.5-flash-preview-tts'], stimme: 'Puck' }, orteText = '';
+
+export function kiEinrichten(c, orte) { if (c) cfg = { ...cfg, ...c }; orteText = orte.map(o => `${o.id}: ${o.name}`).join(', '); }
+// Normalfall: Vermittler (Schlüssel geheim bei Cloudflare). Nur falls keiner eingerichtet ist: Schlüssel auf dem Gerät.
+export const kiGeraeteSchluessel = (neu) => { try { if (neu !== undefined) { neu ? localStorage.setItem(KEY, neu.trim()) : localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+export const kiSchluessel = () => kiGeraeteSchluessel();
+export const kiVermittler = () => (cfg.vermittler || '').replace(/\/$/, '');
+export const kiBereit = () => !!(kiVermittler() || kiSchluessel()) && navigator.onLine !== false;
+export const kannHoeren = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+async function rufe(modelle, body) {
+  let fehler;
+  for (const m of modelle) {
+    try {
+      // Mit Vermittler (empfohlen): kein Schlüssel im Spiel. Sonst direkt mit einem Schlüssel.
+      const v = kiVermittler(), eigen = kiSchluessel(), ueber = v && !eigen;
+      // nach 15 s aufgeben (schwaches WLAN auf dem Tablet) – dann antwortet Rayan mit festen Sätzen
+      const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 15000);
+      const r = await fetch(ueber ? `${v}/modell/${m}` : HOST + m + ':generateContent', { method: 'POST', signal: ab.signal, headers: ueber ? { 'content-type': 'application/json' } : { 'content-type': 'application/json', 'x-goog-api-key': eigen }, body: JSON.stringify(body) }).finally(() => clearTimeout(uhr));
+      if (r.ok) return await r.json();
+      fehler = new Error('HTTP ' + r.status); if (r.status === 401 || r.status === 403) break; // 400/404/429/5xx: nächstes Modell probieren
+    } catch (e) { fehler = e; }
+  }
+  throw fehler || new Error('keine Antwort');
+}
+
+// Frage stellen → { text, ziel } (ziel = id eines Ortes, wenn das Kind dorthin will)
+export async function kiFrage(frage, spieler) {
+  const lang = getLang();
+  const system = `Du bist Rayan, ein fröhlicher, geduldiger Helfer im Kinderspiel «Infinite World» (eine 3D-Stadt Basel mit Läden, Bank, Autos, GPS). Du sprichst mit ${spieler}, einem Kind.
+Antworte IMMER auf ${SPRACHE[lang]}, egal in welcher Sprache gefragt wird. Höchstens 3 kurze, einfache Sätze. Freundlich, lustig, ermutigend.
+Keine Gewalt, keine Waffen, nichts Gruseliges, keine Werbung. Frage nie nach Adresse, Telefonnummer, Schule oder anderen persönlichen Daten. Nenne nie den Namen einer Firma oder eines KI-Anbieters; du bist einfach Rayan.
+Spielwissen: Münzen auf der Strasse sammeln; Bank: Geld einzahlen, nach 1 Minute wird es mehr (16→50, 50→100, 100→1000, 1000→1 Million, sonst doppelt); Wunsch-Mikrofon kostet 1000; GPS zeigt den Weg und kann beamen; Autopilot im Auto; Knopf «Befreien», wenn man feststeckt; eigenes Haus wird Villa und Schloss. Regeln (Bauauftrag 3): kein Tempolimit; im Supermarkt an der Kasse bezahlen, sonst Gefängnis; Gefängnis dauert 3 Minuten, man kann jederzeit leise hinausschleichen; im Polizeiposten nicht rennen, leise darf man einen Gefangenen befreien; der Satz «Ihr habt den Falschen!» hilft; roter Knopf ✕ = mit der Polizei streiten (beim Chef, Plan 1 Sicherheitskamera, Plan 2 Nachrichten-Video); Spiel-Handy «Sternfon» mit Kamera, Video und Klick-TV; Bank zahlt nach 1 Minute direkt in den Geldbeutel.
+Orte im Spiel: ${orteText}.
+Wenn das Kind zu einem dieser Orte gehen oder fahren will, schreibe ganz am Ende [ZIEL:id] mit der passenden id.`;
+  verlauf.push({ role: 'user', parts: [{ text: frage }] }); verlauf = verlauf.slice(-10);
+  const j = await rufe(cfg.modelle, { systemInstruction: { parts: [{ text: system }] }, contents: verlauf, generationConfig: { temperature: 0.7, maxOutputTokens: 300 } });
+  let text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  if (!text) throw new Error('leer');
+  verlauf.push({ role: 'model', parts: [{ text }] });
+  const m = text.match(/\[ZIEL:([a-z_0-9]+)\]/i); text = text.replace(/\[ZIEL:[^\]]*\]/gi, '').trim();
+  return { text, ziel: m ? m[1] : null };
+}
+
+// Natürliche KI-Stimme; gibt false zurück, wenn es nicht klappt (dann spricht das Gerät)
+export async function kiSprich(text) {
+  try {
+    const j = await rufe(cfg.stimmModelle, { contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.stimme } } } } });
+    const d = j.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData; if (!d) return false;
+    const rate = +(/rate=(\d+)/.exec(d.mimeType || '')?.[1] || 24000);
+    return spielePCM(d.data, rate);
+  } catch { return false; }
+}
+
+// Zuhören (Spracherkennung des Geräts) → erkannter Text oder ''
+export function hoere(onZwischen, sprachCode, alternativen = 1) {
+  return new Promise(res => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return res('');
+    const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.maxAlternatives = alternativen; let fertig = '', ende = false;
+    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; if (alternativen > 1) fertig = [...e.results].map(x => [...x].map(a => a.transcript)).flat().join('|'); onZwischen?.(s); };
+    const schluss = () => { if (!ende) { ende = true; res(fertig.trim()); } };
+    r.onerror = schluss; r.onend = schluss; try { r.start(); } catch { schluss(); }
+    setTimeout(() => { try { r.stop(); } catch {} }, 9000);
+  });
+}
+
+// Eine Rolle spielen (z. B. Polizei-Chef im Film «Streit mit der Polizei»). Kurz, kindgerecht, in der Spielsprache.
+let rollenVerlauf = [];
+export function kiRolleNeu() { rollenVerlauf = []; }
+export async function kiRolle(rolle, frage, spieler) {
+  const lang = getLang();
+  const system = `Du spielst in einem Kinderspiel ${rolle}. Du sprichst mit ${spieler}, einem Kind, das mit der Polizei streitet, weil es meint, ungerecht behandelt worden zu sein.
+Antworte IMMER auf ${SPRACHE[lang]}. Höchstens 2 kurze, einfache Sätze. Freundlich, ruhig, ein bisschen streng, aber nie gemein. Keine Gewalt, keine Waffen, nichts Gruseliges.
+Frage nach Beweisen und am Ende, welchen Plan das Kind zeigen will. Frage nie nach persönlichen Daten. Nenne nie einen KI-Anbieter.`;
+  rollenVerlauf.push({ role: 'user', parts: [{ text: frage }] }); rollenVerlauf = rollenVerlauf.slice(-8);
+  const j = await rufe(cfg.modelle, { systemInstruction: { parts: [{ text: system }] }, contents: rollenVerlauf, generationConfig: { temperature: 0.8, maxOutputTokens: 160 } });
+  const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim(); if (!text) throw new Error('leer');
+  rollenVerlauf.push({ role: 'model', parts: [{ text }] }); return text;
+}

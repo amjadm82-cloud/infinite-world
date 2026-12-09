@@ -1,0 +1,128 @@
+{
+  "_info": "Alle Läden und Häuser. 'art' bestimmt das 3D-Modell, 'typ' was beim Kauf passiert. Preise in Spielgeld.",
+  "laeden": [
+    { "id": "autohaus", "icon": "🚗", "farbe": "#1e6fd9", "raum": [36, 26],
+      "name": { "de": "Autohaus", "en": "Car Dealer", "ar": "معرض السيارات" },
+      "artikel": [
+        { "id": "kometa_mini", "typ": "auto", "art": "kleinwagen", "farbe": "#e74c3c", "preis": 500, "name": { "de": "Kometa Mini", "en": "Kometa Mini", "ar": "كوميتا ميني" } },
+        { "id": "sonnenroller", "typ": "auto", "art": "cabrio", "farbe": "#f1c40f", "preis": 2000, "name": { "de": "Sonnenroller Cabrio", "en": "Sunroller Convertible", "ar": "سونين رولر مكشوفة" } },
+        { "id": "zebrano_family", "typ": "auto", "art": "limousine", "farbe": "#ecf0f1", "preis": 5000, "name": { "de": "Zebrano Familie", "en": "Zebrano Family", "ar": "زيبرانو العائلية" } },
+        { "id": "rheinpfeil_suv", "typ": "auto", "art": "suv", "farbe": "#27ae60", "preis": 12000, "name": { "de": "Rheinpfeil SUV", "en": "Rhine Arrow SUV", "ar": "سهم الراين رباعية" } },
+        { "id": "mondgleiter_bus", "typ": "auto", "art": "bus", "farbe": "#9b59b6", "preis": 20000, "name": { "de": "Mondgleiter Bus", "en": "Moonglider Van", "ar": "حافلة مون غلايدر" } },
+        { "id": "felsenjeep", "typ": "auto", "art": "jeep", "farbe": "#d35400", "preis": 40000, "name": { "de": "Felsen-Jeep", "en": "Rock Jeep", "ar": "جيب الصخور" } },
+        { "id": "blitzflitzer", "typ": "auto", "art": "sportwagen", "farbe": "#2980b9", "preis": 100000, "name": { "de": "Blitzflitzer Sport", "en": "Lightning Sprinter", "ar": "البرق السريع" } },
+        { "id": "sternrenner", "typ": "auto", "art": "rennwagen", "farbe": "#c0392b", "preis": 1000000, "name": { "de": "Sternrenner", "en": "Star Racer", "ar": "سباق النجوم" } }
+      ] },
+    { "id": "supermarkt", "icon": "🛒", "farbe": "#27ae60", "raum": [30, 22],
+      "name": { "de": "Supermarkt", "en": "Supermarket", "ar": "السوبرماركت" },
+      "artikel": [
+        { "id": "apfel", "typ": "essen", "art": "apfel", "preis": 2, "name": { "de": "Apfel", "en": "Apple", "ar": "تفاحة" } },
+        { "id": "banane", "typ": "essen", "art": "banane", "preis": 2, "name": { "de": "Banane", "en": "Banana", "ar": "موزة" } },
+        { "id": "milch", "typ": "essen", "art": "milch", "preis": 3, "name": { "de": "Milch", "en": "Milk", "ar": "حليب" } },
+        { "id": "brot", "typ": "essen", "art": "brot", "preis": 4, "name": { "de": "Brot", "en": "Bread", "ar": "خبز" } },
+        { "id": "kaese", "typ": "essen", "art": "kaese", "preis": 6, "name": { "de": "Käse", "en": "Cheese", "ar": "جبنة" } },
+        { "id": "wassermelone", "typ": "essen", "art": "melone", "preis": 8, "name": { "de": "Wassermelone", "en": "Watermelon", "ar": "بطيخة" } },
+        { "id": "saft", "typ": "essen", "art": "saft", "preis": 3, "name": { "de": "Orangensaft", "en": "Orange Juice", "ar": "عصير برتقال" } },
+        { "id": "karotten", "typ": "essen", "art": "karotte", "preis": 2, "name": { "de": "Karotten", "en": "Carrots", "ar": "جزر" } }
+      ] },
+    { "id": "bank", "icon": "🏦", "farbe": "#16a085", "raum": [24, 18],
+      "name": { "de": "Bank", "en": "Bank", "ar": "البنك" }, "artikel": [] },
+    { "id": "kleiderladen", "icon": "👕", "farbe": "#e84393", "raum": [26, 20],
+      "name": { "de": "Kleiderladen", "en": "Clothes Shop", "ar": "محل الملابس" },
+      "artikel": [
+        { "id": "shirt_rot", "typ": "kleid", "art": "shirt", "farbe": "#e74c3c", "preis": 20, "name": { "de": "Rotes T-Shirt", "en": "Red T-shirt", "ar": "قميص أحمر" } },
+        { "id": "shirt_gruen", "typ": "kleid", "art": "shirt", "farbe": "#2ecc71", "preis": 20, "name": { "de": "Grünes T-Shirt", "en": "Green T-shirt", "ar": "قميص أخضر" } },
+        { "id": "shirt_gelb", "typ": "kleid", "art": "shirt", "farbe": "#f1c40f", "preis": 20, "name": { "de": "Gelbes T-Shirt", "en": "Yellow T-shirt", "ar": "قميص أصفر" } },
+        { "id": "shirt_lila", "typ": "kleid", "art": "shirt", "farbe": "#8e44ad", "preis": 25, "name": { "de": "Lila T-Shirt", "en": "Purple T-shirt", "ar": "قميص بنفسجي" } },
+        { "id": "hose_jeans", "typ": "kleid", "art": "hose", "farbe": "#2c3e8f", "preis": 30, "name": { "de": "Jeans", "en": "Jeans", "ar": "جينز" } },
+        { "id": "hose_schwarz", "typ": "kleid", "art": "hose", "farbe": "#222222", "preis": 30, "name": { "de": "Schwarze Hose", "en": "Black Trousers", "ar": "بنطال أسود" } },
+        { "id": "kappe", "typ": "kleid", "art": "kappe", "farbe": "#e67e22", "preis": 15, "name": { "de": "Kappe", "en": "Cap", "ar": "قبعة" } },
+        { "id": "krone", "typ": "kleid", "art": "krone", "farbe": "#f5c542", "preis": 500, "name": { "de": "Goldene Krone", "en": "Golden Crown", "ar": "تاج ذهبي" } },
+        { "id": "sonnenbrille", "typ": "kleid", "art": "brille", "farbe": "#111111", "preis": 25, "name": { "de": "Sonnenbrille", "en": "Sunglasses", "ar": "نظارة شمسية" } }
+      ] },
+    { "id": "spielzeugladen", "icon": "🧸", "farbe": "#f39c12", "raum": [26, 20],
+      "name": { "de": "Spielzeugladen", "en": "Toy Shop", "ar": "محل الألعاب" },
+      "artikel": [
+        { "id": "ball", "typ": "spielzeug", "art": "ball", "farbe": "#e74c3c", "preis": 10, "name": { "de": "Ball", "en": "Ball", "ar": "كرة" } },
+        { "id": "teddy", "typ": "spielzeug", "art": "teddy", "farbe": "#a0522d", "preis": 40, "name": { "de": "Teddybär", "en": "Teddy Bear", "ar": "دبدوب" } },
+        { "id": "drachen", "typ": "spielzeug", "art": "drachen", "farbe": "#3498db", "preis": 30, "name": { "de": "Drachen", "en": "Kite", "ar": "طائرة ورقية" } },
+        { "id": "bausteine", "typ": "spielzeug", "art": "bausteine", "preis": 50, "name": { "de": "Bausteine", "en": "Building Blocks", "ar": "مكعبات" } },
+        { "id": "spielzeugzug", "typ": "spielzeug", "art": "zug", "farbe": "#27ae60", "preis": 120, "name": { "de": "Spielzeug-Zug", "en": "Toy Train", "ar": "قطار لعبة" } },
+        { "id": "rakete", "typ": "spielzeug", "art": "rakete", "farbe": "#ecf0f1", "preis": 200, "name": { "de": "Weltraum-Rakete", "en": "Space Rocket", "ar": "صاروخ فضاء" } },
+        { "id": "puppe", "typ": "spielzeug", "art": "puppe", "farbe": "#e84393", "preis": 60, "name": { "de": "Puppe", "en": "Doll", "ar": "دمية" } }
+      ] },
+    { "id": "baeckerei", "icon": "🥐", "farbe": "#c0843d", "raum": [20, 16],
+      "name": { "de": "Bäckerei", "en": "Bakery", "ar": "المخبز" },
+      "artikel": [
+        { "id": "gipfeli", "typ": "essen", "art": "gipfeli", "preis": 2, "name": { "de": "Gipfeli", "en": "Croissant", "ar": "كرواسون" } },
+        { "id": "brezel", "typ": "essen", "art": "brezel", "preis": 3, "name": { "de": "Brezel", "en": "Pretzel", "ar": "بريتزل" } },
+        { "id": "zopf", "typ": "essen", "art": "brot", "farbe": "#d4a056", "preis": 5, "name": { "de": "Zopf", "en": "Braided Bread", "ar": "خبز مضفور" } },
+        { "id": "torte", "typ": "essen", "art": "torte", "preis": 25, "name": { "de": "Geburtstagstorte", "en": "Birthday Cake", "ar": "كعكة عيد ميلاد" } },
+        { "id": "muffin", "typ": "essen", "art": "muffin", "preis": 3, "name": { "de": "Muffin", "en": "Muffin", "ar": "مافن" } },
+        { "id": "laeckerli", "typ": "essen", "art": "keks", "preis": 4, "name": { "de": "Läckerli", "en": "Honey Biscuit", "ar": "بسكويت بالعسل" } }
+      ] },
+    { "id": "moebelhaus", "icon": "🛋️", "farbe": "#8e5b3a", "raum": [34, 24],
+      "name": { "de": "Möbelhaus", "en": "Furniture Store", "ar": "معرض الأثاث" },
+      "artikel": [
+        { "id": "sofa", "typ": "moebel", "art": "sofa", "farbe": "#2980b9", "preis": 300, "name": { "de": "Sofa", "en": "Sofa", "ar": "كنبة" } },
+        { "id": "bett", "typ": "moebel", "art": "bett", "farbe": "#e74c3c", "preis": 400, "name": { "de": "Bett", "en": "Bed", "ar": "سرير" } },
+        { "id": "tisch", "typ": "moebel", "art": "tisch", "farbe": "#a47148", "preis": 150, "name": { "de": "Tisch", "en": "Table", "ar": "طاولة" } },
+        { "id": "stuhl", "typ": "moebel", "art": "stuhl", "farbe": "#a47148", "preis": 50, "name": { "de": "Stuhl", "en": "Chair", "ar": "كرسي" } },
+        { "id": "lampe", "typ": "moebel", "art": "lampe", "farbe": "#f7dc6f", "preis": 60, "name": { "de": "Stehlampe", "en": "Floor Lamp", "ar": "مصباح" } },
+        { "id": "fernseher", "typ": "moebel", "art": "fernseher", "preis": 800, "name": { "de": "Fernseher", "en": "TV", "ar": "تلفاز" } },
+        { "id": "aquarium", "typ": "moebel", "art": "aquarium", "preis": 600, "name": { "de": "Aquarium", "en": "Aquarium", "ar": "حوض سمك" } },
+        { "id": "pflanze", "typ": "moebel", "art": "pflanze", "preis": 40, "name": { "de": "Zimmerpflanze", "en": "House Plant", "ar": "نبتة" } },
+        { "id": "thron", "typ": "moebel", "art": "thron", "farbe": "#f5c542", "preis": 50000, "name": { "de": "Königsthron", "en": "Royal Throne", "ar": "عرش ملكي" } }
+      ] },
+    { "id": "tierhandlung", "icon": "🐶", "farbe": "#6ab04c", "raum": [26, 20],
+      "name": { "de": "Tierhandlung", "en": "Pet Shop", "ar": "محل الحيوانات" },
+      "artikel": [
+        { "id": "hund", "typ": "tier", "art": "hund", "farbe": "#c69c6d", "preis": 500, "name": { "de": "Hund", "en": "Dog", "ar": "كلب" } },
+        { "id": "katze", "typ": "tier", "art": "katze", "farbe": "#f0a35e", "preis": 400, "name": { "de": "Katze", "en": "Cat", "ar": "قطة" } },
+        { "id": "hase", "typ": "tier", "art": "hase", "farbe": "#f5f5f5", "preis": 150, "name": { "de": "Hase", "en": "Bunny", "ar": "أرنب" } },
+        { "id": "papagei", "typ": "tier", "art": "papagei", "farbe": "#27ae60", "preis": 300, "name": { "de": "Papagei", "en": "Parrot", "ar": "ببغاء" } },
+        { "id": "schildkroete", "typ": "tier", "art": "schildkroete", "farbe": "#6b8e23", "preis": 200, "name": { "de": "Schildkröte", "en": "Turtle", "ar": "سلحفاة" } },
+        { "id": "pony", "typ": "tier", "art": "pony", "farbe": "#8b5a2b", "preis": 5000, "name": { "de": "Pony", "en": "Pony", "ar": "مهر" } }
+      ] },
+    { "id": "eisdiele", "icon": "🍦", "farbe": "#ff7eb6", "raum": [18, 14],
+      "name": { "de": "Eisdiele", "en": "Ice Cream Parlour", "ar": "محل البوظة" },
+      "artikel": [
+        { "id": "eis_erdbeer", "typ": "essen", "art": "eis", "farbe": "#ff8fab", "preis": 3, "name": { "de": "Erdbeer-Eis", "en": "Strawberry Ice Cream", "ar": "بوظة فراولة" } },
+        { "id": "eis_schoko", "typ": "essen", "art": "eis", "farbe": "#6f4e37", "preis": 3, "name": { "de": "Schoko-Eis", "en": "Chocolate Ice Cream", "ar": "بوظة شوكولاتة" } },
+        { "id": "eis_vanille", "typ": "essen", "art": "eis", "farbe": "#fff3c4", "preis": 3, "name": { "de": "Vanille-Eis", "en": "Vanilla Ice Cream", "ar": "بوظة فانيلا" } },
+        { "id": "eisbecher", "typ": "essen", "art": "eisbecher", "preis": 8, "name": { "de": "Grosser Eisbecher", "en": "Big Sundae", "ar": "كأس بوظة كبير" } }
+      ] },
+    { "id": "blumenladen", "icon": "🌷", "farbe": "#d63384", "raum": [18, 14],
+      "name": { "de": "Blumenladen", "en": "Flower Shop", "ar": "محل الزهور" },
+      "artikel": [
+        { "id": "tulpen", "typ": "moebel", "art": "blumen", "farbe": "#e74c3c", "preis": 12, "name": { "de": "Tulpen", "en": "Tulips", "ar": "زهور توليب" } },
+        { "id": "sonnenblume", "typ": "moebel", "art": "blumen", "farbe": "#f1c40f", "preis": 10, "name": { "de": "Sonnenblume", "en": "Sunflower", "ar": "عباد الشمس" } },
+        { "id": "rosen", "typ": "moebel", "art": "blumen", "farbe": "#c0392b", "preis": 15, "name": { "de": "Rosen", "en": "Roses", "ar": "ورود" } },
+        { "id": "kaktus", "typ": "moebel", "art": "kaktus", "preis": 20, "name": { "de": "Kaktus", "en": "Cactus", "ar": "صبار" } },
+        { "id": "baeumchen", "typ": "moebel", "art": "pflanze", "preis": 60, "name": { "de": "Bäumchen", "en": "Little Tree", "ar": "شجرة صغيرة" } }
+      ] },
+    { "id": "pizzeria", "icon": "🍕", "farbe": "#c0392b", "raum": [18, 14], "job": "pizza", "name": { "de": "Pizzeria", "en": "Pizzeria", "ar": "مطعم البيتزا" },
+      "artikel": [
+        { "id": "pizza_margherita", "typ": "essen", "art": "pizza", "farbe": "#e74c3c", "preis": 12, "name": { "de": "Pizza Margherita", "en": "Pizza Margherita", "ar": "بيتزا مارغريتا" } },
+        { "id": "pizza_salami", "typ": "essen", "art": "pizza", "farbe": "#a93226", "preis": 15, "name": { "de": "Pizza Salami", "en": "Pepperoni Pizza", "ar": "بيتزا بالسلامي" } },
+        { "id": "pizza_gemuese", "typ": "essen", "art": "pizza", "farbe": "#27ae60", "preis": 14, "name": { "de": "Gemüse-Pizza", "en": "Veggie Pizza", "ar": "بيتزا بالخضار" } }
+      ] }
+  ],
+  "haeuser": [
+    { "id": "haus_stadthaus", "icon": "🏠", "farbe": "#5d8aa8", "preis": 20000, "raum": [16, 12], "name": { "de": "Stadthaus", "en": "Town House", "ar": "بيت المدينة" } },
+    { "id": "haus_rheinvilla", "icon": "🏡", "farbe": "#3d9970", "preis": 250000, "raum": [22, 16], "name": { "de": "Garten-Villa", "en": "Garden Villa", "ar": "فيلا الحديقة" } },
+    { "id": "haus_turmhaus", "icon": "🏰", "farbe": "#b9770e", "preis": 800000, "raum": [20, 20], "name": { "de": "Turmhaus", "en": "Tower House", "ar": "بيت البرج" } }
+  ],
+  "_sonderorte": "Orte ohne Verkauf: Polizeistation (mit Gefängnis) und das Haus der Doppelgänger (nur in der Geschichte «Falsche Anzeige» auf dem GPS).",
+  "sonderorte": [
+    { "id": "polizei", "icon": "🚓", "farbe": "#1d4ed8", "raum": [22, 18], "name": { "de": "Polizei", "en": "Police", "ar": "الشرطة" } },
+    { "id": "doppelgaenger", "icon": "🎭", "farbe": "#6c5ce7", "raum": [16, 12], "versteckt": true, "name": { "de": "Haus der Doppelgänger", "en": "House of the Lookalikes", "ar": "بيت الشبيهَين" } }
+  ],
+  "eigenesHaus": {
+    "stufen": [
+      { "id": "haus", "preis": 0, "raum": [16, 12], "name": { "de": "Haus", "en": "House", "ar": "بيت" } },
+      { "id": "villa", "preis": 100000, "raum": [22, 16], "name": { "de": "Villa", "en": "Villa", "ar": "فيلا" } },
+      { "id": "schloss", "preis": 1000000, "raum": [30, 22], "name": { "de": "Schloss", "en": "Castle", "ar": "قلعة" } }
+    ]
+  }
+}

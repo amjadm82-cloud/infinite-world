@@ -1,0 +1,10 @@
+{
+  "_info": "Feste Spieler. Gäste (gast1, gast2) können ihren Namen in den Einstellungen ändern; der Name steht über dem Kopf. Für ein weiteres Kind: hier einen Eintrag ergänzen (id klein, ohne Leerzeichen; haus = nächste freie Nummer 0–3, jacke = Farbe der Lederjacke) und einen Kurzlink in kurzlinks/<id>/index.html anlegen.",
+  "raum": "iw-sternenplatz-7q4k",
+  "spieler": [
+    { "id": "ryan", "name": "Ryan", "farbe": "#2f80ed", "jacke": "#7a4a2c", "haare": "#3b2617", "haut": "#d9a27a", "haus": 0 },
+    { "id": "adam", "name": "Adam", "farbe": "#f2994a", "jacke": "#26282c", "haare": "#2b1d14", "haut": "#d9a27a", "haus": 1 },
+    { "id": "gast1", "name": "Gast 1", "farbe": "#27ae60", "jacke": "#4a3b2a", "haare": "#5a3825", "haut": "#e0ac84", "haus": 2, "gast": true },
+    { "id": "gast2", "name": "Gast 2", "farbe": "#8e44ad", "jacke": "#2f3a4a", "haare": "#111111", "haut": "#c68642", "haus": 3, "gast": true }
+  ]
+}
