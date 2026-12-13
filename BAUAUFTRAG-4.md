@@ -1,6 +1,6 @@
 # Infinite World – Bauauftrag 4: Wünsche Ryan + Lernen wie bei MynaLingua (13.12.2026)
 
-Auf dem bestehenden Branch weiterbauen. Bestehendes nicht neu bauen. Bauaufträge 2 und 3 gelten weiter. Was hier steht, ergänzt sie oder ersetzt sie, wo es ausdrücklich gesagt wird.
+Auf dem bestehenden Branch weiterbauen. Bestehendes nicht neu bauen. Die Bauaufträge 2 und 3 sind gebaut. Das Lernen ist schon da: über 1000 Wörter pro Sprache, 6 Stufen, Zungenbrecher. Dieser Auftrag baut darauf auf und baut es nicht neu.
 
 ## A) Wünsche von Ryan
 1. **Startgeld:** Nur die Spieler Ryan und Adam (Links /ryan/ und /adam/) starten mit 1 Billion (1'000'000'000'000) Spielgeld. Alle anderen Spieler starten mit 0 und verdienen ihr Geld über das Lernen (siehe B). Der Wert steht in `config/spieler.json`.
@@ -9,7 +9,7 @@ Auf dem bestehenden Branch weiterbauen. Bestehendes nicht neu bauen. Bauaufträg
 4. **Laufen und Springen:** Man kann im Rennen springen. Die Figur rennt noch schneller und springt noch höher.
 
 ## B) Lernen wie bei MynaLingua: Buchstaben, Wörter, Sätze (Ziel 1000 Wörter)
-Das Lernen funktioniert wie in der App MynaLingua (Repo `amjadm82-cloud/luno`). Die Wortlisten und der Lernplan liegen in `lernen-quelle/` dieses Repos. `LERNPLAN` in `words-de.json`/`words-en.json` hat Laute, Silben, «wie»-Wort, Bild und Audio pro Eintrag. Die Kinder lernen dabei, während sie in der Stadt laufen, rennen und fahren.
+Das vorhandene Lernen wird so angepasst, dass es genau wie in der App MynaLingua funktioniert (Repo `amjadm82-cloud/luno`). Die Wortlisten und der Lernplan liegen in `lernen-quelle/` dieses Repos. `LERNPLAN` in `words-de.json`/`words-en.json` hat Laute, Silben, «wie»-Wort, Bild und Audio pro Eintrag. Die Kinder lernen dabei, während sie in der Stadt laufen, rennen und fahren.
 
 5. **Buchstaben-Blöcke wie bei Minecraft:**
    - In der Stadt liegen Buchstaben-Blöcke. Man läuft hin und hebt sie auf.
