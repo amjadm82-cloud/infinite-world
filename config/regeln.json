@@ -1,4 +1,5 @@
 {
+  "bewegung": { "_info": "Laufen in der Stadt: rennen = Höchsttempo (m/s), sprint = nach 1 s Vollgas am Stick; sprungKraft 11.5 ≈ 3.7 m hoch", "rennen": 10, "sprint": 14, "sprungKraft": 11.5, "schwerkraft": 18 },
   "_info": "Ryans Regeln. Wer eine Regel bricht, kommt ins Gefängnis (keine Busse). gefaengnisMinuten = echte Minuten («ein Jahr»). wacheSchlaeftNachSekunden = nach so vielen Sekunden im Gefängnis schläft der Polizist ein und man kann hinausschleichen (Ryans Wunsch); 0 = nie (dann nur warten). schutzSekunden = so lange fängt die Polizei einen nach dem Gefängnis nicht.",
   "polizeiAbKmh": 120,
   "gefaengnisMinuten": 5,

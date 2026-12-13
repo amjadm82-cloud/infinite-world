@@ -99,7 +99,7 @@ export function regelnEinbauen(Spiel, CFG) {
     if (this.gesichtCanvas) return this.gesichtCanvas;
     const N = 256, rt = new THREE.WebGLRenderTarget(N, N, { colorSpace: THREE.SRGBColorSpace });
     const sc = new THREE.Scene(); sc.background = new THREE.Color('#e9dcc0'); sc.add(new THREE.HemisphereLight('#fff', '#8a7f6e', 2.2)); const dl = new THREE.DirectionalLight('#fff', 1.5); dl.position.set(1, 2, 3); sc.add(dl);
-    const f = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); sc.add(f.group); f.update(0.01, 0, false); f.group.updateMatrixWorld(true);
+    const f = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut, maedchen: this.istMaedchen() }); sc.add(f.group); f.update(0.01, 0, false); f.group.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(f.kopf); const mitte = box.getCenter(new THREE.Vector3()); const h = box.max.y - box.min.y;
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cam.position.set(mitte.x, mitte.y - h * 0.05, mitte.z + h * 3.2); cam.lookAt(mitte.x, mitte.y - h * 0.08, mitte.z);
     const r = this.renderer, alt = r.getRenderTarget(); r.setRenderTarget(rt); r.render(sc, cam); const px = new Uint8Array(N * N * 4); r.readRenderTargetPixels(rt, 0, 0, N, N, px); r.setRenderTarget(alt); rt.dispose();

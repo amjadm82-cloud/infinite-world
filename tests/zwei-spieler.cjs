@@ -53,5 +53,13 @@ const FAKE_PEER = () => {
   await seiten.ryan.screenshot({ path: `${out}/20-ryan-sieht-adam.png` });
   console.log(`${r.freunde.includes('adam') ? '✅' : '❌'} Ryan sieht Adam – ${r.chip}`);
   console.log(`${a.freunde.includes('ryan') ? '✅' : '❌'} Adam sieht Ryan – ${a.chip}`);
+  // Mädchen/Junge: Adam wählt «Mädchen» → Ryan sieht ein Mädchen; zurück auf Junge → Ryan sieht wieder einen Jungen
+  await seiten.adam.evaluate(() => window.__iw.figurWaehlen('maedchen')); await warte(2500);
+  const m1 = await seiten.ryan.evaluate(() => window.__iw.freunde.get('adam')?.fig.maedchen);
+  await seiten.ryan.screenshot({ path: `${out}/21-ryan-sieht-maedchen.png` });
+  await seiten.adam.evaluate(() => window.__iw.figurWaehlen('junge')); await warte(2500);
+  const m2 = await seiten.ryan.evaluate(() => window.__iw.freunde.get('adam')?.fig.maedchen);
+  console.log(`${m1 === true ? '✅' : '❌'} Anderes Kind wählt Mädchen → Ryan sieht ein Mädchen`);
+  console.log(`${m2 === false ? '✅' : '❌'} Zurück auf Junge → Ryan sieht einen Jungen`);
   await b.close();
 })();

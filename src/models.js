@@ -86,7 +86,7 @@ const GH = {
   nase: new THREE.ConeGeometry(0.5, 1, 4)
 };
 const KA = (...a) => m(GH.kaps, ...a);
-export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', hose = '#22262e', hut = null, brille = false, tee = '#1d1f24' } = {}) {
+export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', hose = '#22262e', hut = null, brille = false, tee = '#1d1f24', maedchen = false } = {}) {
   const g = new THREE.Group(); const H = 0.98;
   const jackeMat = c => matT(c, 'leder', 0.55, 0.05);
   const jeansMat = c => matT(c, 'jeans', 0.92);
@@ -143,7 +143,7 @@ export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', 
   mk(GH.kopf, hautMat, 0, 0.2, -0.01, 0.31, 0.37, 0.35, kopf);                       // Schädel
   mk(GH.kopf, hautMat, 0, 0.1, 0.03, 0.25, 0.17, 0.26, kopf);                      // Kiefer
   mk(GH.kopf, hautMat, 0, 0.045, 0.085, 0.11, 0.07, 0.09, kopf);                     // Kinn
-  mk(GH.kopf, mat('#000', { t: true, o: 0.13, r: 1 }), 0, 0.08, 0.04, 0.255, 0.165, 0.265, kopf); // Bartschatten
+  const bart = mk(GH.kopf, mat('#000', { t: true, o: 0.13, r: 1 }), 0, 0.08, 0.04, 0.255, 0.165, 0.265, kopf); // Bartschatten (nur Junge)
   for (const s of [-1, 1]) {
     mk(GH.kopf, hautMat, 0.155 * s, 0.17, -0.01, 0.05, 0.1, 0.07, kopf);            // Ohren
     mk(GH.kopf, mat('#efe9e0', { r: 0.3 }), 0.062 * s, 0.215, 0.152, 0.05, 0.028, 0.02, kopf);  // Augen
@@ -157,8 +157,19 @@ export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', 
   kap.scale.set(0.325, 0.37, 0.365); kap.position.set(0, 0.235, -0.02); kap.rotation.x = -0.32; kap.castShadow = true; kopf.add(kap); // kurzer Haarschnitt
   mk(GH.kopf, haarMat, 0, 0.17, -0.07, 0.315, 0.26, 0.24, kopf);                                    // Hinterkopf
 
+  // Mädchen: lange Haare mit Pferdeschwanz, Wimpern, Lippen; keine Bartschatten
+  const mTeile = new THREE.Group(); mTeile.visible = false; kopf.add(mTeile);
+  mk(GH.kopf, haarMat, 0, 0.19, -0.085, 0.34, 0.36, 0.3, mTeile);                                    // volleres Haar hinten oben (nicht vors Gesicht)
+  for (const s of [-1, 1]) { const st = mk(GH.kaps, haarMat, 0.158 * s, 0.03, -0.05, 0.06, 0.22, 0.1, mTeile); st.rotation.z = 0.06 * s; // Strähnen seitlich bis zur Schulter
+    mk(G.box, mat('#1b1410', { r: 0.4 }), 0.062 * s, 0.229, 0.163, 0.055, 0.007, 0.006, mTeile); }      // Wimpern
+  const hinten = mk(GH.kaps, haarMat, 0, 0.0, -0.13, 0.27, 0.3, 0.12, mTeile);                       // lange Haare hinten
+  const zopf = mk(GH.kaps, haarMat, 0, 0.05, -0.27, 0.085, 0.24, 0.085, mTeile); zopf.rotation.x = 0.5; // Pferdeschwanz
+  mk(G.sph, mat('#e84393', { r: 0.5 }), 0, 0.2, -0.235, 0.075, 0.06, 0.06, mTeile);                  // Haargummi
+  mk(GH.kopf, mat('#c0566a', { r: 0.45 }), 0, 0.095, 0.16, 0.07, 0.018, 0.02, mTeile);               // Lippen
+  const rock = mk(new THREE.CylinderGeometry(0.17, 0.27, 0.3, 20, 1, true), jeansMat(hose), 0, -0.1, 0, 1, 1, 0.75, huefte); rock.material.side = THREE.DoubleSide; rock.visible = false; rock.userData.hose = true; // Rock
   const extras = new THREE.Group(); kopf.add(extras);
-  const f = { group: g, beine, arme, koerper, kopf, extras, phase: 0, haut, hut: null, brille: false };
+  const f = { group: g, beine, arme, koerper, kopf, extras, phase: 0, haut, hut: null, brille: false, maedchen: false };
+  f.setMaedchen = (ja) => { ja = !!ja; f.maedchen = ja; mTeile.visible = ja; rock.visible = ja; bart.visible = !ja; kap.scale.set(ja ? 0.34 : 0.325, ja ? 0.38 : 0.37, ja ? 0.38 : 0.365); };
   f.setKleider = (k) => {
     g.traverse(o => { if (o.userData.shirt && k.shirt) o.material = jackeMat(k.shirt); if (o.userData.hose && k.hose) o.material = jeansMat(k.hose); });
     extras.clear();
@@ -183,6 +194,7 @@ export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', 
     huefte.rotation.y = -a * 0.08; kopf.rotation.y = -a * 0.06;
     if (inAir) { beine[0].rotation.x = -0.6; beine[1].rotation.x = 0.1; knie[0].rotation.x = 1.1; knie[1].rotation.x = 0.6; arme[0].rotation.x = arme[1].rotation.x = -2.6; ellbogen[0].rotation.x = ellbogen[1].rotation.x = -0.3; }
   };
+  if (maedchen) f.setMaedchen(true);
   f.sitzen = (ja) => { beine[0].rotation.x = beine[1].rotation.x = ja ? -1.45 : 0; knie[0].rotation.x = knie[1].rotation.x = ja ? 1.45 : 0; arme[0].rotation.x = arme[1].rotation.x = ja ? -0.6 : 0; ellbogen[0].rotation.x = ellbogen[1].rotation.x = ja ? -0.7 : 0; };
   f.winken = (t) => { arme[1].rotation.z = -2.6 + Math.sin(t * 8) * 0.3; ellbogen[1].rotation.x = -0.4; };
   return f;

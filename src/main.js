@@ -79,14 +79,20 @@ let G = null; // Spielzustand
   G = new Spiel(sp);
   await G.bauen();
   fortschritt(1, '');
+  const fw = $('figur-start'); const fwBauen = () => fw.replaceChildren(el('div', { class: 'figur-frage' }, t('figur_wahl')), G.figurKnoepfe(fwBauen)); fwBauen(); fw.hidden = false;
   const b = $('start-knopf'); b.textContent = '▶ ' + t('start'); b.hidden = false;
-  b.onclick = () => { entsperren(); $('laden-bildschirm').hidden = true; $('hud').hidden = false; G.los(); };
+  b.onclick = () => { entsperren(); fw.replaceChildren(); $('laden-bildschirm').hidden = true; $('hud').hidden = false; G.los(); };
   window.__iw = G; G.CFG = CFG; // für Tests
 })();
 
 class Spiel {
   constructor(sp) {
+    let neu = true; try { neu = !localStorage.getItem('iw-spielstand-' + sp.id); } catch {}
     this.sp = sp; this.stand = ladeStand(sp.id, CFG.bank); this.zeit = 0;
+    // Startgeld (config/spieler.json): Ryan und Adam 1 Billion, alle anderen 0 – sie verdienen ihr Geld mit Lernen
+    const sg = sp.startgeld ?? CFG.spieler.startgeldAndere ?? 0;
+    if (neu) this.stand.geld = sg; else if (!this.stand.startgeldV2) this.stand.geld = Math.max(this.stand.geld, sg);
+    this.stand.startgeldV2 = true;
     if (!this.stand.autos.length) { this.stand.autos.push({ id: 'start_kometa', art: 'kleinwagen', farbe: sp.farbe, name: { de: 'Kometa Mini (Geschenk)', en: 'Kometa Mini (gift)', ar: 'كوميتا ميني (هدية)' } }); this.stand.aktivAuto = 0; } // Startauto: jeder kann sofort fahren
     if (this.stand.stadt !== CFG.stadt.id) { this.stand.pos = null; this.stand.autoPos = null; this.stand.imAuto = false; this.stand.stadt = CFG.stadt.id; } // andere Karte: auf dem Platz neu starten
     this.schoen = E.grafik === 'schoen';
@@ -123,7 +129,7 @@ class Spiel {
     this.geschichte = new Geschichte(this, CFG); this.lernen = new Lernen(this, CFG); this.buehneOrt = this.lernen.buehneBauen();
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
-    this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut }); s.add(this.fig.group); this.kleiderAnwenden();
+    this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut, maedchen: this.istMaedchen() }); s.add(this.fig.group); this.kleiderAnwenden();
     this.meinSchild = this.namensSchild(this.fig.group, this.spielerName(this.sp), this.sp.farbe); this.meinSchild.scale.set(0.95, 0.38, 1); this.meinSchild.position.y = 2.25; // Name über dem Kopf (auch bei mir)
     const st = this.stand; const start = st.pos || { x: CFG.stadt.start.x, z: CFG.stadt.start.z, rot: Math.PI };
     this.p = { x: start.x, z: start.z, y: 0, vy: 0, rot: start.rot || 0, tempo: 0 };
@@ -243,6 +249,13 @@ class Spiel {
   namensSchild(obj, name, farbe) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: schildTextur(name, '', farbe, '#fff', 320), transparent: true, depthTest: false }));
     s.scale.set(1.6, 0.64, 1); s.position.y = 2.3; s.renderOrder = 5; obj.add(s); return s;
+  }
+  istMaedchen() { return (this.stand.figur || this.sp.figur) === 'maedchen'; }
+  // Mädchen oder Junge wählen (Startbildschirm und Einstellungen); Freunde sehen es auch
+  figurWaehlen(art) { this.stand.figur = art; this.fig.setMaedchen(art === 'maedchen'); this.speichern(); }
+  figurKnoepfe(nachher) {
+    const mk = (art, txt) => knopf(txt, () => { this.figurWaehlen(art); nachher?.(); }, this.istMaedchen() === (art === 'maedchen') ? 'gruen' : '');
+    return el('div', { class: 'knopf-reihe figur-wahl' }, mk('junge', '👦 ' + t('junge')), mk('maedchen', '👧 ' + t('maedchen')));
   }
   kleiderAnwenden() {
     const k = this.stand.kleider; const katalog = CFG.laeden.laeden.flatMap(l => l.artikel);
@@ -436,7 +449,8 @@ class Spiel {
     tap('k-einst', () => this.einstellungen());
     tap('k-befreien', () => this.befreien());
     tap('k-raus', () => this.raus());
-    tap('k-springen', () => this.springen());
+    // Springen auch während man mit dem anderen Finger rennt: pointerdown statt click (Mehrfinger-Tippen löst auf dem Tablet kein click aus)
+    $('k-springen').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); entsperren(); this.springen(); });
     tap('k-auto', () => this.autoKnopf());
     tap('k-aktion', () => this.aktion && this.aktion.f());
     tap('k-ziel-weg', () => { this.navi.stop(); this.autopilot = false; this.karte.route = null; $('ziel-anzeige').hidden = true; });
@@ -444,7 +458,7 @@ class Spiel {
     $('karte-zu').addEventListener('click', () => this.karte.schliesse());
     $('panel').addEventListener('pointerdown', e => e.stopPropagation());
   }
-  springen() { if (this.wo === 'welt' && this.imAuto) { SFX.hupe(); return; } if (this.p.y <= 0.001) { this.p.vy = 9; SFX.sprung(); } } // Ryans Wunsch: höher springen (gut 2 m), nie bestraft
+  springen() { if (this.wo === 'welt' && this.imAuto) { SFX.hupe(); return; } if (this.p.y <= 0.15 && this.p.vy <= 0.5) { const B = CFG.regeln.bewegung || {}; this.p.vy = B.sprungKraft || 11.5; SFX.sprung(); } } // Ryans Wunsch: noch höher springen (gut 3.5 m), auch im Rennen, nie bestraft
   autoKnopf() {
     if (this.wo !== 'welt') return;
     if (this.imAuto) this.aussteigen();
@@ -576,6 +590,7 @@ class Spiel {
       inhalt.append(el('div', { class: 'h2' }, t('spieler')), el('div', { class: 'knopf-reihe' }, ...CFG.spieler.spieler.map(s => knopf(s.name, () => { if (s.id === this.sp.id) return; this.speichern(); letzterSpieler(s.id); location.href = location.pathname + '?p=' + s.id; }, s.id === this.sp.id ? 'blau' : ''))));
       { const nf = el('input', { type: 'text', class: 'rayan-feld', value: this.spielerName(this.sp), maxlength: '16', dir: 'auto' }); nf.addEventListener('keydown', e => e.stopPropagation());
         inhalt.append(el('div', { class: 'h2' }, '🏷️ ' + t('mein_name')), el('div', { class: 'knopf-reihe' }, nf, knopf('💾 ' + t('ki_speichern'), () => { const n = nf.value.trim().slice(0, 16); this.stand.anzeigeName = n && n !== this.sp.name ? n : null; this.meinSchild.material.map = schildTextur(this.spielerName(this.sp), '', this.sp.farbe, '#fff', 320); this.speichern(); toast('✅ ' + this.spielerName(this.sp)); }, 'blau'))); }
+      inhalt.append(el('div', { class: 'h2' }, '🧍 ' + t('figur_wahl')), this.figurKnoepfe(() => this.einstellungen()));
       if (this.lernen) this.lernen.einstellungen(inhalt);
       { const f = el('input', { type: 'password', class: 'rayan-feld', placeholder: '••••••••', autocomplete: 'off' }); f.addEventListener('keydown', e => e.stopPropagation());
         inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_info')), el('div', { class: 'info-zeile' }, kiBereit() ? t('ki_ok') : t('ki_aus')),
@@ -709,7 +724,11 @@ class Spiel {
     const e = this.eingabe, p = this.p; const frei = this.wo === 'welt' ? (x, z) => this.stadt.frei(x, z) : (x, z) => this.innen.frei(x, z);
     const fx = Math.sin(this.kam.yaw), fz = Math.cos(this.kam.yaw);
     let mx = fx * e.y - fz * e.x, mz = fz * e.y + fx * e.x; // vorwärts + rechts (relativ zur Kamera)
-    const l = Math.hypot(mx, mz); const tempo = Math.min(1, l) * (this.wo === 'welt' ? 6 : 4);
+    const l = Math.hypot(mx, mz); const B = CFG.regeln.bewegung || {};
+    // Rennen: Stick ganz drücken = rennen, nach kurzer Zeit noch schneller (Sprint). Drinnen gemütlich.
+    this.rennT = l > 0.9 ? (this.rennT || 0) + dt : 0;
+    const vmax = this.wo === 'welt' ? (B.rennen || 10) + Math.min(1, Math.max(0, this.rennT - 1) / 1.5) * ((B.sprint || 14) - (B.rennen || 10)) : 4.5;
+    const tempo = Math.min(1, l) * vmax;
     if (l > 0.05) {
       mx /= l; mz /= l; const nx = p.x + mx * tempo * dt, nz = p.z + mz * tempo * dt; const R = 0.35;
       const ok = (x, z) => frei(x + R, z) && frei(x - R, z) && frei(x, z + R) && frei(x, z - R);
@@ -723,7 +742,7 @@ class Spiel {
       } else this.steckZeit = 0;
       p.rot += winkelDiff(p.rot, Math.atan2(mx, mz)) * Math.min(1, dt * 12);
     }
-    p.vy -= 18 * dt; p.y = Math.max(0, p.y + p.vy * dt); if (p.y === 0) p.vy = 0;
+    p.vy -= (B.schwerkraft || 18) * dt; p.y = Math.max(0, p.y + p.vy * dt); if (p.y === 0) p.vy = 0;
     p.tempo = l > 0.05 ? tempo : 0;
     this.fig.group.position.set(p.x, p.y, p.z); this.fig.group.rotation.y = p.rot; this.fig.update(dt, p.tempo, p.y > 0.05);
     if (this.wo === 'innen' && this.innen.amAusgang(p.x, p.z)) this.raus();
@@ -791,6 +810,7 @@ class Spiel {
     f.daten = d; f.zuletzt = performance.now();
     if (d.name && f.name !== d.name) { f.name = d.name; f.fig.schild.material.map = schildTextur(d.name, '', s.farbe, '#fff', 320); }
     if (d.kl) f.fig.setKleider(d.kl);
+    if (!!d.fg !== f.fig.maedchen) f.fig.setMaedchen(!!d.fg);
     if ((this.freundStufe ||= {})[von] !== d.haus) { this.freundStufe[von] = d.haus || 0; this.stadt.setzeHaus(s.haus, d.haus || 0, t('haus_von', { name: s.name }), s.farbe); }
     const key = d.imAuto ? d.auto.art + d.auto.farbe : '';
     if (key !== f.autoKey) { if (f.auto) this.welt.remove(f.auto); f.auto = key ? autoModell(d.auto.art, d.auto.farbe) : null; if (f.auto) this.welt.add(f.auto); f.autoKey = key; }
@@ -854,7 +874,7 @@ class Spiel {
     if ((this.hudT = (this.hudT || 0) + echt) > 0.25) { this.hudT = 0; this.hudAktualisieren(); this.aktionBestimmen(); const h = Math.floor(st.tageszeit), m = Math.floor((st.tageszeit - h) * 60); $('uhr').textContent = `${h}:${String(m).padStart(2, '0')}`; }
     // Netz: Position senden
     if ((this.netzT = (this.netzT || 0) + echt) > 0.12 && this.netz.verbunden().length) { this.netzT = 0; const k = st.kleider; const kat = CFG.laeden.laeden.flatMap(l => l.artikel); const fa = id => kat.find(a => a.id === id);
-      this.netz.senden({ io: this.wo === 'innen' ? this.innenOrt?.id : null, name: this.spielerName(this.sp), mb: st.moebel.slice(0, 20), x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
+      this.netz.senden({ fg: this.istMaedchen() ? 1 : 0, io: this.wo === 'innen' ? this.innenOrt?.id : null, name: this.spielerName(this.sp), mb: st.moebel.slice(0, 20), x: this.p.x, z: this.p.z, y: this.p.y, rot: this.p.rot, tempo: this.p.tempo, ort: this.wo, imAuto: this.imAuto, auto: this.auto ? { art: this.auto.art, farbe: this.auto.farbe } : null, haus: st.hausStufe,
         kl: { shirt: k.shirt ? (fa(k.shirt)?.farbe || k.shirt) : (this.sp.jacke || this.sp.farbe), hose: k.hose ? (fa(k.hose)?.farbe || k.hose) : '#22262e', hut: k.hut ? (fa(k.hut)?.art || k.hut) : null, hutFarbe: k.hutFarbe, brille: k.brille } }); }
     this.kameraUpdate(echt);
     this.renderer.render(this.wo === 'welt' ? this.welt : this.innen.scene, this.kamera);
