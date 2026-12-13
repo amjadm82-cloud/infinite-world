@@ -1,0 +1,384 @@
+{
+ "_info": "Ryans Geschichte «Streit mit der Polizei» (Bauauftrag 3). Roter Knopf ✕ → Raum beim Chef → mit dem Chef sprechen (Mikrofon) → Plan 1 oder 2 läuft wie ein Film. Zufall: chefGlaubt, gerichtGruen, harryGlaubt, angerJa (0..1). Jede Zeile kann mehrere Varianten haben (es wird zufällig eine gewählt). Kindgerecht: keine Gewalt, niemand wird verletzt.",
+ "handyName": "Sternfon",
+ "videoApp": "Klick-TV",
+ "chance": {
+  "chefGlaubt": 0.35,
+  "gerichtGruen": 0.55,
+  "harryGlaubt": 0.6,
+  "angerJa": 0.75,
+  "plan2Gewinnt": 0.8
+ },
+ "belohnung": 200,
+ "personen": {
+  "polizist": {
+   "icon": "👮‍♂️",
+   "name": {
+    "de": "Polizist Kurt",
+    "en": "Officer Kurt",
+    "ar": "الشرطي كورت"
+   },
+   "stimme": {
+    "pitch": 0.8,
+    "rate": 1.0
+   }
+  },
+  "chef": {
+   "icon": "👨‍💼",
+   "name": {
+    "de": "Polizei-Chef",
+    "en": "Police Chief",
+    "ar": "رئيس الشرطة"
+   },
+   "stimme": {
+    "pitch": 0.7,
+    "rate": 0.95
+   }
+  },
+  "richter": {
+   "icon": "👩‍⚖️",
+   "name": {
+    "de": "Richterin",
+    "en": "Judge",
+    "ar": "القاضية"
+   },
+   "stimme": {
+    "pitch": 1.15,
+    "rate": 0.95
+   }
+  },
+  "harry": {
+   "icon": "🕴️",
+   "name": {
+    "de": "Grosser Chef Harry",
+    "en": "Big Boss Harry",
+    "ar": "الرئيس الكبير هاري"
+   },
+   "stimme": {
+    "pitch": 0.6,
+    "rate": 0.9
+   }
+  },
+  "anger": {
+   "icon": "👩‍💼",
+   "name": {
+    "de": "Manager Anger",
+    "en": "Manager Anger",
+    "ar": "المدير أنغر"
+   },
+   "stimme": {
+    "pitch": 1.1,
+    "rate": 1.05
+   }
+  },
+  "sprecher": {
+   "icon": "📺",
+   "name": {
+    "de": "Nachrichten",
+    "en": "News",
+    "ar": "الأخبار"
+   },
+   "stimme": {
+    "pitch": 1.0,
+    "rate": 1.05
+   }
+  }
+ },
+ "texte": {
+  "titel": {
+   "de": "Streit mit der Polizei",
+   "en": "Arguing with the police",
+   "ar": "جدال مع الشرطة"
+  },
+  "knopf": {
+   "de": "Mit der Polizei streiten",
+   "en": "Argue with the police",
+   "ar": "جادل الشرطة"
+  },
+  "gehen": [
+   {
+    "de": "Komm mit, wir gehen zum Chef!",
+    "en": "Come along, we're going to the chief!",
+    "ar": "تعال معي، سنذهب إلى الرئيس!"
+   }
+  ],
+  "chef_hallo": [
+   {
+    "de": "Was ist hier los? Erzähl mir alles. Drück auf das Mikrofon und sprich mit mir.",
+    "en": "What's going on here? Tell me everything. Press the microphone and talk to me.",
+    "ar": "ماذا يحدث هنا؟ أخبرني بكل شيء. اضغط على الميكروفون وتحدّث معي."
+   },
+   {
+    "de": "Aha, ein Streit! Ich höre zu. Sag mir, was passiert ist.",
+    "en": "Aha, an argument! I'm listening. Tell me what happened.",
+    "ar": "آها، جدال! أنا أستمع. قل لي ماذا حدث."
+   }
+  ],
+  "chef_offline": [
+   {
+    "de": "Hm, ich verstehe. Hast du einen Beweis?",
+    "en": "Hmm, I see. Do you have any proof?",
+    "ar": "همم، فهمت. هل لديك دليل؟"
+   },
+   {
+    "de": "Das ist eine schwere Sache. Zeig mir einen Beweis!",
+    "en": "That's a serious matter. Show me proof!",
+    "ar": "هذا أمر خطير. أرني دليلاً!"
+   },
+   {
+    "de": "Interessant. Und wie willst du das beweisen?",
+    "en": "Interesting. And how will you prove that?",
+    "ar": "مثير للاهتمام. وكيف ستثبت ذلك؟"
+   }
+  ],
+  "plan_frage": {
+   "de": "Welchen Plan zeigst du dem Chef?",
+   "en": "Which plan do you show the chief?",
+   "ar": "أي خطة ستعرضها على الرئيس؟"
+  },
+  "plan1": {
+   "de": "Plan 1: Sicherheitskamera",
+   "en": "Plan 1: Security camera",
+   "ar": "الخطة ١: كاميرا المراقبة"
+  },
+  "plan2": {
+   "de": "Plan 2: Nachrichten-Video",
+   "en": "Plan 2: News video",
+   "ar": "الخطة ٢: فيديو الأخبار"
+  },
+  "zuschauen": {
+   "de": "Jetzt schau zu – die Geschichte läuft!",
+   "en": "Now watch – the story is playing!",
+   "ar": "الآن شاهد، القصة تبدأ!"
+  },
+  "p1_ryan_1": [
+   {
+    "de": "Chef, dieser Polizist hat mein Handy gestohlen!",
+    "en": "Chief, this officer stole my phone!",
+    "ar": "يا رئيس، هذا الشرطي سرق هاتفي!"
+   },
+   {
+    "de": "Er war es! Er hat mir mein Handy weggenommen!",
+    "en": "It was him! He took my phone!",
+    "ar": "إنه هو! لقد أخذ هاتفي!"
+   }
+  ],
+  "p1_pol_1": [
+   {
+    "de": "Ich war's nicht! Ich schwöre!",
+    "en": "It wasn't me! I promise!",
+    "ar": "لم أكن أنا! أقسم!"
+   },
+   {
+    "de": "Was? Ich? Niemals!",
+    "en": "What? Me? Never!",
+    "ar": "ماذا؟ أنا؟ أبداً!"
+   }
+  ],
+  "p1_ryan_2": [
+   {
+    "de": "Dann schauen wir die Sicherheitskamera an!",
+    "en": "Then let's look at the security camera!",
+    "ar": "إذن لننظر إلى كاميرا المراقبة!"
+   }
+  ],
+  "p1_kamera": [
+   {
+    "de": "Auf dem Video: Ein Polizist nimmt leise ein Handy vom Tisch und steckt es ein.",
+    "en": "On the video: an officer quietly takes a phone from the table and pockets it.",
+    "ar": "في الفيديو: شرطي يأخذ هاتفاً من الطاولة بهدوء ويضعه في جيبه."
+   }
+  ],
+  "p1_chef_glaubt": [
+   {
+    "de": "Tatsächlich! Das Video ist klar. Du bist frei!",
+    "en": "Indeed! The video is clear. You are free!",
+    "ar": "فعلاً! الفيديو واضح. أنت حر!"
+   }
+  ],
+  "p1_chef_unsicher": [
+   {
+    "de": "Hm, das Bild ist ein bisschen dunkel … Ich bin nicht sicher. Das soll das Gericht entscheiden!",
+    "en": "Hmm, the picture is a bit dark … I'm not sure. The court will decide!",
+    "ar": "همم، الصورة مظلمة قليلاً… لست متأكداً. فلتقرر المحكمة!"
+   }
+  ],
+  "gericht_hammer": [
+   {
+    "de": "Ruhe! Ruhe im Gericht!",
+    "en": "Order! Order in the court!",
+    "ar": "هدوء! هدوء في المحكمة!"
+   }
+  ],
+  "gericht_frage": [
+   {
+    "de": "Ich habe das Video gesehen. Jetzt entscheide ich. Grünes Licht heisst frei, rotes Licht heisst verloren.",
+    "en": "I have seen the video. Now I decide. Green light means free, red light means lost.",
+    "ar": "لقد شاهدت الفيديو. الآن أقرر. الضوء الأخضر يعني حرّ، والأحمر يعني خسرت."
+   }
+  ],
+  "gericht_gruen": [
+   {
+    "de": "Grünes Licht! Du bist frei. Der Polizist muss dir das Handy zurückgeben!",
+    "en": "Green light! You are free. The officer must give your phone back!",
+    "ar": "ضوء أخضر! أنت حر. على الشرطي أن يعيد لك هاتفك!"
+   }
+  ],
+  "gericht_rot": [
+   {
+    "de": "Rotes Licht … Das reicht mir nicht. Geh zum grossen Chef Harry!",
+    "en": "Red light … That's not enough for me. Go to the big boss Harry!",
+    "ar": "ضوء أحمر… هذا لا يكفي. اذهب إلى الرئيس الكبير هاري!"
+   }
+  ],
+  "harry_hallo": [
+   {
+    "de": "Ich bin Harry, der grosse Chef. Ich schaue mir alles noch einmal ganz genau an.",
+    "en": "I'm Harry, the big boss. I'll look at everything again very carefully.",
+    "ar": "أنا هاري، الرئيس الكبير. سأنظر إلى كل شيء مرة أخرى بدقة."
+   }
+  ],
+  "harry_glaubt": [
+   {
+    "de": "Ich glaube dir. Du bist frei – und der Polizist bekommt eine Strafe!",
+    "en": "I believe you. You are free – and the officer gets a penalty!",
+    "ar": "أنا أصدقك. أنت حر، والشرطي سيُعاقب!"
+   }
+  ],
+  "harry_nicht": [
+   {
+    "de": "Tut mir leid, das ist nicht genug Beweis. Diesmal verlierst du. Vielleicht klappt es beim nächsten Mal!",
+    "en": "Sorry, that's not enough proof. This time you lose. Maybe next time!",
+    "ar": "آسف، هذا ليس دليلاً كافياً. هذه المرة خسرت. ربما في المرة القادمة!"
+   }
+  ],
+  "p2_ryan_1": [
+   {
+    "de": "Chef, schau dir das an! Auf meinem Handy läuft gerade eine Nachrichten-Sendung über diesen Polizisten.",
+    "en": "Chief, look at this! There's a news show about this officer on my phone right now.",
+    "ar": "يا رئيس، انظر إلى هذا! هناك نشرة أخبار عن هذا الشرطي على هاتفي الآن."
+   }
+  ],
+  "p2_news": [
+   {
+    "de": "Eilmeldung! Ein Polizist hat einem Kind etwas gestohlen.",
+    "en": "Breaking news! An officer stole something from a child.",
+    "ar": "خبر عاجل! شرطي سرق شيئاً من طفل."
+   },
+   {
+    "de": "Danach hat er sich hinter einer Mülltonne versteckt.",
+    "en": "Then he hid behind a trash bin.",
+    "ar": "ثم اختبأ خلف حاوية القمامة."
+   },
+   {
+    "de": "Dann hat er geduscht – damit er nicht mehr nach Müll riecht!",
+    "en": "Then he took a shower – so he wouldn't smell like trash!",
+    "ar": "ثم استحم، حتى لا تكون رائحته مثل القمامة!"
+   },
+   {
+    "de": "Und in der Nacht hat er das ganze Geld aus dem Supermarkt geholt. Die Sicherheitskamera hat alles gefilmt!",
+    "en": "And at night he took all the money from the supermarket. The security camera filmed everything!",
+    "ar": "وفي الليل أخذ كل المال من السوبرماركت. كاميرا المراقبة صوّرت كل شيء!"
+   }
+  ],
+  "p2_pol": [
+   {
+    "de": "Das … das ist ein anderer Polizist!",
+    "en": "That … that's a different officer!",
+    "ar": "هذا… هذا شرطي آخر!"
+   },
+   {
+    "de": "Äh … das sieht mir nur ähnlich!",
+    "en": "Uh … he just looks like me!",
+    "ar": "آه… إنه يشبهني فقط!"
+   }
+  ],
+  "p2_chef": [
+   {
+    "de": "Das ist eine grosse Sache. Das muss Harry entscheiden!",
+    "en": "This is a big deal. Harry has to decide!",
+    "ar": "هذا أمر كبير. على هاري أن يقرر!"
+   }
+  ],
+  "p2_harry_unsicher": [
+   {
+    "de": "Hmm … ist das wirklich unser Supermarkt? Ich frage den Manager Anger.",
+    "en": "Hmm … is that really our supermarket? I'll ask the manager Anger.",
+    "ar": "همم… هل هذا حقاً السوبرماركت الخاص بنا؟ سأسأل المدير أنغر."
+   }
+  ],
+  "p2_anger_ja": [
+   {
+    "de": "Ja, Harry! Das ist unser Video. Heute Morgen war die Kasse leer!",
+    "en": "Yes, Harry! That's our video. This morning the cash register was empty!",
+    "ar": "نعم يا هاري! هذا فيديو المتجر. هذا الصباح كان الصندوق فارغاً!"
+   }
+  ],
+  "p2_anger_weiss_nicht": [
+   {
+    "de": "Ich muss kurz nachschauen … Ja! Es fehlt wirklich Geld.",
+    "en": "Let me check … Yes! Money really is missing.",
+    "ar": "دعني أتحقق… نعم! هناك فعلاً مال مفقود."
+   }
+  ],
+  "p2_harry_ende": [
+   {
+    "de": "Dann ist es klar: Der Polizist kommt ins Gefängnis. Du bist frei!",
+    "en": "Then it's clear: the officer goes to prison. You are free!",
+    "ar": "إذن الأمر واضح: الشرطي يذهب إلى السجن. وأنت حر!"
+   }
+  ],
+  "p2_harry_nein": [
+   {
+    "de": "Das Video ist zu unscharf. Ich kann es nicht sicher sagen. Diesmal bleibt alles, wie es ist.",
+    "en": "The video is too blurry. I can't say for sure. This time everything stays as it is.",
+    "ar": "الفيديو غير واضح. لا أستطيع أن أتأكد. هذه المرة يبقى كل شيء كما هو."
+   }
+  ],
+  "gewonnen": {
+   "de": "Gewonnen! Du bist frei.",
+   "en": "You won! You are free.",
+   "ar": "لقد فزت! أنت حر."
+  },
+  "verloren": {
+   "de": "Diesmal verloren. Versuch es später noch einmal!",
+   "en": "Lost this time. Try again later!",
+   "ar": "خسرت هذه المرة. حاول مرة أخرى لاحقاً!"
+  },
+  "pol_gefaengnis": {
+   "de": "Der Polizist Kurt kommt ins Gefängnis.",
+   "en": "Officer Kurt goes to prison.",
+   "ar": "الشرطي كورت يذهب إلى السجن."
+  },
+  "weiter": {
+   "de": "Weiter",
+   "en": "Next",
+   "ar": "التالي"
+  },
+  "schliessen": {
+   "de": "Schliessen",
+   "en": "Close",
+   "ar": "إغلاق"
+  },
+  "mit_chef": {
+   "de": "Mit dem Chef sprechen",
+   "en": "Talk to the chief",
+   "ar": "تحدّث مع الرئيس"
+  },
+  "plan_waehlen": {
+   "de": "Plan wählen",
+   "en": "Choose plan",
+   "ar": "اختر الخطة"
+  },
+  "kamera_titel": {
+   "de": "Sicherheitskamera",
+   "en": "Security camera",
+   "ar": "كاميرا المراقبة"
+  },
+  "news_titel": {
+   "de": "Nachrichten",
+   "en": "News",
+   "ar": "الأخبار"
+  }
+ }
+}

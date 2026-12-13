@@ -16,5 +16,17 @@
   "ladenRabattMax": 5000,
   "auftragWoerter": 5,
   "auftragBonus": 100,
-  "sekunden": 30
+  "sekunden": 30,
+  "_stufen": "Bauauftrag 4 – Stufen wie MynaLingua: 0 Laute, 1 kurze Wörter, 2 längere Wörter, 3 kurze Sätze, 4 lange Sätze, 5 Zungenbrecher. aufstieg = so viele Einträge der Stufe müssen sitzen (3× richtig), dann geht die nächste Stufe auf (Stufe 0 → 1 braucht 20 Laute …). aufstiegBonus = Spielgeld beim Aufsteigen. neueGleichzeitig = so viele neue Wörter auf einmal. wiederholenAnteil = Anteil Wiederholungen aus früheren Stufen.",
+  "aufstieg": [20, 40, 150, 20, 15],
+  "aufstiegBonus": 500,
+  "neueGleichzeitig": 6,
+  "wiederholenAnteil": 0.25,
+  "_bloecke": "Buchstaben-Blöcke in der Stadt: blockBuchstabe = Geld pro aufgehobenem Block, blockWortBasis + blockWortProBuchstabe × Länge = Bonus, wenn das Wort gebaut und gesagt ist. blockAbstand = so weit weg liegen die Blöcke (Meter). blockWortMax = längstes Wort aus Blöcken.",
+  "blockBuchstabe": 5,
+  "blockWortBasis": 30,
+  "blockWortProBuchstabe": 10,
+  "blockAbstandMin": 10,
+  "blockAbstandMax": 45,
+  "blockWortMax": 7
 }

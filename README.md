@@ -22,9 +22,13 @@ Sprachen: Deutsch, Englisch, Arabisch (mit Rechts-nach-links).
 - Autos nur mit Fantasie-Marken (Kometa, Sonnenroller, Zebrano, Rheinpfeil, Mondgleiter, Felsen-Jeep, Blitzflitzer, Sternrenner). Kein Unfallschaden.
 - **GPS** mit grosser Karte, Route, grünem Pfeil, Ansagen von Rayan und **Autopilot**.
 - **Rayan** (ريان) beantwortet Fragen und zeigt den Weg.
-- **Bank** nach Ryans Regeln (`config/bank.json`): 16 → 50, 50 → 100, 100 → 1000, 1000 → 1 Million, 1 Million → 2 Millionen, sonst doppelt, nach 1 Minute Spielzeit.
+- **Bank** nach Ryans Regeln (`config/bank.json`), Start mit 1 Million, Auszahlung direkt in den Geldbeutel: 16 → 50, 50 → 100, 100 → 1000, 1000 → 1 Million, 1 Million → 2 Millionen, sonst doppelt, nach 1 Minute Spielzeit.
 - **Wunsch-Mikrofon:** Ein Wunsch kostet 1000 Spielgeld. Spracherkennung, wo das Gerät sie hat, sonst Bildauswahl. Es gibt nur Dinge aus dem Spiel (`config/wuensche.json`).
 - **Zusammen spielen:** Sind Ryan und Adam beide online, sehen sie sich in der Stadt (PeerJS/WebRTC). Ohne Internet spielt jeder allein weiter, ohne Fehlermeldung. In den Einstellungen abschaltbar.
+- **Regeln und Polizei** (`config/regeln.json`): kein Tempolimit, Gefängnis 3 Minuten, Flucht jederzeit, leise befreien, Supermarkt mit Kasse. Details: `BAUAUFTRAG-3.md`.
+- **Mit der Polizei streiten:** roter Knopf ✕, Film mit Plan 1 (Kamera, Gericht, Harry) oder Plan 2 (Klick-TV, Anger). Texte und Zufall in `config/streit.json`.
+- **Spiel-Handy «Sternfon»:** Fotos, Videos, Galerie, Klick-TV.
+- **Mini-Karte** oben rechts; Tempo, Sprung und Tag/Nacht in `config/bewegung.json`.
 - Jeder Spieler hat seinen eigenen Spielstand auf dem Gerät (localStorage).
 
 ## Aufbau
@@ -38,7 +42,7 @@ ryan/, adam/                               Weiterleitungen auf GitHub Pages
 kurzlinks/                                 Weiterleitungen für mynalingua.com (noindex)
 tools/osm/                                 OSM-Export (Overpass / OSM-API) und Umwandlung
 tools/tts/                                 Text-to-Speech für Rayan (Secret GOOGLE_TTS_KEY)
-tests/                                     Playwright-Tests (smoke, e2e mit Touch)
+tests/                                     Playwright-Tests (smoke, e2e mit Touch, bauauftrag3)
 ```
 
 ## Neues Quartier / neue Stadt

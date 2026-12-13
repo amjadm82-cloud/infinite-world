@@ -27,10 +27,10 @@ function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n)
 export function aehnlich(gesagt, soll) {
   const g = normal(gesagt), s = normal(soll); if (!g || !s) return false; if (g === s || g.includes(s)) return true;
   const sw = s.split(' ');
-  if (sw.length === 1) { const kand = [g, ...g.split(' ')]; return kand.some(k => 1 - lev(k, s) / Math.max(k.length, s.length) >= 0.7); }
+  if (sw.length === 1) { const kand = [g, ...g.split(' ')]; return kand.some(k => 1 - lev(k, s) / Math.max(k.length, s.length) >= 0.6); } // Kinderaussprache: grosszügig
   const gw = g.split(' '); let treffer = 0;
-  for (const w of sw) if (gw.some(x => x === w || (w.length > 3 && 1 - lev(x, w) / Math.max(x.length, w.length) >= 0.7))) treffer++;
-  return treffer / sw.length >= 0.6;
+  for (const w of sw) if (gw.some(x => x === w || (w.length > 3 && 1 - lev(x, w) / Math.max(x.length, w.length) >= 0.6))) treffer++;
+  return treffer / sw.length >= 0.55;
 }
 // Arabische Buchstaben ohne Taschkil (zum Buchstabieren)
 const grundBuchstaben = (w, lang) => lang === 'ar' ? [...w.replace(TASCHKIL, '')].filter(c => c.trim()) : [...w].filter(c => c.trim());
@@ -40,19 +40,34 @@ export class Lernen {
   constructor(spiel, CFG) {
     this.g = spiel; this.CFG = CFG; this.B = CFG.lernBelohnung || {}; this.cache = {}; this.letzteAuto = 0; this.muenzZaehler = 0; this.laeuft = false;
     const st = spiel.stand; st.lernen ||= { sprache: null, stufe: {}, w: {} };
+    // Bauauftrag 4: Stufen wie MynaLingua 0–5 (vorher 1–6) und Freischalten (frei = höchste erreichte Stufe)
+    const L = st.lernen; if (!L.v4) { for (const k in L.stufe) L.stufe[k] = Math.max(0, L.stufe[k] - 1); L.frei = { ...L.stufe }; L.v4 = true; }
+    L.frei ||= {};
   }
   get st() { return this.g.stand.lernen; }
   sprache() { return this.st.sprache || (['de', 'en', 'ar'].includes(getLang()) ? getLang() : 'de'); }
-  stufe(lang = this.sprache()) { return this.st.stufe[lang] || 2; }
+  stufe(lang = this.sprache()) { return Math.min(this.st.stufe[lang] ?? 0, this.frei(lang)); }
+  frei(lang = this.sprache()) { return this.st.frei[lang] ?? this.st.stufe[lang] ?? 0; }
+  // Wie viele Einträge einer Stufe sitzen (3× richtig) – und braucht es zum Weiterkommen
+  sitzt(stufe, lang = this.sprache()) { const f = this.fort(lang), n = this.B.gelerntNach || 3; return stufe.items.filter(it => (f[it.t]?.[0] || 0) >= n).length; }
+  braucht(stufe) { const a = this.B.aufstieg || [20, 40, 150, 20, 15]; return Math.min(stufe.items.length, a[stufe.nr] ?? Infinity); }
+  // Aufbauend: erst weiter, wenn die Stufe sitzt
+  async aufstiegPruefen(lang = this.sprache()) {
+    const d = await this.daten(lang); if (!d) return; const fr = this.frei(lang); const st = d.stufen.find(s => s.nr === fr); const naechste = d.stufen.find(s => s.nr === fr + 1);
+    if (!st || !naechste || this.sitzt(st, lang) < this.braucht(st)) return;
+    this.st.frei[lang] = fr + 1; if ((this.st.stufe[lang] ?? 0) === fr) this.st.stufe[lang] = fr + 1;
+    const bonus = this.B.aufstiegBonus || 0; this.g.stand.geld += bonus; this.g.hudAktualisieren(); this.g.speichern(); this.hud(); SFX.wunsch?.();
+    const text = t('lern_aufstieg', { n: fr, m: fr + 1, x: tn(naechste.name) }); setTimeout(() => { sprechblase('🎉 ' + text + (bonus ? ` 🪙 +${geld(bonus)}` : ''), 7000); sprich(null, text); }, 1600);
+  }
   async daten(lang = this.sprache()) {
     if (!this.cache[lang]) { try { const r = await fetch(`config/lernen-${lang}.json`); this.cache[lang] = r.ok ? await r.json() : null; } catch { this.cache[lang] = null; } }
     return this.cache[lang];
   }
   fort(lang = this.sprache()) { return (this.st.w[lang] ||= {}); }
-  gelernt(lang = this.sprache()) { const f = this.fort(lang), n = this.B.gelerntNach || 3; let z = 0; for (const k in f) if (f[k][0] >= n && !f[k][3]) z++; return z; }
+  gelernt(lang = this.sprache()) { const f = this.fort(lang), n = this.B.gelerntNach || 3; let z = 0; for (const k in f) if (f[k][0] >= n && !f[k][3] && grundBuchstaben(k, lang).length > 1) z++; return z; } // nur Wörter/Sätze, keine einzelnen Buchstaben
   async hud() {
     const lang = this.sprache(), d = await this.daten(lang); const c = $('lern-chip'); if (!d) { c.hidden = true; return; }
-    c.hidden = false; c.textContent = `📚 ${t('woerter')}: ${this.gelernt(lang)} / ${this.B.zielWoerter || 1000} · ${t('stufe')} ${this.stufe(lang)}`;
+    c.hidden = false; c.textContent = `📚 ${t('stufe')} ${this.stufe(lang)} – ${geld(this.gelernt(lang))} / ${geld(this.B.zielWoerter || 1000)} ${t('woerter')}`;
     if (!c.onclick) c.onclick = () => this.panel();
   }
   belohnung(stufeId, item) {
@@ -62,6 +77,9 @@ export class Lernen {
   // Nächstes Element mit Wiederholung: schwierige und noch nicht gelernte kommen öfter, gelernte selten
   waehle(stufe, filter) {
     const f = this.fort(), n = this.B.gelerntNach || 3, jetzt = Date.now(); let items = stufe.items; if (filter) { const x = items.filter(filter); if (x.length) items = x; }
+    // wie MynaLingua: neue Einträge kommen der Reihe nach (Lernplan), immer nur ein paar neue gleichzeitig
+    const neu = items.filter(it => !f[it.t]).slice(0, this.B.neueGleichzeitig || 6); const neuSet = new Set(neu);
+    items = items.filter(it => f[it.t] || neuSet.has(it));
     let best = null, bp = -1;
     for (const it of items) {
       const p = f[it.t]; let w;
@@ -71,13 +89,16 @@ export class Lernen {
     }
     return best;
   }
-  merken(item, richtig) { const f = this.fort(); const p = f[item.t] ||= [0, 0, 0]; if (richtig) p[0]++; else p[1]++; p[2] = Date.now(); this.g.speichern(); this.hud(); }
+  merken(item, richtig) { const f = this.fort(); const p = f[item.t] ||= [0, 0, 0]; if (richtig) p[0]++; else p[1]++; p[2] = Date.now(); this.g.speichern(); this.hud(); if (richtig) this.aufstiegPruefen(); }
 
   // ---------- eine Aufgabe (höchstens 30 s) ----------
   // o: { stufeNr, item?, art?, titel, grund, bonusFaktor, beiEnde(richtig, betrag) }
   async aufgabe(o = {}) {
     if (this.laeuft) return; const lang = this.sprache(), d = await this.daten(lang); if (!d) return;
-    const stufe = d.stufen.find(s => s.nr === (o.stufeNr || this.stufe(lang))) || d.stufen[1];
+    let nr = o.stufeNr ?? this.stufe(lang);
+    // Wiederholen: ab und zu kommt ein Wort aus einer früheren Wort-Stufe (schwierige kommen so öfter wieder)
+    if (o.stufeNr == null && !o.item && !o.filter && nr >= 2 && Math.random() < (this.B.wiederholenAnteil ?? 0.25)) nr = Math.random() < 0.5 ? 1 : 2;
+    const stufe = d.stufen.find(s => s.nr === nr) || d.stufen[1];
     const item = o.item || this.waehle(stufe, o.filter); if (!item) return;
     let art = o.art || (stufe.id === 'buchstaben' ? 'buchstabe' : stufe.id === 'kurz' || stufe.id === 'lang' ? (grundBuchstaben(item.t, lang).length <= 7 && Math.random() < 0.6 ? 'buchstabieren' : 'sagen') : 'lesen');
     if (art === 'buchstabieren' && grundBuchstaben(item.t, lang).length > 9) art = 'sagen';
@@ -93,10 +114,11 @@ export class Lernen {
       setTimeout(() => { if (panelOffen() && box.isConnected) schliessePanel(); }, richtig ? 1300 : 2600);
       o.beiEnde?.(richtig, richtig ? betrag : 0);
     };
-    const hilfe = () => { // Rayan hilft: Lösung zeigen und vorlesen, nie Strafe
-      versuche++; sprichIn(item.t, lang, STIMME[lang]);
-      if (versuche >= 2) { box.append(el('div', { class: 'lern-loesung', dir: 'auto' }, '💡 ' + item.t)); sprechblase('💡 ' + t('lern_hilfe'), 3500); }
-      else sprechblase('🙂 ' + t('lern_nochmal'), 2500);
+    const hilfe = () => { // Rayan hilft: «Hör nochmal: M-a-u-s» – langsam in Silben bzw. Buchstaben, dann das ganze Wort. Nie Strafe.
+      versuche++; const teile = this.zerlegen(item, lang);
+      sprechblase('👂 ' + t('lern_hoer_nochmal', { x: teile }), 4000);
+      if (teile !== item.t) { sprichIn(teile.replace(/[-·]/g, ', '), lang, STIMME[lang], true); setTimeout(() => sprichIn(item.t, lang, STIMME[lang]), 1400 + teile.length * 120); } else sprichIn(item.t, lang, STIMME[lang], true);
+      if (versuche >= 2 && !box.querySelector('.lern-loesung')) box.append(el('div', { class: 'lern-loesung', dir: 'auto' }, '💡 ' + item.t));
     };
     // 30 Sekunden: danach zeigt Rayan die Lösung und es geht freundlich weiter
     const T = (this.B.sekunden || 30) * 1000; zeitBalken.firstChild.style.animationDuration = T + 'ms';
@@ -107,7 +129,7 @@ export class Lernen {
       const andere = mischen(stufe.items.filter(x => x !== item)).slice(0, 3);
       box.append(el('div', { class: 'info-zeile' }, t('lern_buchstabe_hoer')), ohrKnopf,
         el('div', { class: 'lern-kacheln gross' }, ...mischen([item, ...andere]).map(x => { const b = el('button', { class: 'lern-kachel' }, x.t); b.onclick = () => { if (x === item) { b.classList.add('richtig'); this.buchstabeZeigen(box, item, lang); setTimeout(() => ende(true), 1600); } else { b.classList.add('falsch'); hilfe(); } }; return b; })));
-      setTimeout(() => sprichIn(item.name ? `${item.t}. ${item.name}. ${item.wort || ''}` : item.t, lang, STIMME[lang]), 300);
+      setTimeout(() => sprichIn(this.wieText(item, lang), lang, STIMME[lang]), 300);
     } else if (art === 'buchstabieren') { // Wort hören → Buchstaben-Kacheln antippen
       const soll = grundBuchstaben(item.t, lang); const tast = d.tastatur || []; let pos = 0;
       const extra = mischen(tast.filter(c => !soll.some(s => normal(s) === normal(c)))).slice(0, Math.max(2, 10 - soll.length));
@@ -123,7 +145,8 @@ export class Lernen {
       setTimeout(() => sprichIn(item.t, lang, STIMME[lang]), 300);
     } else if (art === 'sagen' || art === 'lesen') { // Wort/Satz sehen (Bild) → sagen; Ersatz: antippen/ordnen
       const istSatz = art === 'lesen';
-      const anzeige = el('div', { class: 'lern-wort' + (istSatz ? ' satz' : ''), dir: 'auto' }, item.bild && !istSatz ? el('div', { class: 'lern-bild gross' }, item.bild) : '', item.t);
+      const anzeige = el('div', { class: 'lern-wort' + (istSatz ? ' satz' : ''), dir: 'auto' }, item.bild && !istSatz ? el('div', { class: 'lern-bild gross' }, item.bild) : '', item.t, item.s ? el('div', { class: 'lern-silben', dir: 'auto' }, item.s.replace(/-/g, ' · ')) : '');
+      setTimeout(() => !fertig && sprichIn(item.t, lang, STIMME[lang]), 350); // zuerst vorlesen, dann nachsprechen
       const status = el('div', { class: 'info-zeile' }, istSatz ? t('lern_lies_vor') : t('lern_sag_wort'));
       const mic = knopf('🎤 ' + t('lern_sprich'), async () => {
         if (fertig) return; mic.classList.add('hoert'); status.textContent = '👂 …';
@@ -140,12 +163,16 @@ export class Lernen {
     panel(o.grund || '📚 ' + t('lernen_titel'), box, () => { if (!fertig) { fertig = true; clearTimeout(this.uhr); this.laeuft = false; stopSprechen(); o.beiEnde?.(null, 0); } });
   }
   buchstabeZeigen(box, it, lang) {
-    if (lang !== 'ar') { box.append(el('div', { class: 'lern-loesung' }, `${it.t} – ${it.name || ''} ${it.bild || ''} ${it.wort || ''}`)); return; }
+    if (lang !== 'ar') { box.append(el('div', { class: 'lern-loesung' }, `${this.wieText(it, lang)} ${it.bild || ''}`)); sprichIn(this.wieText(it, lang), lang, STIMME[lang]); return; }
     const b = it.t, Z = '‍'; // Anfangs-, Mittel-, Endform mit «Verbinder»
     box.append(el('div', { class: 'lern-formen', dir: 'rtl' }, ...[[b, t('form_allein')], [b + Z, t('form_anfang')], [Z + b + Z, t('form_mitte')], [Z + b, t('form_ende')]].map(([f, n]) => el('div', {}, el('b', {}, f), el('small', {}, n)))),
       el('div', { class: 'lern-loesung', dir: 'rtl' }, `${it.name || ''} · ${it.wort || ''} ${it.bild || ''}`));
     sprichIn(`${it.name || b}. ${it.wort || ''}`, 'ar', STIMME.ar);
   }
+  // «M wie Maus» / «S as in sun» / «بَاء كَمَا فِي بَطَّة»
+  wieText(it, lang = this.sprache()) { return it.wort ? t('lern_wie', { b: lang === 'ar' ? (it.name || it.t) : it.t, w: it.wort }, lang) : it.t; }
+  // «M-a-u-s» für kurze Wörter, Silben für lange («Schmet-ter-ling»)
+  zerlegen(item, lang) { const b = grundBuchstaben(item.t, lang); if (item.t.includes(' ') && item.t.split(' ').length > 2) return item.t; if (b.length <= 4 && lang !== 'ar') return b.join('-'); return item.s || (b.length <= 5 ? b.join('-') : item.t); }
   // Ersatz ohne Mikrofon: Wort hören, unter drei Wörtern das richtige antippen
   antippen(item, stufe, lang, gut, hilfe) {
     const andere = mischen(stufe.items.filter(x => x !== item)).slice(0, 2);
@@ -177,7 +204,7 @@ export class Lernen {
     const lang = this.sprache(), d = await this.daten(lang); const themen = LADEN_THEMA[laden] || [];
     if (!d || Date.now() - (this.ladenZuletzt?.[laden] || 0) < 20000) { kaufen(0); return; }
     (this.ladenZuletzt ||= {})[laden] = Date.now();
-    const st = d.stufen.find(s => s.nr === Math.min(3, Math.max(2, this.stufe(lang))));
+    const st = d.stufen.find(s => s.nr === Math.min(2, Math.max(1, this.stufe(lang))));
     const rabatt = Math.max(1, Math.round(artikel.preis * (this.B.ladenRabattProzent || 10) / 100));
     this.aufgabe({ stufeNr: st.nr, filter: x => themen.includes(x.thema), titel: `🏷️ ${t('laden_wort')}`, grund: `🏷️ ${t('laden_wort_info', { x: geld(Math.min(rabatt, this.B.ladenRabattMax || 5000)) })}`,
       ohneGeld: true, preisText: `🏷️ −${geld(Math.min(rabatt, this.B.ladenRabattMax || 5000))}`, beiEnde: (richtig) => { setTimeout(() => kaufen(richtig ? Math.min(rabatt, this.B.ladenRabattMax || 5000) : 0), richtig ? 1400 : 300); } });
@@ -187,7 +214,7 @@ export class Lernen {
   schildLesen(o) {
     const lang = this.sprache(), name = o.def.name[lang] || o.def.name.de; this.schilder[o.id] = Date.now();
     const lang2 = name.split(' ').length > 1; const item = { t: name, bild: o.def.icon };
-    this.aufgabe({ item, art: 'sagen', stufeNr: lang2 ? 3 : 2, titel: '🪧 ' + t('schild_lesen'), grund: '🪧 ' + t('schild_lesen') });
+    this.aufgabe({ item, art: 'sagen', stufeNr: lang2 ? 2 : 1, titel: '🪧 ' + t('schild_lesen'), grund: '🪧 ' + t('schild_lesen') });
   }
   // Rayan-Auftrag: «Fahr zum Supermarkt und lies dort 5 Wörter»
   auftragGeben() {
@@ -199,7 +226,7 @@ export class Lernen {
   auftragImLaden(id) {
     const a = this.st.auftrag; if (!a || a.laden !== id || this.laeuft) return;
     const weiter = () => { if (!this.st.auftrag) return;
-      this.aufgabe({ stufeNr: Math.min(3, Math.max(2, this.stufe())), art: 'sagen', filter: x => (LADEN_THEMA[id] || []).includes(x.thema), titel: `🎯 ${t('auftrag')} ${a.geschafft + 1}/${a.anzahl}`, grund: `🎯 ${t('auftrag')} ${a.geschafft + 1}/${a.anzahl}`,
+      this.aufgabe({ stufeNr: Math.min(2, Math.max(1, this.stufe())), art: 'sagen', filter: x => (LADEN_THEMA[id] || []).includes(x.thema), titel: `🎯 ${t('auftrag')} ${a.geschafft + 1}/${a.anzahl}`, grund: `🎯 ${t('auftrag')} ${a.geschafft + 1}/${a.anzahl}`,
         beiEnde: (richtig) => { if (richtig === null) return; if (richtig) a.geschafft++;
           if (a.geschafft >= a.anzahl) { this.st.auftrag = null; const b = this.B.auftragBonus || 100; this.g.stand.geld += b; this.g.hudAktualisieren(); setTimeout(() => { sprechblase('🏆 ' + t('auftrag_fertig', { x: geld(b) }), 6000); sprich(null, t('auftrag_fertig', { x: b })); }, 1500); this.g.speichern(); }
           else setTimeout(weiter, richtig ? 1600 : 2900); } }); };
@@ -242,14 +269,16 @@ export class Lernen {
     const inhalt = el('div');
     inhalt.append(el('div', { class: 'lern-gross' }, `📚 ${this.gelernt(lang)} / ${this.B.zielWoerter || 1000} ${t('woerter')}`),
       el('div', { class: 'info-zeile' }, t('lern_info')),
-      el('div', { class: 'h2' }, t('stufe')), el('div', { class: 'knopf-reihe' }, ...d.stufen.map(s => knopf(`${s.nr}. ${tn(s.name)}`, () => { this.st.stufe[lang] = s.nr; this.g.speichern(); this.hud(); this.panel(); }, this.stufe(lang) === s.nr ? 'blau' : ''))),
+      el('div', { class: 'h2' }, t('stufe')), el('div', { class: 'knopf-reihe lern-stufen' }, ...d.stufen.map(s => { const zu = s.nr > this.frei(lang);
+        return knopf(`${zu ? '🔒' : s.nr < this.frei(lang) ? '✅' : '⭐'} ${s.nr}. ${tn(s.name)}` + (s.nr === this.frei(lang) && s.nr < 5 ? ` (${this.sitzt(s, lang)}/${this.braucht(s)})` : ''),
+          () => { if (zu) { toast('🔒 ' + t('lern_gesperrt', { n: this.frei(lang) }), 2600); return; } this.st.stufe[lang] = s.nr; this.g.speichern(); this.hud(); this.g.bloecke?.neueRunde(); this.panel(); }, this.stufe(lang) === s.nr ? 'blau' : zu ? 'gesperrt' : ''); })),
       el('div', { class: 'knopf-reihe' }, knopf('✏️ ' + t('lern_jetzt'), () => { schliessePanel(); setTimeout(() => this.aufgabe(), 200); }, 'gruen'),
         knopf('🎯 ' + t('auftrag'), () => this.auftragGeben(), 'blau'), knopf('🎤 ' + t('buehne'), () => { schliessePanel(); if (this.g.wo === 'welt') this.g.navigiere('buehne'); }, '')));
     this.sprachKnoepfe(inhalt);
     panel('📚 ' + t('lernen_titel'), inhalt);
   }
   sprachKnoepfe(inhalt) {
-    inhalt.append(el('div', { class: 'h2' }, '📚 ' + t('lern_sprache')), el('div', { class: 'knopf-reihe' }, ...['de', 'en', 'ar'].map(l => knopf(SPRACHNAME[l], async () => { this.st.sprache = l; this.g.speichern(); await this.daten(l); this.hud(); if (panelOffen()) { const tl = $('panel-titel').textContent; if (/⚙️/.test(tl)) this.g.einstellungen(); else this.panel(); } }, this.sprache() === l ? 'blau' : ''))));
+    inhalt.append(el('div', { class: 'h2' }, '📚 ' + t('lern_sprache')), el('div', { class: 'knopf-reihe' }, ...['de', 'en', 'ar'].map(l => knopf(SPRACHNAME[l], async () => { this.st.sprache = l; this.g.speichern(); await this.daten(l); this.hud(); this.g.bloecke?.neueRunde(); if (panelOffen()) { const tl = $('panel-titel').textContent; if (/⚙️/.test(tl)) this.g.einstellungen(); else this.panel(); } }, this.sprache() === l ? 'blau' : ''))));
   }
   einstellungen(inhalt) { this.sprachKnoepfe(inhalt); }
 }

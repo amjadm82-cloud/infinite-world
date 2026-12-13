@@ -75,8 +75,8 @@ export function setLang(l) {
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
 }
 export const getLang = () => lang;
-export function t(key, vars = {}) {
-  let s = (T[lang] && T[lang][key]) ?? T.de[key] ?? key;
+export function t(key, vars = {}, l = lang) {
+  let s = (T[l] && T[l][key]) ?? T.de[key] ?? key;
   for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', v);
   return s;
 }

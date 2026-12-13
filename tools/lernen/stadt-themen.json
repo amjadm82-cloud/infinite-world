@@ -1,0 +1,35 @@
+{
+  "_info": "Stadt-Themen für Stufe 2 (Bauauftrag 4): Verkehr, Läden, Polizei – Wörter, die Ryan und Adam in der Stadt sehen. w = Wort, bild = Emoji.",
+  "de": [
+    {"w": "Ampel", "bild": "🚦", "thema": "verkehr"}, {"w": "Kreuzung", "bild": "🚸", "thema": "verkehr"}, {"w": "Zebrastreifen", "bild": "🦓", "thema": "verkehr"}, {"w": "Blinker", "bild": "💡", "thema": "verkehr"},
+    {"w": "Lenkrad", "bild": "🛞", "thema": "verkehr"}, {"w": "Parkplatz", "bild": "🅿️", "thema": "verkehr"}, {"w": "Tankstelle", "bild": "⛽", "thema": "verkehr"}, {"w": "Kreisel", "bild": "🔄", "thema": "verkehr"},
+    {"w": "Verkehrsschild", "bild": "🪧", "thema": "verkehr"}, {"w": "Velo", "bild": "🚲", "thema": "verkehr"}, {"w": "Tram", "bild": "🚋", "thema": "verkehr"}, {"w": "Haltestelle", "bild": "🚏", "thema": "verkehr"},
+    {"w": "Kasse", "bild": "🧾", "thema": "laeden"}, {"w": "Einkaufswagen", "bild": "🛒", "thema": "laeden"}, {"w": "Verkäufer", "bild": "🧑‍💼", "thema": "laeden"}, {"w": "Preis", "bild": "🏷️", "thema": "laeden"},
+    {"w": "Bäckerei", "bild": "🥖", "thema": "laeden"}, {"w": "Kiosk", "bild": "🗞️", "thema": "laeden"}, {"w": "Quittung", "bild": "🧾", "thema": "laeden"}, {"w": "Schaufenster", "bild": "🪟", "thema": "laeden"},
+    {"w": "Tüte", "bild": "🛍️", "thema": "laeden"}, {"w": "Rabatt", "bild": "💸", "thema": "laeden"}, {"w": "Geldbeutel", "bild": "👛", "thema": "laeden"}, {"w": "Spielzeugladen", "bild": "🧸", "thema": "laeden"},
+    {"w": "Polizist", "bild": "👮", "thema": "polizei"}, {"w": "Polizistin", "bild": "👮‍♀️", "thema": "polizei"}, {"w": "Polizeiauto", "bild": "🚓", "thema": "polizei"}, {"w": "Blaulicht", "bild": "🚨", "thema": "polizei"},
+    {"w": "Sirene", "bild": "🚨", "thema": "polizei"}, {"w": "Handschellen", "bild": "⛓️", "thema": "polizei"}, {"w": "Gefängnis", "bild": "🏢", "thema": "polizei"}, {"w": "Zelle", "bild": "🔒", "thema": "polizei"},
+    {"w": "Regel", "bild": "📜", "thema": "polizei"}, {"w": "Ausweis", "bild": "🪪", "thema": "polizei"}, {"w": "Wache", "bild": "🏤", "thema": "polizei"}, {"w": "Dieb", "bild": "🦹", "thema": "polizei"}
+  ],
+  "en": [
+    {"w": "traffic light", "bild": "🚦", "thema": "verkehr"}, {"w": "crossing", "bild": "🚸", "thema": "verkehr"}, {"w": "zebra crossing", "bild": "🦓", "thema": "verkehr"}, {"w": "indicator", "bild": "💡", "thema": "verkehr"},
+    {"w": "steering wheel", "bild": "🛞", "thema": "verkehr"}, {"w": "car park", "bild": "🅿️", "thema": "verkehr"}, {"w": "petrol station", "bild": "⛽", "thema": "verkehr"}, {"w": "roundabout", "bild": "🔄", "thema": "verkehr"},
+    {"w": "road sign", "bild": "🪧", "thema": "verkehr"}, {"w": "bicycle", "bild": "🚲", "thema": "verkehr"}, {"w": "tram", "bild": "🚋", "thema": "verkehr"}, {"w": "bus stop", "bild": "🚏", "thema": "verkehr"},
+    {"w": "till", "bild": "🧾", "thema": "laeden"}, {"w": "trolley", "bild": "🛒", "thema": "laeden"}, {"w": "shopkeeper", "bild": "🧑‍💼", "thema": "laeden"}, {"w": "price", "bild": "🏷️", "thema": "laeden"},
+    {"w": "bakery", "bild": "🥖", "thema": "laeden"}, {"w": "newsagent", "bild": "🗞️", "thema": "laeden"}, {"w": "receipt", "bild": "🧾", "thema": "laeden"}, {"w": "shop window", "bild": "🪟", "thema": "laeden"},
+    {"w": "carrier bag", "bild": "🛍️", "thema": "laeden"}, {"w": "discount", "bild": "💸", "thema": "laeden"}, {"w": "purse", "bild": "👛", "thema": "laeden"}, {"w": "toy shop", "bild": "🧸", "thema": "laeden"},
+    {"w": "police officer", "bild": "👮", "thema": "polizei"}, {"w": "policewoman", "bild": "👮‍♀️", "thema": "polizei"}, {"w": "police car", "bild": "🚓", "thema": "polizei"}, {"w": "blue light", "bild": "🚨", "thema": "polizei"},
+    {"w": "siren", "bild": "🚨", "thema": "polizei"}, {"w": "handcuffs", "bild": "⛓️", "thema": "polizei"}, {"w": "prison", "bild": "🏢", "thema": "polizei"}, {"w": "cell", "bild": "🔒", "thema": "polizei"},
+    {"w": "rule", "bild": "📜", "thema": "polizei"}, {"w": "badge", "bild": "🪪", "thema": "polizei"}, {"w": "police station", "bild": "🏤", "thema": "polizei"}, {"w": "thief", "bild": "🦹", "thema": "polizei"}
+  ],
+  "ar": [
+    {"w": "إِشَارَة", "bild": "🚦", "thema": "verkehr"}, {"w": "تَقَاطُع", "bild": "🚸", "thema": "verkehr"}, {"w": "مِقْوَد", "bild": "🛞", "thema": "verkehr"}, {"w": "مَوْقِف", "bild": "🅿️", "thema": "verkehr"},
+    {"w": "مَحَطَّةُ وَقُود", "bild": "⛽", "thema": "verkehr"}, {"w": "دُوَّار", "bild": "🔄", "thema": "verkehr"}, {"w": "لَافِتَة", "bild": "🪧", "thema": "verkehr"}, {"w": "دَرَّاجَة", "bild": "🚲", "thema": "verkehr"},
+    {"w": "صُنْدُوقُ الدَّفْع", "bild": "🧾", "thema": "laeden"}, {"w": "عَرَبَةُ تَسَوُّق", "bild": "🛒", "thema": "laeden"}, {"w": "بَائِع", "bild": "🧑‍💼", "thema": "laeden"}, {"w": "سِعْر", "bild": "🏷️", "thema": "laeden"},
+    {"w": "مَخْبَز", "bild": "🥖", "thema": "laeden"}, {"w": "فَاتُورَة", "bild": "🧾", "thema": "laeden"}, {"w": "كِيس", "bild": "🛍️", "thema": "laeden"}, {"w": "خَصْم", "bild": "💸", "thema": "laeden"},
+    {"w": "مِحْفَظَة", "bild": "👛", "thema": "laeden"}, {"w": "مَتْجَرُ أَلْعَاب", "bild": "🧸", "thema": "laeden"},
+    {"w": "شُرْطِيّ", "bild": "👮", "thema": "polizei"}, {"w": "شُرْطِيَّة", "bild": "👮‍♀️", "thema": "polizei"}, {"w": "سَيَّارَةُ شُرْطَة", "bild": "🚓", "thema": "polizei"}, {"w": "صَفَّارَة", "bild": "🚨", "thema": "polizei"},
+    {"w": "أَصْفَاد", "bild": "⛓️", "thema": "polizei"}, {"w": "سِجْن", "bild": "🏢", "thema": "polizei"}, {"w": "زِنْزَانَة", "bild": "🔒", "thema": "polizei"}, {"w": "قَاعِدَة", "bild": "📜", "thema": "polizei"},
+    {"w": "بِطَاقَة", "bild": "🪪", "thema": "polizei"}, {"w": "مَخْفَر", "bild": "🏤", "thema": "polizei"}, {"w": "لِصّ", "bild": "🦹", "thema": "polizei"}
+  ]
+}

@@ -14,14 +14,24 @@ export function einzahlen(stand, betrag, cfg) {
   if (betrag > stand.geld) return { ok: false, meldung: t('nicht_genug', { x: geld(stand.geld) }), zuWenig: true };
   stand.geld -= betrag;
   const auf = auszahlung(betrag, cfg);
-  stand.anlagen.push({ betrag, auf, fertig: stand.spielzeit + cfg.wartezeitSekunden });
+  stand.anlagen.push({ betrag, auf, fertig: stand.spielzeit + cfg.wartezeitSekunden, fertigMs: Date.now() + cfg.wartezeitSekunden * 1000 });
   return { ok: true, meldung: t('eingezahlt', { x: geld(betrag), s: cfg.wartezeitSekunden, y: geld(auf) }) };
 }
-// Fertige Anlagen aufs Konto buchen (läuft jede Sekunde). Gibt true zurück, wenn etwas fertig wurde.
-export function reifen(stand) {
-  let neu = false;
-  stand.anlagen = stand.anlagen.filter(a => { if (stand.spielzeit >= a.fertig) { stand.konto += a.auf; neu = true; return false; } return true; });
-  return neu;
+// Restzeit einer Anlage in Sekunden: Spielzeit ODER echte Zeit – was zuerst fertig ist (Fehler Adam 09.12.: Auszahlung kam nie)
+export function restSekunden(stand, a) {
+  const s1 = a.fertig - (stand.spielzeit || 0), s2 = a.fertigMs ? (a.fertigMs - Date.now()) / 1000 : s1;
+  return Math.max(0, Math.min(s1, s2));
+}
+// Fertige Anlagen auszahlen (läuft jedes Bild). Mit cfg.auszahlungInGeldbeutel direkt in den Geldbeutel, sonst aufs Konto.
+// Gibt die ausgezahlte Summe zurück (0 = nichts fertig).
+export function reifen(stand, cfg = {}) {
+  let summe = 0;
+  stand.anlagen = (stand.anlagen || []).filter(a => {
+    if (!a.fertigMs) a.fertigMs = Date.now() + Math.max(0, a.fertig - (stand.spielzeit || 0)) * 1000; // alte Spielstände
+    if (restSekunden(stand, a) <= 0) { if (cfg.auszahlungInGeldbeutel) stand.geld += a.auf; else stand.konto += a.auf; summe += a.auf; return false; }
+    return true;
+  });
+  return summe;
 }
 export function abholen(stand, betrag) {
   betrag = Math.floor(betrag);
@@ -36,7 +46,7 @@ export function bankPanel(stand, cfg, beiAenderung) {
   const inhalt = el('div'), status = el('div');
   // Nur die Anzeige oben aktualisiert sich jede Sekunde – die Knöpfe bleiben stehen.
   const zeigeStatus = () => {
-    const wartend = stand.anlagen.map(a => el('div', { class: 'info-zeile' }, `⏳ ${geld(a.betrag)} → ${geld(a.auf)} · ${Math.ceil(a.fertig - stand.spielzeit) > 0 ? t('fertig_in', { s: Math.ceil(a.fertig - stand.spielzeit) }) : t('bereit')}`));
+    const wartend = stand.anlagen.map(a => el('div', { class: 'info-zeile' }, `⏳ ${geld(a.betrag)} → ${geld(a.auf)} · ${Math.ceil(restSekunden(stand, a)) > 0 ? t('fertig_in', { s: Math.ceil(restSekunden(stand, a)) }) : t('bereit')}`));
     status.replaceChildren(
       el('div', { class: 'info-zeile' }, `👛 ${t('im_geldbeutel')}: `, el('b', { id: 'bank-geld' }, geld(stand.geld))),
       el('div', { class: 'info-zeile' }, `🏦 ${t('auf_der_bank')}: `, el('b', { id: 'bank-konto' }, geld(stand.konto))),

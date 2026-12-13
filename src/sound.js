@@ -63,6 +63,7 @@ export function sprich(id, ersatzText) {
 export function stopSprechen() {
   if (aktuell) { try { aktuell.pause?.(); aktuell.stop?.(); } catch {} aktuell = null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
+  for (const f of [...rollenWarten]) f();
 }
 // Gerätestimme. Auch ohne passende Stimme in der Liste sprechen: dann wählt das Gerät selbst (lang gesetzt).
 function geraetSpricht(text, lang) {
@@ -95,4 +96,22 @@ function geraetLern(text, lang, genau, langsam) {
   const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(lang, genau);
   u.lang = genau || v?.lang || { de: 'de-DE', en: 'en-GB', ar: 'ar-SA' }[lang]; if (v) u.voice = v; u.rate = langsam ? 0.85 : 1; u.pitch = 1.05;
   setTimeout(() => speechSynthesis.speak(u), 60);
+}
+
+// Rolle sprechen (Film «Streit mit der Polizei»): eigene Tonhöhe pro Person, wartet bis der Satz fertig ist.
+// Ohne Stimme (stumm/kein Gerät): Wartezeit nach Textlänge, damit man mitlesen kann.
+const rollenWarten = new Set(); // offene sprichRolle-Versprechen: «⏩ Weiter» (stopSprechen) beendet sie sofort
+export function sprichRolle(text, { pitch = 1, rate = 1 } = {}, lang) {
+  return new Promise(res => {
+    const warte = Math.min(12000, 1400 + (text || '').length * 65); let fertig = false; const ende = () => { if (!fertig) { fertig = true; rollenWarten.delete(ende); res(); } };
+    rollenWarten.add(ende);
+    const notfall = setTimeout(ende, warte + 4000);
+    if (!text || !an || !('speechSynthesis' in window)) { clearTimeout(notfall); setTimeout(ende, warte); return; }
+    try {
+      speechSynthesis.cancel(); const l = lang || document.documentElement.lang || 'de';
+      const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(l); u.lang = v?.lang || { de: 'de-DE', en: 'en-US', ar: 'ar-SA' }[l] || 'de-DE'; if (v) u.voice = v;
+      u.pitch = pitch; u.rate = rate * (l === 'ar' ? 0.95 : 1); u.onend = () => { clearTimeout(notfall); setTimeout(ende, 250); }; u.onerror = () => { clearTimeout(notfall); setTimeout(ende, warte); };
+      setTimeout(() => speechSynthesis.speak(u), 60);
+    } catch { clearTimeout(notfall); setTimeout(ende, warte); }
+  });
 }
