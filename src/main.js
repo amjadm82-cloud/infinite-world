@@ -112,7 +112,7 @@ class Spiel {
     this.kamera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.3, 2500);
     addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); this.kamera.aspect = innerWidth / innerHeight; this.kamera.updateProjectionMatrix(); if (!$('karte').hidden) this.karte.zeichne(); });
     const s = this.welt = new THREE.Scene();
-    s.fog = new THREE.Fog('#bfe3ff', 150, this.schoen ? 650 : 380);
+    s.fog = new THREE.Fog('#bfe3ff', 140, this.schoen ? 580 : 380); // grosse Stadt: was dahinter liegt, wird nicht gezeichnet (Stadt.sicht)
     this.himmelBauen();
     this.hemi = new THREE.HemisphereLight('#dcefff', '#6b6152', 1.0); s.add(this.hemi);
     // Realismus (Ryans Wunsch): Himmel spiegelt sich in Autolack, Glas, Wasser. Einmal beim Laden berechnet, kostet im Spiel nichts.
@@ -474,7 +474,7 @@ class Spiel {
   // ---------- Mini-Karte oben rechts (Bauauftrag 3): dreht mit, Ich in der Mitte, Läden, Route, Freunde ----------
   minikarteBild() {
     if (this.miniBild) return this.miniBild; const d = CFG.stadt, [x0, z0, x1, z1] = d.bounds;
-    const S = Math.min(1.4, 4096 / Math.max(x1 - x0, z1 - z0)); const c = document.createElement('canvas'); c.width = Math.ceil((x1 - x0) * S); c.height = Math.ceil((z1 - z0) * S); const g = c.getContext('2d');
+    const S = Math.min(1.4, 2400 / Math.max(x1 - x0, z1 - z0)); /* Speicher sparen (grosse Stadt) */ const c = document.createElement('canvas'); c.width = Math.ceil((x1 - x0) * S); c.height = Math.ceil((z1 - z0) * S); const g = c.getContext('2d');
     const P = (x, z) => [(x - x0) * S, (z - z0) * S];
     g.fillStyle = '#e8e4d8'; g.fillRect(0, 0, c.width, c.height);
     const poly = (p, f) => { g.beginPath(); p.forEach(([x, z], i) => { const [a, b] = P(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); g.fillStyle = f; g.fill(); };
@@ -917,6 +917,7 @@ class Spiel {
       if (this.wo !== 'welt') { this.kameraUpdate(echt); this.renderer.render(this.innen.scene, this.kamera); e.endFrame(); return; }
       if (this.auto && !this.imAuto) { this.auto.obj.position.set(this.auto.x, 0, this.auto.z); }
       this.naviUpdate(); this.verkehrsRegeln(echt); this.gesuchtUpdate(echt); this.pizzaUpdate(echt); this.geschichte?.update?.(echt); this.bloecke?.update(echt);
+      if ((this.sichtT = (this.sichtT || 0) + echt) > 0.5) { this.sichtT = 0; const k = this.kamera.position; this.stadt.sicht(k.x, k.z, this.welt.fog.far + 20); }
       $('gesucht-chip').hidden = !this.stand.gesucht;
       // Münzen
       const r = this.imAuto ? 3.2 : 1.8;

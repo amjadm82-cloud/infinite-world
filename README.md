@@ -58,6 +58,15 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 ## Drittes Kind
 `config/spieler.json` um einen Eintrag ergänzen (`haus`: 2) und `kurzlinks/<name>/index.html` anlegen (Kopie von `ryan`). `…/infinite-world/<name>/` funktioniert dann automatisch.
 
+## Bauauftrag 4 (13.12.2026)
+- **Startgeld** in `config/spieler.json`: Ryan und Adam 1 Billion, alle anderen 0 (`startgeldAndere`) – sie verdienen mit Lernen und dem Pizza-Job.
+- **Mädchen/Junge** beim Start und in den Einstellungen wählbar; Freunde sehen die richtige Figur.
+- **Rennen und Springen**: `config/bewegung.json` (`laufen`, `sprint` nach 1 s Vollgas, `sprungHoehe`); Springen geht auch mitten im Rennen.
+- **Grössere Stadt**: Ausschnitt 2,2 km × 2,2 km um Im Langen Loh (`radiusMeter`, `laedenMaxMeter` in `tools/osm/staedte.json`). Die Stadt ist in Kacheln geteilt; was hinter dem Nebel liegt, wird nicht gezeichnet.
+- **Lernen wie MynaLingua**: Stufen 0–5 (Laute → kurze Wörter → längere Wörter → kurze Sätze → lange Sätze → Zungenbrecher), erst weiter, wenn die Stufe sitzt (`aufstieg` in `config/lernen-belohnung.json`). Laut «M wie Maus», Silben, Stadt-Themen. Daten: `python3 tools/lernen/bauen.py` (braucht `pip install pyphen` für Silben).
+- **Buchstaben-Blöcke** in der Stadt (`src/bloecke.js`): aufheben → Laut + Geld, Wort bauen und sagen → Bonus.
+- **Echte Stimmen offline**: `python3 tools/lernen/myna-audio.py <pfad-zu-luno>` übernimmt die MynaLingua-Aufnahmen (Deutsch, Englisch). Der Rest (und Arabisch) kommt von `tools/tts/lernen.mjs`, sobald das Secret `GOOGLE_TTS_KEY` gesetzt ist.
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw

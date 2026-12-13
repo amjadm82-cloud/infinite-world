@@ -39,7 +39,8 @@
         ],
         "muster": "langen ?loh"
       },
-      "radiusMeter": 650,
+      "radiusMeter": 1100,
+      "laedenMaxMeter": 600,
       "platz": {
         "name": "Sternenplatz",
         "auto": true,

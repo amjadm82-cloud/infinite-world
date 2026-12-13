@@ -89,6 +89,11 @@ export function sprichIn(text, lang, genau, langsam = true) {
   stopSprechen(); if (!an || !text) return;
   const h = lernIndex[lang]?.[text];
   if (h) { const a = new Audio(`audio/lernen/${lang}/${h}.mp3`); aktuell = a; a.play().catch(() => geraetLern(text, lang, genau, langsam)); return; }
+  // «M wie Maus»: Laut-Aufnahme + Wort-Aufnahme nacheinander (aus MynaLingua bzw. Google-TTS), sonst Gerätestimme
+  const m = text.match(/^(\S+) (wie|as in|كَمَا فِي) (.+)$/);
+  const hb = m && lernIndex[lang]?.[m[1]], hw = m && lernIndex[lang]?.[m[3]];
+  if (hb && hw) { const a = new Audio(`audio/lernen/${lang}/${hb}.mp3`), b = new Audio(`audio/lernen/${lang}/${hw}.mp3`); aktuell = a;
+    a.onended = () => { if (aktuell !== a) return; aktuell = b; setTimeout(() => aktuell === b && b.play().catch(() => {}), 250); }; a.play().catch(() => geraetLern(text, lang, genau, langsam)); return; }
   geraetLern(text, lang, genau, langsam);
 }
 function geraetLern(text, lang, genau, langsam) {

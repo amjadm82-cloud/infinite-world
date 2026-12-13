@@ -14,7 +14,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/audio\/|404/.test(m.text())) errs.push(m.text()); });
   await p.addInitScript(() => {
     if (!localStorage.getItem('iw-einstellungen')) localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: false, sprache: 'de', arabisch: true }));
-    window.__hoeren = null; window.__gesagt = [];
+    window.__hoeren = null; window.__gesagt = []; window.__audio = []; const A0 = window.Audio; window.Audio = function (src) { window.__audio.push(src); return new A0(src); };
     const orig = window.speechSynthesis; if (orig) { const sp = orig.speak.bind(orig); orig.speak = u => { window.__gesagt.push(u.text); try { sp(u); } catch {} }; }
     class FakeSR { start() { setTimeout(() => { const txt = window.__hoeren ?? ''; if (txt) this.onresult?.({ results: [[{ transcript: txt }]] }); this.onend?.(); }, 150); } stop() {} }
     window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
@@ -33,6 +33,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => { window.__gesagt.length = 0; const g = window.__iw, k = g.bloecke.liste[0]; g.p.x = k.x; g.p.z = k.z; }); await warte(900);
   const toast0 = await G(() => [...document.querySelectorAll('.toast, #toast')].map(x => x.textContent).join(' '));
   ok('Block aufheben → Laut «… wie …»', /wie/.test(toast0), toast0.slice(0, 60));
+  ok('Laut mit echter Stimme (MynaLingua-Aufnahme, offline): Laut + Wort', await G(() => window.__audio.some(x => /laut-/.test(x)) && window.__audio.some(x => /myna-(?!laut)/.test(x))), (await G(() => window.__audio.slice(-2).join(' '))));
   ok('Block aufheben → Geld (+5)', await G(() => window.__iw.stand.geld) - geld0 === 5);
   // Stufe 0 → 1: Laute sitzen (3× richtig)
   await G(async () => { const L = window.__iw.lernen, d = await L.daten('de'); for (const it of d.stufen[0].items.slice(0, 20)) for (let i = 0; i < 3; i++) L.merken(it, true); await L.aufstiegPruefen('de'); }); await warte(500);

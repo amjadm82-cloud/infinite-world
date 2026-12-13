@@ -28,7 +28,7 @@ for (const id of ids) {
     .sort((a, b) => (a.b.id % 9973) - (b.b.id % 9973));
   for (const key of fehlt) {
     // Doppelgänger wohnen weit weg vom eigenen Platz (die Kinder müssen hinfahren), die anderen eher in der Nähe
-    const passt = c => benutzt.every(u => Math.hypot(u[0] - c.c[0], u[1] - c.c[1]) > 90) && (key === 'doppelgaenger' ? Math.hypot(c.c[0] - P.x, c.c[1] - P.z) > 350 : Math.hypot(c.c[0] - P.x, c.c[1] - P.z) > 80);
+    const passt = c => benutzt.every(u => Math.hypot(u[0] - c.c[0], u[1] - c.c[1]) > 90) && (key === 'doppelgaenger' ? Math.hypot(c.c[0] - P.x, c.c[1] - P.z) > 350 && Math.hypot(c.c[0] - P.x, c.c[1] - P.z) < 900 : Math.hypot(c.c[0] - P.x, c.c[1] - P.z) > 80 && Math.hypot(c.c[0] - P.x, c.c[1] - P.z) < 550);
     let pick = null; for (const c of cand) { if (c.b.shop || !passt(c)) continue; const t = tuer(c.b); if (t && t.d < 9) { pick = { ...c, t }; break; } }
     if (!pick) { console.warn(id, 'kein Gebäude für', key); continue; }
     pick.b.shop = key; benutzt.push(pick.c); d.places.push({ id: key, building: pick.b.id, door: pick.t });

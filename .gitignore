@@ -1,2 +1,4 @@
 node_modules/
 precache.json
+tools/osm/raw/*.json
+!tools/osm/raw/*.meta.json

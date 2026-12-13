@@ -5,24 +5,46 @@ import { mat, eigenesHaus } from './models.js';
 
 export const FREI = 0, HAUS = 1, WASSER = 2, RAND = 3, KLEIN = 4; // KLEIN: Baum/Laterne (sperrt Laufen, nicht die Kamera)
 
-class Geo { // Sammelt Dreiecke für eine zusammengeführte Geometrie
-  constructor() { this.p = []; this.n = []; this.uv = []; }
+// Sammelt Dreiecke für zusammengeführte Geometrie – in Kacheln (KACHEL Meter), damit das Tablet nur zeichnet,
+// was die Kamera sieht und was nicht im Nebel verschwindet (grosse Stadt, Bauauftrag 4).
+const KACHEL = 350;
+export const KACHELN = []; // alle Kachel-Meshes der Stadt (für das Ausblenden in der Ferne)
+class Geo {
+  constructor() { this.t = new Map(); }
+  get p() { let n = []; for (const k of this.t.values()) if (k.p.length) { n = k.p; break; } return n; } // «hat Inhalt?»
   tri(a, b, c, ua, ub, uc, want) {
     const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     let n = [ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]];
     if (want && n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0) { [b, c] = [c, b]; [ub, uc] = [uc, ub]; n = n.map(v => -v); }
     const l = Math.hypot(...n) || 1; n = n.map(v => v / l);
-    this.p.push(...a, ...b, ...c); this.n.push(...n, ...n, ...n); this.uv.push(...ua, ...ub, ...uc);
+    const key = Math.floor((a[0] + b[0] + c[0]) / 3 / KACHEL) + ',' + Math.floor((a[2] + b[2] + c[2]) / 3 / KACHEL);
+    let k = this.t.get(key); if (!k) this.t.set(key, k = { p: [], n: [], uv: [] });
+    k.p.push(...a, ...b, ...c); k.n.push(...n, ...n, ...n); k.uv.push(...ua, ...ub, ...uc);
   }
   quad(a, b, c, d, ua, ub, uc, ud, want) { this.tri(a, b, c, ua, ub, uc, want); this.tri(a, c, d, ua, uc, ud, want); }
   mesh(material, shadow = true) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, material); m.castShadow = shadow; m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
+    const grp = new THREE.Group();
+    for (const k of this.t.values()) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(k.p, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(k.n, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(k.uv, 2));
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, material); m.castShadow = shadow; m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+      if (g.boundingSphere.radius < KACHEL * 1.5) KACHELN.push(m);
+    }
+    return grp;
   }
+}
+// Viele gleiche Dinge (Bäume, Laternen) pro Kachel als eigenes InstancedMesh: so fallen ferne Kacheln weg
+function kachelInstanzen(geo, material, liste, schatten = false) {
+  const grp = new THREE.Group(), t = new Map();
+  for (const it of liste) { const key = Math.floor(it.x / KACHEL) + ',' + Math.floor(it.z / KACHEL); (t.get(key) || t.set(key, []).get(key)).push(it); }
+  for (const l of t.values()) {
+    const im = new THREE.InstancedMesh(geo, material, l.length); l.forEach((it, i) => { im.setMatrixAt(i, it.m); if (it.c) im.setColorAt(i, it.c); });
+    im.computeBoundingSphere(); im.castShadow = schatten; im.receiveShadow = true; grp.add(im); KACHELN.push(im);
+  }
+  return grp;
 }
 const area = poly => { let a = 0; for (let i = 0; i < poly.length; i++) { const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length]; a += x1 * z2 - x2 * z1; } return a / 2; };
 
@@ -34,6 +56,8 @@ export class Stadt {
     this.fensterMats = []; this.lampenMat = null; this.wasserTex = null; this.muenzen = [];
     this.gebaeudeById = new Map(data.buildings.map(b => [b.id, b]));
   }
+  // Kacheln hinter dem Nebel nicht zeichnen (spart viel auf dem Tablet)
+  sicht(x, z, weit) { for (const m of KACHELN) { const c = m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < weit; } }
   // ---------- Kollision ----------
   zelle(x, z) { const i = Math.floor(x - this.x0), j = Math.floor(z - this.z0); if (i < 1 || j < 1 || i >= this.W - 1 || j >= this.H - 1) return RAND; return this.grid[j * this.W + i]; }
   frei(x, z) { return this.zelle(x, z) === FREI; }
@@ -201,17 +225,16 @@ export class Stadt {
       for (let k = 0, tries = 0; k < n && tries < n * 8; tries++) { const x = mx + r() * (Mx - mx), z = mz + r() * (Mz - mz); if (this.inPoly(gr.p, x, z) && this.frei(x, z)) { pos.push([x, z]); k++; } }
     }
     const ok = pos.filter(([x, z]) => this.frei(x, z));
-    const stamm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.28, 3, 6), mat('#6b4a2f'), ok.length);
-    const krone = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.2, schoen ? 1 : 0), new THREE.MeshStandardMaterial({ color: '#3f8a3a', flatShading: true, roughness: 0.9 }), ok.length);
-    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color();
-    ok.forEach(([x, z], i) => {
+    const q = new THREE.Quaternion(), sc = new THREE.Vector3(); const st = [], kr = [];
+    ok.forEach(([x, z]) => {
       const s = 0.8 + r() * 0.6;
-      M.compose(new THREE.Vector3(x, 1.5 * s, z), q, sc.set(s, s, s)); stamm.setMatrixAt(i, M);
-      q.setFromEuler(new THREE.Euler(0, r() * 6, 0)); M.compose(new THREE.Vector3(x, 3.6 * s + 1, z), q, sc.set(s, s * (0.9 + r() * 0.4), s)); krone.setMatrixAt(i, M); q.identity();
-      krone.setColorAt(i, col.setHSL(0.25 + r() * 0.08, 0.45, 0.32 + r() * 0.12));
+      st.push({ x, z, m: new THREE.Matrix4().compose(new THREE.Vector3(x, 1.5 * s, z), q, sc.set(s, s, s)) });
+      q.setFromEuler(new THREE.Euler(0, r() * 6, 0)); const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 3.6 * s + 1, z), q, sc.set(s, s * (0.9 + r() * 0.4), s)); q.identity();
+      kr.push({ x, z, m, c: new THREE.Color().setHSL(0.25 + r() * 0.08, 0.45, 0.32 + r() * 0.12) });
       this.fuellePoly([[x - 0.3, z - 0.3], [x + 0.3, z - 0.3], [x + 0.3, z + 0.3], [x - 0.3, z + 0.3]], KLEIN);
     });
-    stamm.castShadow = krone.castShadow = true; krone.receiveShadow = true; this.gruppe.add(stamm, krone);
+    this.gruppe.add(kachelInstanzen(new THREE.CylinderGeometry(0.18, 0.28, 3, 6), mat('#6b4a2f'), st, true),
+      kachelInstanzen(new THREE.IcosahedronGeometry(2.2, schoen ? 1 : 0), new THREE.MeshStandardMaterial({ color: '#3f8a3a', flatShading: true, roughness: 0.9 }), kr, true));
   }
   inPoly(poly, x, z) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
   lampen() {
@@ -220,12 +243,10 @@ export class Stadt {
       for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
         while (acc < L) { const t = acc / L; const off = r.w / 2 + 0.8; const x = a[0] + (b[0] - a[0]) * t + nx * off * side, z = a[1] + (b[1] - a[1]) * t + nz * off * side; if (this.frei(x, z) && this.frei(x + 1, z) && this.frei(x - 1, z)) pos.push([x, z]); side = -side; acc += 30; }
         acc -= L; } }
-    const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.1, 4.5, 6), mat('#2d3436', { m: 0.6 }), pos.length);
     this.lampenMat = new THREE.MeshStandardMaterial({ color: '#fffbe6', emissive: '#ffd27a', emissiveIntensity: 0 });
-    const kopf = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 10, 8), this.lampenMat, pos.length);
-    const M = new THREE.Matrix4();
-    pos.forEach(([x, z], i) => { M.makeTranslation(x, 2.25, z); pole.setMatrixAt(i, M); M.makeTranslation(x, 4.6, z); kopf.setMatrixAt(i, M); this.fuellePoly([[x - 0.2, z - 0.2], [x + 0.2, z - 0.2], [x + 0.2, z + 0.2], [x - 0.2, z + 0.2]], KLEIN); });
-    pole.castShadow = true; this.gruppe.add(pole, kopf);
+    pos.forEach(([x, z]) => this.fuellePoly([[x - 0.2, z - 0.2], [x + 0.2, z - 0.2], [x + 0.2, z + 0.2], [x - 0.2, z + 0.2]], KLEIN));
+    this.gruppe.add(kachelInstanzen(new THREE.CylinderGeometry(0.07, 0.1, 4.5, 6), mat('#2d3436', { m: 0.6 }), pos.map(([x, z]) => ({ x, z, m: new THREE.Matrix4().makeTranslation(x, 2.25, z) })), true),
+      kachelInstanzen(new THREE.SphereGeometry(0.28, 8, 6), this.lampenMat, pos.map(([x, z]) => ({ x, z, m: new THREE.Matrix4().makeTranslation(x, 4.6, z) }))));
   }
   platz() {
     const P = this.d.platz; const g = new THREE.Group(); this.gruppe.add(g);

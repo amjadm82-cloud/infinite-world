@@ -36,6 +36,10 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     const t0 = performance.now(); while (performance.now() - t0 < 1800) { g.eingabe.jy = 1; await new Promise(r => requestAnimationFrame(r)); maxY = Math.max(maxY, g.p.y); } return { maxY, tempo: g.p.tempo }; });
   ok('Im Rennen springen (zweiter Finger, pointerdown)', sprung.maxY > 2.5 && sprung.tempo > 6, 'Höhe ' + sprung.maxY.toFixed(2) + ' m');
   await p.evaluate(() => { window.__iw.eingabe.jy = 0; });
+  // Grössere Stadt: mehr Fläche, aber das Tablet zeichnet nicht mehr als vorher (Kacheln, ferne Teile weg)
+  const st = await p.evaluate(async () => { const g = window.__iw, [x0, z0, x1, z1] = g.stadt.d.bounds; const r = []; for (const y of [0, 1.6, 3.2, 4.8]) { g.kam.yaw = y; g.sichtT = 1; await new Promise(res => setTimeout(res, 700)); r.push(g.renderer.info.render.triangles); } return { w: x1 - x0, h: z1 - z0, n: g.stadt.d.buildings.length, max: Math.max(...r) }; });
+  ok('Grössere Stadt (≥ 2 km × 2 km, über 6000 Häuser)', st.w >= 2000 && st.h >= 2000 && st.n > 6000, `${Math.round(st.w)} m × ${Math.round(st.h)} m, ${st.n} Häuser`);
+  ok('Bleibt flüssig: höchstens 750k Dreiecke pro Bild (vorher bis 708k in der kleinen Stadt)', st.max < 750000, Math.round(st.max / 1000) + 'k');
   ok('Keine Fehler in der Konsole', !errs.length, errs.slice(0, 3).join(' | '));
   console.log(ergebnisse.join('\n')); console.log(fehler ? fehler + ' Fehler' : 'Alles grün'); await b.close(); process.exit(fehler ? 1 : 0);
 })();

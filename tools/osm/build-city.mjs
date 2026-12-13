@@ -182,7 +182,10 @@ const cand = keptB.filter(b => b.a > 140 && b.a < 2500 && !/church|cathedral|cha
 const places = [], used = [];
 for (const key of SHOPS) {
   // jeder Ort mindestens 90 m von den anderen, nicht zu nah am eigenen Platz
-  const pick = cand.find(c => !used.includes(c) && used.every(u => Math.hypot(u.c[0] - c.c[0], u.c[1] - c.c[1]) > 90) && Math.hypot(c.c[0] - px, c.c[1] - pz) > 60)
+  // grosse Stadt (Bauauftrag 4): die Läden bleiben in erreichbarer Nähe des Platzes (laedenMaxMeter), der Rand ist zum Entdecken
+  const nah = c => !cfg.laedenMaxMeter || Math.hypot(c.c[0] - px, c.c[1] - pz) < cfg.laedenMaxMeter;
+  const pick = cand.find(c => !used.includes(c) && nah(c) && used.every(u => Math.hypot(u.c[0] - c.c[0], u.c[1] - c.c[1]) > 90) && Math.hypot(c.c[0] - px, c.c[1] - pz) > 60)
+    || cand.find(c => !used.includes(c) && used.every(u => Math.hypot(u.c[0] - c.c[0], u.c[1] - c.c[1]) > 90) && Math.hypot(c.c[0] - px, c.c[1] - pz) > 60)
     || cand.find(c => !used.includes(c) && used.every(u => Math.hypot(u.c[0] - c.c[0], u.c[1] - c.c[1]) > 45));
   if (!pick) { console.warn('kein Gebäude für', key); continue; }
   used.push(pick); pick.b.shop = key;
