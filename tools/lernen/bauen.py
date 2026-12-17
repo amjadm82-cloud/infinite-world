@@ -82,6 +82,19 @@ def woerter_items(roh, lang, bilder):
     if i['s'].replace('-', '') == i['t'] and '-' not in i['s']: del i['s']   # nur eine Silbe
   return kurz, lang_
 
+def woerter5(lang):
+  """Bauauftrag 5: neue Wörter aus woerter5.txt (DE|EN|Bild) bzw. ar5.txt (AR|Bild), Abschnitt [thema]."""
+  out, th = [], 'mix'
+  for l in open(f'{Z}/{"ar5" if lang == "ar" else "woerter5"}.txt', encoding='utf-8'):
+    l = l.strip()
+    if not l or l.startswith('#'): continue
+    if l.startswith('['): th = l.strip('[]').rstrip('0123456789'); continue
+    f = l.split('|')
+    if lang == 'ar': out.append((f[0], f[1], th))
+    else: out.append((f[0] if lang == 'de' else f[1], f[2], th))
+  return out
+def saetze5(lang): return lade(f'{Z}/saetze5-{lang}.json', True) or {'kurz': [], 'lang': []}
+
 def baue_de_en(lang):
   w = lade(f'{Q}/words-{lang}.json'); v = lade(f'{Q}/vorschlag-stufen-2-4-{lang}.json'); zu = lade(f'{Z}/zusatz-{lang}.json', True) or {}
   bilder = dict(zu.get('bilder', {}))
@@ -96,6 +109,7 @@ def baue_de_en(lang):
     for wort, emo in re.findall(r"([\wÄÖÜäöüß'\-]+(?: [\wÄÖÜäöüß'\-]+)?)\s*([^\w\s'\-]+)", x):
       roh.append((wort, emo, 'mix')); bilder.setdefault(wort, emo)
   for z in zu.get('woerter', []): roh.append((z['w'], z.get('bild', ''), z.get('thema', 'mix')))
+  roh += woerter5(lang)
   for st in ('stufe2', 'stufe3'):
     for name, liste in v[st]['themen'].items():
       for x in liste: roh.append((x, '', thema(name)))
@@ -114,8 +128,8 @@ def baue_de_en(lang):
   for b in reihe:
     name = w['DE_LETTER'].get(b, b); e = laute.get(b, {}); wort = e.get('wie') or w['DE_WIE'].get(b, '')
     buch.append({'t': b, 'name': name, 'wort': swiss(wort) if lang == 'de' else wort, 'bild': wbild.get(wort.lower()) or bilder.get(wort, '') or bilder.get(wort.capitalize(), '')})
-  einfach = [swiss(s) if lang == 'de' else s for s in dict.fromkeys([e['w'] for e in lp if e.get('satz')] + v['stufe2']['saetze'] + [x[0] for x in w['RG_SENT']] + w['ROBO_S2'] + w['LR_S'])]
-  lange = [swiss(s) if lang == 'de' else s for s in dict.fromkeys(v['stufe3']['saetze'] + w['ROBO_S3'] + zu.get('langeSaetze', []))]
+  einfach = [swiss(s) if lang == 'de' else s for s in dict.fromkeys([e['w'] for e in lp if e.get('satz')] + v['stufe2']['saetze'] + [x[0] for x in w['RG_SENT']] + w['ROBO_S2'] + w['LR_S'] + saetze5(lang)['kurz'])]
+  lange = [swiss(s) if lang == 'de' else s for s in dict.fromkeys(v['stufe3']['saetze'] + w['ROBO_S3'] + zu.get('langeSaetze', []) + saetze5(lang)['lang'])]
   zb = schwer_nach_laenge([swiss(s) if lang == 'de' else s for s in v['stufe4']['zungenbrecher']]) + [{'t': swiss(x['t']) if lang == 'de' else x['t'], 'schwer': x['schwer']} for x in zu.get('zungenbrecher', [])]
   tast = list('abcdefghijklmnopqrstuvwxyz') + (list('äöü') if lang == 'de' else [])
   return buch, kurz, lang_, einfach, lange, zb, tast
@@ -123,14 +137,15 @@ def baue_de_en(lang):
 def baue_ar():
   a = lade(f'{Z}/ar-teil1.json'); b = lade(f'{Z}/ar-teil2.json', True) or {}
   c = lade(f'{Z}/ar-teil3.json', True) or {}
-  roh = [(x['w'], x.get('bild', ''), x.get('thema', 'mix')) for x in a['woerter'] + b.get('woerter', []) + c.get('woerter', [])] + stadt_woerter('ar')
+  roh = [(x['w'], x.get('bild', ''), x.get('thema', 'mix')) for x in a['woerter'] + b.get('woerter', []) + c.get('woerter', [])] + stadt_woerter('ar') + woerter5('ar')
   ORD = ['familie', 'tiere', 'essen', 'koerper', 'farben', 'spiel', 'haus', 'verkehr', 'natur', 'tun', 'kleider', 'zahlen', 'stadt', 'laeden', 'polizei']   # wie die MynaLingua-Themenpakete
   roh = sorted(roh, key=lambda x: ORD.index(x[2]) if x[2] in ORD else len(ORD))
   kurz, lang_ = woerter_items(roh, 'ar', {})
   buch = [{'t': x['b'], 'name': x['name'], 'laut': x.get('laut', ''), 'wort': x['wort'], 'bild': x.get('bild', '')} for x in a['buchstaben']]
   zb = sorted(a['zungenbrecher'] + b.get('zungenbrecher', []), key=lambda x: x['schwer'])
   tast = [x['b'] for x in a['buchstaben']] + list('ةىءأإؤئ')
-  return buch, kurz, lang_, a['saetze'], b.get('langeSaetze', []), zb, tast
+  s5 = saetze5('ar')
+  return buch, kurz, lang_, list(dict.fromkeys(a['saetze'] + s5['kurz'])), list(dict.fromkeys(b.get('langeSaetze', []) + s5['lang'])), zb, tast
 
 ERK = {'de': 'de-CH', 'en': 'en-GB', 'ar': 'ar-SA'}
 import sys

@@ -8,7 +8,7 @@
   "zungenbrecher": 200,
   "zungenbrecherProStufe": 100,
   "gelerntNach": 3,
-  "zielWoerter": 1000,
+  "zielWoerter": 1500,
   "muenzeAufgabeJedeNte": 3,
   "pauseSekunden": 45,
   "ladenAbPreis": 20,
@@ -28,5 +28,10 @@
   "blockWortProBuchstabe": 10,
   "blockAbstandMin": 10,
   "blockAbstandMax": 45,
-  "blockWortMax": 7
+  "blockWortMax": 7,
+  "_bauauftrag5": "Bauauftrag 5: blockZusatzWoerter = so viele weitere Wörter liegen gleichzeitig als Blöcke in der Nähe, blockEinzel = einzelne Buchstaben fürs Album, albumBonus = Spielgeld, wenn das ganze Alphabet im Album ist, passant = Spielgeld für eine Passanten-Aufgabe.",
+  "blockZusatzWoerter": 2,
+  "blockEinzel": 6,
+  "albumBonus": 2000,
+  "passant": 25
 }

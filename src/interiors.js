@@ -21,7 +21,7 @@ export class Innenraum {
   bauen(def, ctx) {
     const scene = new THREE.Scene(); this.scene = scene; this.def = def; this.ctx = ctx;
     scene.background = new THREE.Color('#2a3442');
-    const [W, D] = def.raum; this.W = W; this.D = D; this.hindernisse = []; this.punkte = []; this.tiere = []; this.figuren = [];
+    const [W, D] = def.raum; this.W = W; this.D = D; this.hindernisse = []; this.punkte = []; this.tiere = []; this.figuren = []; this.kunden = [];
     const th = THEMA[def.id] || THEMA.haus;
     scene.add(new THREE.HemisphereLight('#ffffff', '#8a7f6e', 1.6));
     const dl = new THREE.DirectionalLight('#fff6e8', 1.6); dl.position.set(W * 0.3, 14, D * 0.4); dl.castShadow = true;
@@ -76,6 +76,7 @@ export class Innenraum {
       this.punkte.push({ x, z: z + (autos ? 3.2 : 1.4), r: autos ? 3.4 : 1.6, artikel: a, model: autos ? null : model, preisSchild: preis });
       if (a.typ === 'tier') this.tiere.push({ obj: model, basis: model.position.clone(), art: a.art, t: Math.random() * 6, stand: true });
     });
+    this.kundschaft(autos ? 2 : 3);
     // Deko-Regale an den Seitenwänden
     for (const s of [-1, 1]) for (let z = -D / 2 + 3; z < D / 2 - 4; z += 4) {
       const reg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.4, 3.4), mat('#b08d6a')); reg.position.set(s * (W / 2 - 0.6), 1.2, z); reg.castShadow = true; this.scene.add(reg); this.block(s * (W / 2 - 0.6), z, 0.8, 3.4);
@@ -90,6 +91,20 @@ export class Innenraum {
     for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.15 * (i + 1), 16), mat('#f5c542', { m: 0.8, r: 0.3 })); s.position.set(-W / 2 + 3 + i * 0.9, 0.075 * (i + 1), -D / 2 + 1.5); this.scene.add(s); }
     for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 5, 16), mat('#f4f1ea')); p.position.set(s * 5, 2.5, 0); p.castShadow = true; this.scene.add(p); this.block(s * 5, 0, 0.8, 0.8); }
     this.punkte.push({ x: 0, z: -D / 2 + 4.5, r: 2.6, bank: true });
+    this.kundschaft(2);
+  }
+  // Bauauftrag 5: Kundinnen und Kunden schlendern durch den Laden (Kinder, Erwachsene, Ältere)
+  kundschaft(n) {
+    const W = this.W, D = this.D, typen = [
+      { shirt: '#c0392b', hose: '#34495e', haare: '#d4a056', haut: '#f1c27d' }, { shirt: '#2980b9', hose: '#2c3e50', haare: '#bdbdbd', haut: '#e0ac84', alt: true },
+      { shirt: '#f39c12', hose: '#3d4a5c', haare: '#111', haut: '#8d5524', kind: true }, { shirt: '#8e44ad', hose: '#2b3140', haare: '#5a3825', haut: '#c68642', maedchen: true },
+      { shirt: '#16a085', hose: '#1f2228', haare: '#2b1d14', haut: '#ffdbac', kind: true, maedchen: true }];
+    for (let i = 0; i < n; i++) {
+      const ty = typen[(i + (this.def.id || '').length) % typen.length], f = figur(ty);
+      if (ty.kind) f.group.scale.setScalar(0.7);
+      const z = D / 2 - 5.5 - (i % 2) * 2.2, x = (i - (n - 1) / 2) * 3; f.group.position.set(x, 0, z); this.scene.add(f.group);
+      this.kunden.push({ f, z, x, t: Math.random() * 6, v: ty.alt ? 0.5 : 0.9, w: Math.max(2, W / 2 - 3) });
+    }
   }
   haus() {
     const D = this.D, W = this.W, st = this.ctx.stand;
@@ -183,12 +198,14 @@ export class Innenraum {
   naechsterPunkt(x, z) { let best = null, bd = 1e9; for (const p of this.punkte) { const d = Math.hypot(p.x - x, p.z - z); if (d < p.r && d < bd) { bd = d; best = p; } } return best; }
   update(dt, zeit, kamera) {
     for (const f of this.figuren) { f.update(dt, 0, false); f.winken(zeit); }
+    for (const k of this.kunden) { k.t += dt * k.v / k.w; const x = Math.sin(k.t) * k.w, vx = Math.cos(k.t); const g = k.f.group; const stehen = Math.sin(k.t * 0.5) > 0.8;
+      if (!stehen) g.position.x = x; g.rotation.y = stehen ? Math.PI : (vx > 0 ? Math.PI / 2 : -Math.PI / 2); k.f.update(dt, stehen ? 0 : k.v * 1.4, false); }
     if (this.wache) { const kopf = this.wache.kopf; if (kopf) kopf.rotation.x = this.wacheSchlaeft ? 0.5 + Math.sin(zeit) * 0.05 : 0; this.zzz.visible = !!this.wacheSchlaeft; if (this.zzz.visible) this.zzz.position.y = 2.6 + Math.sin(zeit * 2) * 0.1; }
     for (const tr of this.tiere) {
       tr.t += dt; const o = tr.obj;
       if (tr.frei) { o.position.x = tr.basis.x + Math.sin(tr.t * 0.4) * 2.5; o.position.z = tr.basis.z + Math.sin(tr.t * 0.27) * 2; o.rotation.y = Math.atan2(Math.cos(tr.t * 0.4) * 0.4 * 2.5, Math.cos(tr.t * 0.27) * 0.27 * 2); }
       else o.rotation.y = Math.sin(tr.t * 0.8) * 0.8;
-      (o.userData.beine || []).forEach((b, i) => b.rotation.x = Math.sin(tr.t * 8 + i * Math.PI) * (tr.frei ? 0.5 : 0.1));
+      if (o.userData.update) o.userData.update(dt, tr.frei ? 0.8 : 0); else (o.userData.beine || []).forEach((b, i) => b.rotation.x = Math.sin(tr.t * 8 + i * Math.PI) * (tr.frei ? 0.5 : 0.1));
     }
     for (const p of this.punkte) if (p.model) p.model.rotation.y += dt * 0.6;
     this.scene.traverse(o => { if (o.userData.billboard) o.quaternion.copy(kamera.quaternion); });

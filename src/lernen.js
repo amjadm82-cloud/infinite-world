@@ -33,6 +33,8 @@ export function aehnlich(gesagt, soll) {
   return treffer / sw.length >= 0.55;
 }
 // Arabische Buchstaben ohne Taschkil (zum Buchstabieren)
+// Buchstabieren: nur der genau gleiche Buchstabe zählt (ä ist nicht a, Gross/Klein egal) – wie MynaLingua, Fehler «Blume»
+export const gleicherBuchstabe = (a, b, lang) => lang === 'ar' ? a === b : (a || '').toLowerCase() === (b || '').toLowerCase();
 const grundBuchstaben = (w, lang) => lang === 'ar' ? [...w.replace(TASCHKIL, '')].filter(c => c.trim()) : [...w].filter(c => c.trim());
 const mischen = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -100,7 +102,8 @@ export class Lernen {
     if (o.stufeNr == null && !o.item && !o.filter && nr >= 2 && Math.random() < (this.B.wiederholenAnteil ?? 0.25)) nr = Math.random() < 0.5 ? 1 : 2;
     const stufe = d.stufen.find(s => s.nr === nr) || d.stufen[1];
     const item = o.item || this.waehle(stufe, o.filter); if (!item) return;
-    let art = o.art || (stufe.id === 'buchstaben' ? 'buchstabe' : stufe.id === 'kurz' || stufe.id === 'lang' ? (grundBuchstaben(item.t, lang).length <= 7 && Math.random() < 0.6 ? 'buchstabieren' : 'sagen') : 'lesen');
+    let art = o.art || this.artWaehlen(stufe, item, lang);
+    if (art === 'neu' && o.beiEnde) art = grundBuchstaben(item.t, lang).length <= 7 ? 'buchstabieren' : 'sagen'; // Laden, Passant, Auftrag: direkt die Aufgabe (Einführung nur beim normalen Lernen)
     if (art === 'buchstabieren' && grundBuchstaben(item.t, lang).length > 9) art = 'sagen';
     this.laeuft = true; this.aktuell = { item, art, lang }; const betrag = o.ohneGeld ? 0 : Math.round(this.belohnung(stufe.id, item) * (o.bonusFaktor || 1));
     const box = el('div', { class: 'lern-box', dir: getLang() === 'ar' ? 'rtl' : 'ltr' }); // Anleitung in der Spielsprache, Lernwörter mit eigener Richtung
@@ -132,17 +135,43 @@ export class Lernen {
       setTimeout(() => sprichIn(this.wieText(item, lang), lang, STIMME[lang]), 300);
     } else if (art === 'buchstabieren') { // Wort hören → Buchstaben-Kacheln antippen
       const soll = grundBuchstaben(item.t, lang); const tast = d.tastatur || []; let pos = 0;
-      const extra = mischen(tast.filter(c => !soll.some(s => normal(s) === normal(c)))).slice(0, Math.max(2, 10 - soll.length));
+      const extra = mischen(tast.filter(c => !soll.some(s => gleicherBuchstabe(s, c, lang)))).slice(0, Math.max(2, 10 - soll.length));
       const slots = el('div', { class: 'lern-slots', dir: lang === 'ar' ? 'rtl' : 'ltr' }, ...soll.map(() => el('span', { class: 'lern-slot' }, '_')));
       const wortAnzeige = el('div', { class: 'lern-wort klein', dir: 'auto' }, '');
       box.append(el('div', { class: 'info-zeile' }, item.bild ? el('span', { class: 'lern-bild' }, item.bild) : '', ' ', t('lern_buchstabieren')), ohrKnopf, slots, lang === 'ar' ? wortAnzeige : '',
         el('div', { class: 'lern-kacheln' }, ...mischen([...soll, ...extra]).map(c => { const b = el('button', { class: 'lern-kachel' }, c); b.onclick = () => {
           if (fertig || b.disabled) return;
-          if (normal(c) === normal(soll[pos]) || c === soll[pos]) { slots.children[pos].textContent = soll[pos]; slots.children[pos].classList.add('richtig'); b.disabled = true; b.classList.add('weg'); pos++; wortAnzeige.textContent = soll.slice(0, pos).join('');
+          if (gleicherBuchstabe(c, soll[pos], lang)) { slots.children[pos].textContent = soll[pos]; slots.children[pos].classList.add('richtig'); b.disabled = true; b.classList.add('weg'); pos++; wortAnzeige.textContent = soll.slice(0, pos).join('');
             if (pos === soll.length) { wortAnzeige.textContent = item.t; sprichIn(item.t, lang, STIMME[lang]); setTimeout(() => ende(true), 900); } }
           else { b.classList.add('falsch'); setTimeout(() => b.classList.remove('falsch'), 500); slots.children[pos].classList.add('tipp'); slots.children[pos].textContent = soll[pos]; setTimeout(() => { if (slots.children[pos] && !slots.children[pos].classList.contains('richtig')) slots.children[pos].textContent = '_'; slots.children[pos]?.classList.remove('tipp'); }, 900); }
         }; return b; })));
       setTimeout(() => sprichIn(item.t, lang, STIMME[lang]), 300);
+    } else if (art === 'neu') { // neues Wort: zuerst mit Bild und Ton vorstellen, dann nachsprechen, dann buchstabieren
+      box.append(el('div', { class: 'info-zeile' }, '✨ ' + t('lern_neues_wort')), el('div', { class: 'lern-wort neu', dir: 'auto' }, item.bild ? el('div', { class: 'lern-bild gross' }, item.bild) : '', item.t, item.s ? el('div', { class: 'lern-silben', dir: 'auto' }, item.s.replace(/-/g, ' · ')) : ''), ohrKnopf);
+      const weiter = knopf('🎤 ' + t('lern_jetzt_du'), () => {
+        fertig = true; clearTimeout(this.uhr); this.laeuft = false; (this.fort(lang)[item.t] ||= [0, 0, 0]); schliessePanel();
+        setTimeout(() => this.aufgabe({ ...o, item, art: 'sagen', beiEnde: (r, b) => { if (r && grundBuchstaben(item.t, lang).length <= 9 && !item.t.includes(' ')) setTimeout(() => this.aufgabe({ ...o, item, art: 'buchstabieren' }), 900); else o.beiEnde?.(r, b); } }), 250);
+      }, 'gruen gross-mic');
+      box.append(el('div', { class: 'knopf-reihe' }, weiter));
+      setTimeout(() => sprichIn(t('lern_das_ist', { w: item.t }, lang), lang, STIMME[lang]), 300);
+    } else if (art === 'grossklein') { // Gross- und Kleinbuchstaben zuordnen (A → a)
+      const gross = Math.random() < 0.5, zeig = gross ? item.t.toUpperCase() : item.t.toLowerCase(), ziel = gross ? item.t.toLowerCase() : item.t.toUpperCase();
+      const andere = mischen(stufe.items.filter(x => x.t.toLowerCase() !== item.t.toLowerCase() && x.t.toUpperCase() !== x.t.toLowerCase())).slice(0, 3).map(x => gross ? x.t.toLowerCase() : x.t.toUpperCase());
+      box.append(el('div', { class: 'info-zeile' }, gross ? t('lern_finde_klein') : t('lern_finde_gross')), el('div', { class: 'lern-wort' }, zeig),
+        el('div', { class: 'lern-kacheln gross' }, ...mischen([ziel, ...andere]).map(x => { const b = el('button', { class: 'lern-kachel' }, x); b.onclick = () => { if (fertig) return; if (x === ziel) { b.classList.add('richtig'); sprichIn(this.wieText(item, lang), lang, STIMME[lang]); setTimeout(() => ende(true), 1300); } else { b.classList.add('falsch'); hilfe(); } }; return b; })));
+      setTimeout(() => sprichIn(this.wieText(item, lang), lang, STIMME[lang]), 300);
+    } else if (art === 'puzzle') { // Satz-Puzzle: Wörter in die richtige Reihenfolge legen
+      box.append(el('div', { class: 'info-zeile' }, '🧩 ' + t('lern_ordnen')), ohrKnopf, this.ordnen(item, lang, () => { sprichIn(item.t, lang, STIMME[lang]); setTimeout(() => ende(true), 900); }, hilfe, true));
+      setTimeout(() => sprichIn(item.t, lang, STIMME[lang]), 300);
+    } else if (art === 'luecke') { // Lückensatz: fehlendes Wort wählen
+      const w = item.t.split(/\s+/), kand = w.map((x, i) => [x, i]).filter(([x]) => grundBuchstaben(x.replace(/[.,!?؟،]/g, ''), lang).length >= 3);
+      const [wort, idx] = kand.length ? kand[(Math.random() * kand.length) | 0] : [w[w.length - 1], w.length - 1];
+      const rein = x => x.replace(/[.,!?؟،]/g, ''), loesung = rein(wort);
+      const pool = mischen(stufe.items.flatMap(x => x.t.split(/\s+/)).map(rein).filter(x => normal(x) !== normal(loesung) && grundBuchstaben(x, lang).length >= 3));
+      const andere = [...new Set(pool)].slice(0, 2);
+      const satz = el('div', { class: 'lern-wort satz', dir: 'auto' }, w.map((x, i) => i === idx ? x.replace(loesung, '＿＿＿') : x).join(' '));
+      box.append(el('div', { class: 'info-zeile' }, '✏️ ' + t('lern_luecke')), satz, ohrKnopf,
+        el('div', { class: 'lern-kacheln wort' }, ...mischen([loesung, ...andere]).map(x => { const b = el('button', { class: 'lern-kachel', dir: 'auto' }, x); b.onclick = () => { if (fertig) return; if (x === loesung) { b.classList.add('richtig'); satz.textContent = item.t; sprichIn(item.t, lang, STIMME[lang]); setTimeout(() => ende(true), 1200); } else { b.classList.add('falsch'); hilfe(); } }; return b; })));
     } else if (art === 'sagen' || art === 'lesen') { // Wort/Satz sehen (Bild) → sagen; Ersatz: antippen/ordnen
       const istSatz = art === 'lesen';
       const anzeige = el('div', { class: 'lern-wort' + (istSatz ? ' satz' : ''), dir: 'auto' }, item.bild && !istSatz ? el('div', { class: 'lern-bild gross' }, item.bild) : '', item.t, item.s ? el('div', { class: 'lern-silben', dir: 'auto' }, item.s.replace(/-/g, ' · ')) : '');
@@ -161,6 +190,14 @@ export class Lernen {
     }
     box.append(el('div', { class: 'knopf-reihe klein' }, knopf(t('lern_spaeter'), () => { fertig = true; clearTimeout(this.uhr); this.laeuft = false; schliessePanel(); o.beiEnde?.(null, 0); }, '')));
     panel(o.grund || '📚 ' + t('lernen_titel'), box, () => { if (!fertig) { fertig = true; clearTimeout(this.uhr); this.laeuft = false; stopSprechen(); o.beiEnde?.(null, 0); } });
+  }
+  // Welche Aufgabe? Neue Wörter zuerst vorstellen; Wörter: buchstabieren oder sagen; Sätze: nachsprechen, Puzzle oder Lücke
+  artWaehlen(stufe, item, lang) {
+    const id = stufe.id, n = grundBuchstaben(item.t, lang).length;
+    if (id === 'buchstaben') return lang !== 'ar' && Math.random() < 0.35 ? 'grossklein' : 'buchstabe';
+    if (id === 'kurz' || id === 'lang') { if (!this.fort(lang)[item.t]) return 'neu'; return n <= 7 && Math.random() < 0.6 ? 'buchstabieren' : 'sagen'; }
+    if (id === 'satz' || id === 'langsatz') { const r = Math.random(); return r < 0.4 ? 'lesen' : r < 0.7 ? 'puzzle' : 'luecke'; }
+    return 'lesen';
   }
   buchstabeZeigen(box, it, lang) {
     if (lang !== 'ar') { box.append(el('div', { class: 'lern-loesung' }, `${this.wieText(it, lang)} ${it.bild || ''}`)); sprichIn(this.wieText(it, lang), lang, STIMME[lang]); return; }
@@ -181,9 +218,9 @@ export class Lernen {
       el('div', { class: 'lern-kacheln wort' }, ...mischen([item, ...andere]).map(x => { const b = el('button', { class: 'lern-kachel', dir: 'auto' }, x.t); b.onclick = () => { if (x === item) { b.classList.add('richtig'); gut(); } else { b.classList.add('falsch'); hilfe(); } }; return b; })));
   }
   // Ersatz für Sätze: Wörter in die richtige Reihenfolge tippen
-  ordnen(item, lang, gut, hilfe) {
+  ordnen(item, lang, gut, hilfe, ohneText) {
     const woerter = item.t.split(/\s+/); let pos = 0; const ziel = el('div', { class: 'lern-satz-ziel', dir: 'auto' });
-    return el('div', { class: 'lern-ersatz' }, el('div', { class: 'info-zeile' }, t('lern_ordnen')), ziel,
+    return el('div', { class: 'lern-ersatz' }, ohneText ? '' : el('div', { class: 'info-zeile' }, t('lern_ordnen')), ziel,
       el('div', { class: 'lern-kacheln wort' }, ...mischen(woerter.map((w, i) => [w, i])).map(([w]) => { const b = el('button', { class: 'lern-kachel', dir: 'auto' }, w); b.onclick = () => {
         if (b.disabled) return; if (normal(w) === normal(woerter[pos])) { ziel.textContent += (pos ? ' ' : '') + woerter[pos]; pos++; b.disabled = true; b.classList.add('weg'); if (pos === woerter.length) gut(); } else { b.classList.add('falsch'); setTimeout(() => b.classList.remove('falsch'), 500); hilfe(); } }; return b; })));
   }
@@ -278,7 +315,7 @@ export class Lernen {
     panel('📚 ' + t('lernen_titel'), inhalt);
   }
   sprachKnoepfe(inhalt) {
-    inhalt.append(el('div', { class: 'h2' }, '📚 ' + t('lern_sprache')), el('div', { class: 'knopf-reihe' }, ...['de', 'en', 'ar'].map(l => knopf(SPRACHNAME[l], async () => { this.st.sprache = l; this.g.speichern(); await this.daten(l); this.hud(); this.g.bloecke?.neueRunde(); if (panelOffen()) { const tl = $('panel-titel').textContent; if (/⚙️/.test(tl)) this.g.einstellungen(); else this.panel(); } }, this.sprache() === l ? 'blau' : ''))));
+    inhalt.append(el('div', { class: 'h2' }, '📚 ' + t('lern_sprache')), el('div', { class: 'knopf-reihe' }, ...['de', 'en', 'ar'].map(l => knopf(SPRACHNAME[l], async () => { this.st.sprache = l; this.g.speichern(); await this.daten(l); this.hud(); this.g.bloecke?.start(); if (panelOffen()) { const tl = $('panel-titel').textContent; if (/⚙️/.test(tl)) this.g.einstellungen(); else this.panel(); } }, this.sprache() === l ? 'blau' : ''))));
   }
   einstellungen(inhalt) { this.sprachKnoepfe(inhalt); }
 }
