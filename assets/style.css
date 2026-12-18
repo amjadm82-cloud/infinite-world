@@ -238,3 +238,45 @@ body.im-all #lern-chip, body.im-all #block-chip, body.im-all #strasse-chip, body
 #luft-banner { top: max(150px, calc(env(safe-area-inset-top) + 140px)); pointer-events: none; }
 #luft-banner .lb-ohr { pointer-events: auto; }
 body.im-all #luft-banner { top: max(64px, calc(env(safe-area-inset-top) + 54px)); }
+#schlaf-blende { position: fixed; inset: 0; z-index: 60; background: #050814; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 900; }
+#schlaf-blende[hidden] { display: none; }
+/* Bauauftrag 6: Rayan-Bilder */
+.rayan-bilder { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0; }
+.rayan-bilder:empty { display: none; }
+.rayan-bild-box { margin: 0; max-width: 220px; text-align: center; }
+.rayan-bild { max-width: 220px; max-height: 200px; border-radius: 14px; display: block; margin: 0 auto; background: #eef; }
+.rayan-bild-box figcaption { font-size: 11px; opacity: .65; margin-top: 3px; }
+canvas.schleim-monster { max-width: 240px; background: radial-gradient(#fff9d6, #ffe9a8); }
+/* Bauauftrag 6: Bau-Modus */
+body.im-bau #oben-rechts, body.im-bau #minikarte, body.im-bau #rechts-unten, body.im-bau #ziel-anzeige, body.im-bau #k-raus, body.im-bau #k-streiten,
+body.im-bau #lern-chip, body.im-bau #block-chip, body.im-bau #strasse-chip, body.im-bau #tempo-chip, body.im-bau #job-chip, body.im-bau #gesucht-chip, body.im-bau #osm-hinweis, body.im-bau #luft-banner, body.im-bau #oben-links { display: none !important; }
+#bau-hud { position: absolute; inset: 0; pointer-events: none; }
+#bau-hud button { pointer-events: auto; }
+#bau-herzen { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 12px; max-width: 330px; font-size: 17px; line-height: 1.15; letter-spacing: -1px; background: rgba(0,0,0,.35); padding: 6px 8px; border-radius: 12px; }
+#bau-info, #bau-ziel-info { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: 46vw; background: rgba(20,30,50,.72); color: #fff; padding: 8px 14px; border-radius: 14px; font-weight: 800; font-size: 16px; text-align: center; }
+#bau-oben { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; }
+#bau-knoepfe { position: absolute; right: 14px; bottom: max(96px, calc(env(safe-area-inset-bottom) + 86px)); display: grid; grid-template-columns: repeat(2, auto); gap: 10px; justify-items: end; }
+.bau-knopf { min-width: 74px; min-height: 64px; padding: 8px 14px; border-radius: 20px; border: 0; font-size: 19px; font-weight: 900; color: #fff; background: linear-gradient(#5b6b80, #3a475a); box-shadow: 0 5px 0 #222c3a; }
+.bau-knopf.orange { background: linear-gradient(#ff8a3d, #e8590c); box-shadow: 0 5px 0 #9c3d08; }
+.bau-knopf.blau { background: linear-gradient(#4aa3ff, #1e6fd9); box-shadow: 0 5px 0 #124a94; }
+.bau-knopf.rot { background: linear-gradient(#ff6b6b, #d63031); box-shadow: 0 5px 0 #8a1f1f; }
+.bau-knopf.gelb { background: linear-gradient(#ffd43b, #f0a800); box-shadow: 0 5px 0 #a87400; color: #3b2a00; border-radius: 50%; width: 84px; height: 84px; font-size: 30px; }
+.bau-knopf.an { outline: 4px solid #ffe14d; }
+.bau-knopf:disabled { opacity: .45; }
+.bau-knopf[hidden], #bau-leiste[hidden] { display: none !important; }
+#bau-leiste { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; gap: 6px; background: rgba(0,0,0,.35); padding: 6px; border-radius: 14px; }
+.bau-platz { position: relative; width: 58px; height: 58px; border-radius: 10px; border: 2px solid rgba(255,255,255,.5); background: rgba(255,255,255,.18); font-size: 30px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.bau-platz.an { border-color: #ffe14d; background: rgba(255,225,77,.35); }
+.bau-platz .bp-n { position: absolute; right: 4px; bottom: 1px; font-size: 14px; font-weight: 900; text-shadow: 0 1px 2px #000; }
+.bau-platz .bp-name { display: none; }
+.bau-inv { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.bau-inv .bau-platz { color: #1b2533; border-color: #9fb0c4; background: #eef3f9; }
+.bau-inv.gross .bau-platz { width: 86px; height: 86px; flex-direction: column; }
+.bau-inv.gross .bp-name { display: block; font-size: 11px; font-weight: 700; }
+.wb-reihe { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 6px 0 10px; }
+.wb-slot { width: 64px; height: 64px; border-radius: 12px; border: 3px dashed #9fb0c4; background: #fff; font-size: 34px; display: inline-flex; align-items: center; justify-content: center; }
+.wb-slot.gross { width: 80px; height: 80px; border-style: solid; border-color: #2ecc71; }
+.wb-pfeil { font-size: 30px; }
+.wb-rezepte { display: grid; gap: 4px; font-size: 18px; }
+.wb-rezept { background: #eef3f9; border-radius: 10px; padding: 6px 10px; }
+#bau-info, #bau-ziel-info { top: max(84px, calc(env(safe-area-inset-top) + 74px)); max-width: 60vw; }

@@ -113,7 +113,8 @@ const fps = G => G(() => new Promise(r => { let n = 0; const t0 = performance.no
   const bs = await G(() => ({ fertig: window.__iw.ballone.w.runde?.fertig, panel: !document.getElementById('panel').hidden }));
   ok('Hochspringen sammelt die Ballone in Reihenfolge', bs.fertig && bs.panel, JSON.stringify(bs));
   const g2 = await G(() => window.__iw.stand.geld);
-  await G(w => { window.__hoeren = w; [...document.querySelectorAll('#panel-inhalt button')].find(x => x.classList.contains('gross-mic'))?.click(); }, bw.wort); await warte(2500);
+  await G(w => { window.__hoeren = w; [...document.querySelectorAll('#panel-inhalt button')].find(x => x.classList.contains('gross-mic'))?.click(); }, bw.wort);
+  for (let i = 0; i < 24 && (await G(() => window.__iw.stand.geld)) === g2; i++) await warte(250);
   const g3 = await G(() => window.__iw.stand.geld); ok('Ballon-Wort gesagt → Geld', g3 > g2, `+${g3 - g2}`);
   await zu();
   const fStadt = await fps(G); ok('Info: Bilder pro Sekunde in der Stadt (Test-Browser ohne Grafikkarte)', true, fStadt + ' fps');

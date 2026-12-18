@@ -109,7 +109,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   ok('Mit Bezahlen hinaus → kein Gefängnis', bez.bezahlt > 0 && bez.frei, JSON.stringify(bez));
 
   // ---------- C) Streit mit der Polizei (Film) ----------
-  for (const [plan, glueck] of [[1, 0.01], [2, 0.01], [1, 0.99]]) {
+  for (const [plan, glueck] of [[1, 0.01], [1, 0.99]]) {
     await G(() => { const g = window.__iw; g.schutzBis = 0; if (!g.stand.gefaengnis) g.insGefaengnis({ art: 'regel', nr: 2 }); }); await warte(600);
     await G(z => { window.__zufall = Math.random; Math.random = () => z; }, glueck);
     await G(() => document.getElementById('k-streiten').click()); await warte(800);
@@ -117,14 +117,16 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     if (plan === 1 && glueck < 0.5) ok('Streit: roter Knopf öffnet den Raum beim Chef', film);
     await p.screenshot({ path: out + `/b3-film-chef.png` });
     // mit dem Chef sprechen (Text statt Mikrofon), dann Plan wählen
+    for (let i = 0; i < 40 && !(await G(() => !!document.getElementById('erzaehlt'))); i++) { await G(() => document.getElementById('film-schnell')?.click()); await warte(500); }
     await G(() => { const f = document.querySelector('#film .rayan-feld'); if (f) { f.value = 'Der Polizist hat mein Handy gestohlen'; f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); } }); await warte(2500);
-    for (let i = 0; i < 20 && !(await G(() => !!document.getElementById('plan-1'))); i++) { await G(() => document.getElementById('plan-waehlen')?.click()); await warte(500); }
-    await G(n => document.getElementById('plan-' + n)?.click(), plan); await warte(300);
+    // Bauauftrag 6: keine Plan-Knöpfe mehr – frei erzählt, dann «Fertig erzählt»
+    if (plan === 1 && glueck < 0.5) ok('Streit: keine Plan-1/Plan-2-Knöpfe mehr, «Fertig erzählt» da', await G(() => !document.getElementById('plan-1') && !document.getElementById('plan-waehlen') && !!document.getElementById('erzaehlt')));
+    for (let i = 0; i < 40 && (await G(() => !!document.getElementById('erzaehlt'))); i++) { await G(() => document.getElementById('erzaehlt')?.click()); await warte(500); }
     for (let i = 0; i < 80; i++) { const offen = await G(() => { document.getElementById('film-schnell')?.click(); return !!document.getElementById('film'); }); if (!offen) break; if (i === 3) await p.screenshot({ path: out + `/b3-film-plan${plan}.png` }); await warte(500); }
     const r = await G(() => ({ film: !!document.getElementById('film'), frei: !window.__iw.stand.gefaengnis }));
     await G(() => { Math.random = window.__zufall; });
     const soll = glueck > 0.5 ? false : true;
-    ok(`Streit Plan ${plan} (${glueck < 0.5 ? 'Chef glaubt' : 'alle zweifeln'}): Film endet, ${soll ? 'frei' : 'verloren (bleibt im Gefängnis)'}`, !r.film && r.frei === soll, JSON.stringify(r));
+    ok(`Streit frei erzählt (${glueck < 0.5 ? 'Chef glaubt' : 'Chef glaubt nicht'}): Film endet, ${soll ? 'frei' : 'verloren (bleibt im Gefängnis)'}`, !r.film && r.frei === soll, JSON.stringify(r));
   }
   await G(() => { const g = window.__iw; g.freilassen(); if (g.wo === 'innen') g.raus(); }); await warte(500);
 

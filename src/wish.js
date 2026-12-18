@@ -3,6 +3,7 @@
 import { t, geld, getLang } from './i18n.js';
 import { el, panel, knopf, schliessePanel } from './ui.js';
 import { SFX, sprich } from './sound.js';
+import { mikroNehmen, mikroFrei } from './ki.js';
 
 const norm = s => ' ' + s.toLowerCase().replace(/[.,!?¿؟،"«»]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 export function erkenne(text, cfg, lang) {
@@ -56,8 +57,8 @@ export function wunschPanel(stand, cfg, preis, erfuellen) {
         else { sprich('wunsch_nicht'); render({ ok: false, text: '🙂 ' + t('wunsch_nicht') }); }
       };
       rec.onerror = () => { hoert = false; render(); };
-      rec.onend = () => { hoert = false; if (!gewaehlt) render(); };
-      rec.start(); hoert = true; sprich('wunsch_sag'); render();
+      let frei = false; rec.onend = () => { if (!frei) { frei = true; mikroFrei(); } hoert = false; if (!gewaehlt) render(); };
+      mikroNehmen(); rec.start(); hoert = true; sprich('wunsch_sag'); render();
     } catch { hoert = false; render(); }
   };
   const stop = () => { try { rec && rec.stop(); } catch {} hoert = false; render(); };

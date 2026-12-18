@@ -17,6 +17,8 @@ import { Netz } from './net.js';
 import { SFX, sprich, entsperren, tonAn, motorTon, setzeRayan, sirene } from './sound.js';
 import { schildTextur, himmelSterne } from './textures.js';
 import { regelnEinbauen } from './regeln.js';
+import { rayanEinbauen } from './rayan6.js';
+import { BauWelt } from './bauwelt.js';
 import { pizzaEinbauen } from './pizza.js';
 import './texte2.js';
 import { Bloecke } from './bloecke.js';
@@ -150,7 +152,7 @@ class Spiel {
     this.kam = { yaw: this.p.rot, pitch: 0.22, dist: 6 };
     this.wo = 'welt'; this.innen = null;
     this.auto = null; this.imAuto = false; this.autopilot = false;
-    this.hausBauen(); this.rakete = new Rakete(this, CFG); this.rakete.setzen(); // Bauauftrag 6: echte Rakete neben dem Haus
+    this.hausBauen(); this.bau = new BauWelt(this, CFG); this.rakete = new Rakete(this, CFG); this.rakete.setzen(); // Bauauftrag 6: echte Rakete neben dem Haus
     if (st.aktivAuto >= 0 && st.autos[st.aktivAuto]) this.autoSetzen(st.autoPos || this.geschenkPlatz());
     this.muenzenBauen(); this.verkehrBauen();
     this.begleiterSetzen();
@@ -169,6 +171,8 @@ class Spiel {
   }
   los() {
     this.lernen?.hud(); this.geschichte?.start(); setTimeout(() => this.bloecke?.start(), 2500); this.ballone?.spaeter(CFG.lernBelohnung?.luftErstNach ?? 15000);
+    // Bauauftrag 6: «Rayan» rufen – Mikrofon erst nach der ersten Berührung (Browser verlangen das)
+    this.rayanWachStart(); { const an = () => { removeEventListener('pointerdown', an, true); if (!this.rayanWach) this.rayanWachJetzt?.(); }; addEventListener('pointerdown', an, true); }
     this.uhr = new THREE.Clock(); this.renderer.setAnimationLoop(() => this.frame());
     const g = this.stand.gefaengnis; if (g) { if (g.geflohen) this.fluchtGeschafft(); else this.insGefaengnis(g.grund, Math.max(1000, g.bis - Date.now())); }
     if (this.stand.job?.art === 'pizza') { this.pizzaMarker(); setTimeout(() => this.wo === 'welt' && this.navigiere(this.pizzaOrt()), 1200); }
@@ -514,6 +518,7 @@ class Spiel {
     const tap = (id, f) => $(id).addEventListener('click', () => { entsperren(); SFX.klick(); f(); });
     tap('k-gps', () => this.gpsOeffnen());
     tap('k-rayan', () => this.rayanPanel());
+    tap('k-mehr', () => this.bau?.mehrPanel());
     tap('k-wunsch', () => this.wunsch());
     tap('k-tasche', () => this.tasche());
     tap('k-einst', () => this.einstellungen());
@@ -619,7 +624,9 @@ class Spiel {
       if (ziel) { schliessePanel(); if (this.wo !== 'welt') { sprechblase(text); return; } this.navigiere(ziel); sprechblase(text, 7000); }
     };
     const frage = async (text) => {
-      if (!text || laeuft) return; if (this.falscherSatz?.(text)) return; laeuft = true; antwort().textContent = '🤔 ' + t('rayan_denkt'); inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text;
+      if (!text || laeuft) return; if (this.falscherSatz?.(text)) return;
+      if (this.rayanBild?.(text, antwort(), inhalt.querySelector('#rayan-bilder'))) { inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text; return; }
+      laeuft = true; antwort().textContent = '🤔 ' + t('rayan_denkt'); inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text;
       try {
         if (!kiBereit()) throw new Error('aus');
         const a = await kiFrage(text, this.sp.name); antwort().textContent = a.text;
@@ -642,15 +649,17 @@ class Spiel {
     const feld = el('input', { type: 'text', class: 'rayan-feld', placeholder: t('rayan_schreib'), enterkeyhint: 'send', dir: 'auto' });
     feld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { frage(feld.value.trim()); feld.value = ''; } });
     const hallo = CFG.rayan.saetze.hallo[getLang()];
-    inhalt.append(el('div', { class: 'rayan-kopf' }, el('div', { class: 'rayan-gesicht' }), el('div', {}, el('div', { class: 'info-zeile', id: 'rayan-du', style: 'opacity:.7;font-size:16px' }), el('div', { class: 'info-zeile', id: 'rayan-antwort' }, hallo))));
+    inhalt.append(el('div', { class: 'rayan-kopf' }, el('div', { class: 'rayan-gesicht' }), el('div', {}, el('div', { class: 'info-zeile', id: 'rayan-du', style: 'opacity:.7;font-size:16px' }), el('div', { class: 'info-zeile', id: 'rayan-antwort' }, hallo))), el('div', { class: 'rayan-bilder', id: 'rayan-bilder' }));
     inhalt.append(el('div', { class: 'knopf-reihe' }, ...(kannHoeren() ? [mic] : []), feld, knopf('➤ ' + t('senden'), () => { frage(feld.value.trim()); feld.value = ''; }, 'blau')));
     if (CFG.regeln) inhalt.append(el('div', { class: 'knopf-reihe' }, knopf('📜 ' + t('regeln_titel'), () => this.regelnPanel(), 'blau'), ...(this.lernen ? [knopf('📚 ' + t('lernen_titel'), () => this.lernen.panel(), 'gruen')] : [])));
     inhalt.append(el('div', { class: 'knopf-reihe' }, ...CFG.rayan.fragen.map(f => knopf((f.ziel ? '🧭 ' : '💬 ') + (f.frage[getLang()] || f.frage.de), () => zeige(f.antwort, f.ziel), f.ziel ? 'gruen' : ''))));
     panel(t('fragen'), inhalt); sprich('hallo');
   }
   // ---------- Wunsch ----------
-  wunsch() {
-    wunschPanel(this.stand, CFG.wuensche, CFG.bank.wunschPreis, (d, farbe) => {
+  wunsch() { wunschPanel(this.stand, CFG.wuensche, CFG.bank.wunschPreis, (d, farbe) => this.wunschErfuellen(d, farbe)); }
+  // Einen Wunsch wahr machen (Wunsch-Mikrofon und Wunderladen «1000 Wünsche»)
+  wunschErfuellen(d, farbe) {
+    {
       const name = d.icon;
       if (d.typ === 'auto') { this.stand.autos.push({ id: 'wunsch_' + d.id, art: d.art, farbe: farbe || d.farbe }); if (!this.imAuto) { this.stand.aktivAuto = this.stand.autos.length - 1; if (this.wo === 'welt') this.autoSetzen(null); } }
       else if (d.typ === 'tier') { this.stand.tiere.push({ art: d.art, farbe: d.farbe }); this.stand.begleiter = this.stand.tiere.length - 1; if (this.wo === 'welt') this.begleiterSetzen(); }
@@ -660,7 +669,7 @@ class Spiel {
       else if (d.typ === 'spielzeug') this.stand.sachen.push({ art: d.art, farbe: d.farbe });
       else if (d.typ === 'rakete') { this.stand.rakete = true; this.rakete?.setzen(); }
       this.speichern(); this.hudAktualisieren(); return name;
-    });
+    }
   }
   // ---------- Tasche ----------
   tasche() {
@@ -701,6 +710,7 @@ class Spiel {
         inhalt.append(el('div', { class: 'h2' }, '🏷️ ' + t('mein_name')), el('div', { class: 'knopf-reihe' }, nf, knopf('💾 ' + t('ki_speichern'), () => { const n = nf.value.trim().slice(0, 16); this.stand.anzeigeName = n && n !== this.sp.name ? n : null; this.meinSchild.material.map = schildTextur(this.spielerName(this.sp), '', this.sp.farbe, '#fff', 320); this.speichern(); toast('✅ ' + this.spielerName(this.sp)); }, 'blau'))); }
       inhalt.append(el('div', { class: 'h2' }, '🧍 ' + t('figur_wahl')), this.figurKnoepfe(() => this.einstellungen()));
       if (this.lernen) this.lernen.einstellungen(inhalt);
+      this.rayanEinstellungen?.(inhalt, render);
       { const f = el('input', { type: 'password', class: 'rayan-feld', placeholder: '••••••••', autocomplete: 'off' }); f.addEventListener('keydown', e => e.stopPropagation());
         inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_info')), el('div', { class: 'info-zeile' }, kiBereit() ? t('ki_ok') : t('ki_aus')),
           ...(kiVermittler() ? [] : [el('div', { class: 'knopf-reihe' }, f, knopf('💾 ' + t('ki_speichern'), () => { if (f.value.trim()) { kiGeraeteSchluessel(f.value); render(); } }, 'blau'), ...(kiGeraeteSchluessel() ? [knopf(t('ki_loeschen'), () => { kiGeraeteSchluessel(''); render(); }, 'rot')] : []))])); }
@@ -971,7 +981,8 @@ class Spiel {
     const schritte = Math.max(1, Math.ceil(echt / 0.034)); const dt = echt / schritte; this.zeit += echt;
     if (!document.hidden) { st.spielzeit += echt; if (!st.gefaengnis) st.tageszeit = (st.tageszeit + echt * 12 / ((st.tageszeit >= 6 && st.tageszeit < 18 ? CFG.bewegung.tagMinuten : CFG.bewegung.nachtMinuten) * 60)) % 24; }
     this.eingabe.frame();
-    if (this.rakete?.aktiv) { this.rakete.frame(echt); this.eingabe.endFrame(); return; } // Bauauftrag 6: Start, All, Landung
+    if (this.rakete?.aktiv) { this.rakete.frame(echt); this.eingabe.endFrame(); return; }
+    if (this.bau?.aktiv) { this.bau.frame(echt); this.eingabe.endFrame(); return; } // Bauauftrag 6: Bau-Modus // Bauauftrag 6: Start, All, Landung
     const blockiert = panelOffen() || !$('karte').hidden || !!this.film;
     if (blockiert) { this.eingabe.x = this.eingabe.y = 0; }
     // Tastatur-Kürzel
@@ -1028,4 +1039,4 @@ class Spiel {
   }
 }
 
-regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG);
+regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E);

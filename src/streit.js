@@ -68,7 +68,9 @@ export class Streit {
     await this.rede('polizist', this.tx('gehen'));
     this.szene('chef', ['ich', 'polizist', 'chef'], '🏢 ' + this.nm('chef'));
     await this.rede('chef', this.tx('chef_hallo'));
-    await this.gespraech();
+    // Bauauftrag 6: keine Plan-Knöpfe mehr. Das Kind erzählt die Geschichte frei ins Mikrofon, der Chef glaubt es manchmal.
+    const erzaehlt = await this.gespraech();
+    if (this.C.freiErzaehlen !== false) { await this.ende(await this.urteil(erzaehlt)); return; }
     const plan = await this.planWahl();
     this.leiste.replaceChildren(el('button', { class: 'p-knopf', id: 'film-schnell', onclick: () => { this.schnell = true; stopSprechen(); } }, '⏩ ' + this.tx('weiter')), el('button', { class: 'p-knopf rot', onclick: () => this.ende(null) }, '✕ ' + this.tx('schliessen')));
     await this.ansage('🎬 ' + this.tx('zuschauen'), 1200);
@@ -78,16 +80,29 @@ export class Streit {
   // Mit dem Chef sprechen: Mikrofon (oder Text), der Chef antwortet laut. Danach Plan wählen.
   gespraech() {
     return new Promise(res => {
-      let laeuft = false;
+      let laeuft = false, gesagt = 0;
       const sag = async (text) => {
-        if (!text || laeuft) return; laeuft = true; this.textEl.textContent = `${this.nm(null)}: ${text}`;
+        if (!text || laeuft) return; laeuft = true; gesagt++; this.textEl.textContent = `${this.nm(null)}: ${text}`;
         let antwort; try { if (!kiBereit()) throw 0; antwort = await kiRolle(`den Polizei-Chef in der Polizeistation`, text, this.nm(null)); } catch { antwort = this.tx('chef_offline'); }
         if (!this.lauf) return; await this.rede('chef', antwort); laeuft = false;
       };
       const mic = el('button', { class: 'p-knopf gruen gross-mic', onclick: async () => { if (laeuft) return; mic.classList.add('hoert'); this.textEl.textContent = '👂 …'; const t = await hoere(z => { this.textEl.textContent = '🗣️ ' + z; }); mic.classList.remove('hoert'); if (t) sag(t); else this.textEl.textContent = '🎤 ?'; } }, '🎤 ' + this.tx('mit_chef'));
       const feld = el('input', { type: 'text', class: 'rayan-feld', dir: 'auto', placeholder: '…' }); feld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { sag(feld.value.trim()); feld.value = ''; } });
-      this.knoepfe(...(kannHoeren() ? [mic] : []), feld, el('button', { class: 'p-knopf blau', id: 'plan-waehlen', onclick: () => res() }, '➡️ ' + this.tx('plan_waehlen')));
+      const frei = this.C.freiErzaehlen !== false;
+      if (frei) { this.textEl.textContent = this.tx('erzaehl_auf'); sprichRolle(this.textEl.textContent, this.C.personen.chef?.stimme || {}, getLang()); }
+      const fertig = el('button', { class: 'p-knopf blau', id: frei ? 'erzaehlt' : 'plan-waehlen', onclick: async () => {
+        if (frei && !gesagt) { await this.rede('chef', this.tx('erzaehl_mehr')); return; } if (!laeuft) res(gesagt); } }, frei ? '✅ ' + this.tx('fertig_erzaehlt') : '➡️ ' + this.tx('plan_waehlen'));
+      this.knoepfe(...(kannHoeren() ? [mic] : []), feld, fertig);
     });
+  }
+  // Der Chef überlegt kurz und glaubt die frei erzählte Geschichte – oder eben nicht (Zufall).
+  async urteil() {
+    this.knoepfe(); this.textEl.textContent = '🤔 ' + this.tx('chef_ueberlegt'); this.lampe(null);
+    for (let i = 0; i < 6; i++) { this.lampe(i % 2 ? 'gruen' : 'rot'); await warte(this.schnell ? 80 : 280); }
+    const glaubt = Math.random() < (this.C.chance.geschichteGlaubt ?? 0.6); this.lampe(glaubt ? 'gruen' : 'rot'); SFX.bums?.();
+    this.leiste.replaceChildren(el('button', { class: 'p-knopf', id: 'film-schnell', onclick: () => { this.schnell = true; stopSprechen(); } }, '⏩ ' + this.tx('weiter')));
+    await this.rede('chef', this.tx(glaubt ? 'chef_glaubt_frei' : 'chef_glaubt_nicht_frei')); this.lampeEl?.remove();
+    return glaubt;
   }
   planWahl() {
     return new Promise(res => {

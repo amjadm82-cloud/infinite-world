@@ -31,3 +31,10 @@ Object.assign(T.ar, {
   luft_im_all: 'طِر عبر الحروف – بالترتيب الصحيح!',
   wunsch_gratis_ja: 'نعم، أتمنى! (⭐ مجاناً، بقي {n})', wunsch_unendlich_ja: 'نعم، أتمنى! (♾️ مجاناً)'
 });
+Object.assign(T.de, { noch_nicht_nacht: 'Es ist noch nicht Nacht. Schlafen kannst du, wenn es dunkel ist.' });
+Object.assign(T.en, { noch_nicht_nacht: "It's not night yet. You can sleep when it's dark." });
+Object.assign(T.ar, { noch_nicht_nacht: 'لم يأتِ الليل بعد. يمكنك النوم عندما يحلّ الظلام.' });
+Object.assign(T.de, { plakat_kleben: 'klebt Plakat', wache_erkennt: 'Halt! Dich kenne ich – du wirst gesucht!' });
+Object.assign(T.en, { plakat_kleben: 'gluing poster', wache_erkennt: "Stop! I know you – you're wanted!" });
+Object.assign(T.ar, { plakat_kleben: 'يلصق ملصقاً', wache_erkennt: 'قف! أعرفك – أنت مطلوب!' });
+Object.assign(T.de, { mehr: 'Mehr' }); Object.assign(T.en, { mehr: 'More' }); Object.assign(T.ar, { mehr: 'المزيد' });

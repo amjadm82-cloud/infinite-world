@@ -130,18 +130,47 @@ export function regelnEinbauen(Spiel, CFG) {
         const d = Math.hypot(mx - me.x, mz - me.z); if (!best || d < best.d) best = { d, x: mx + nx * 0.12, z: mz + nz * 0.12, rot: Math.atan2(nx, nz) }; }
       if (best) stellen.push(best);
     }
-    for (const s of stellen) { const p = new THREE.Mesh(geo, m); p.position.set(s.x, 1.9, s.z); p.rotation.y = s.rot; this.welt.add(p); this.plakate.push(p); }
+    // Bauauftrag 6: Plakate hängen nicht sofort. Ein Polizist klebt sie sichtbar an, nächste Wand zuerst.
+    stellen.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z));
+    for (const s of stellen) { const p = new THREE.Mesh(geo, m); p.position.set(s.x, 1.9, s.z); p.rotation.y = s.rot; p.scale.setScalar(0.01); p.visible = false; p.userData = { geklebt: false, nx: Math.sin(s.rot), nz: Math.cos(s.rot) }; this.welt.add(p); this.plakate.push(p); }
+    if (!this.plakatPolizist) { const f = figur({ shirt: '#1f3a68', hose: '#18202c', haare: '#2b1d14', tee: '#dfe6ee' }); f.setKleider({ hut: 'kappe', hutFarbe: '#1f3a68' });
+      const kl = this.schildSprite('🧴 ' + t('plakat_kleben'), '#1f3a68'); kl.position.y = 2.5; kl.visible = false; f.group.add(kl); f.kleber = kl; this.plakatPolizist = f; }
+    this.welt.add(this.plakatPolizist.group); this.plakatPolizist.group.visible = false; this.plakatJob = null;
   };
-  P.plakateWeg = function () { for (const p of this.plakate || []) this.welt.remove(p); this.plakate = []; };
+  P.plakateWeg = function () { for (const p of this.plakate || []) this.welt.remove(p); this.plakate = []; this.plakatJob = null; if (this.plakatPolizist) this.plakatPolizist.group.visible = false; for (const n of this.npc || []) n.kenntPlakat = false; };
+  // Der Plakat-Polizist geht zur nächsten Wand und klebt (Plakat wächst langsam auf). Weit weg (niemand schaut) klebt er gleich.
+  P.plakatKleben = function (dt) {
+    const f = this.plakatPolizist, me = this.imAuto ? this.auto : this.p; if (!f || !this.plakate?.length) return;
+    let j = this.plakatJob;
+    if (!j) { const p = this.plakate.find(q => !q.userData.geklebt); if (!p) { f.group.visible = false; return; }
+      const d = Math.hypot(p.position.x - me.x, p.position.z - me.z);
+      if (d > (R().plakatSichtbarBis ?? 70)) { p.userData.geklebt = true; p.visible = true; p.scale.setScalar(1); return; }
+      const zx = p.position.x + p.userData.nx * 0.75, zz = p.position.z + p.userData.nz * 0.75;
+      // Start ein paar Meter seitlich entlang der Wand
+      const sx = zx + p.userData.nz * 7, sz = zz - p.userData.nx * 7, frei = this.stadt.frei(sx, sz);
+      j = this.plakatJob = { p, zx, zz, phase: 'gehen', t: 0 }; f.group.position.set(frei ? sx : zx, 0, frei ? sz : zz); f.group.visible = true; f.kleber.visible = false; }
+    const g = f.group;
+    if (j.phase === 'gehen') { const dx = j.zx - g.position.x, dz = j.zz - g.position.z, d = Math.hypot(dx, dz);
+      if (d < 0.15) { j.phase = 'kleben'; j.t = 0; g.rotation.y = Math.atan2(-j.p.userData.nx, -j.p.userData.nz); j.p.visible = true; f.kleber.visible = true; SFX.klick?.(); }
+      else { const v = Math.min(d, 2.2 * dt); g.position.x += dx / d * v; g.position.z += dz / d * v; g.rotation.y = Math.atan2(dx, dz); f.update?.(dt, 2.2, false); } }
+    else { j.t += dt; const k = Math.min(1, j.t / (R().plakatKlebZeit ?? 1.6)); j.p.scale.set(k, k, 1); f.update?.(dt, 0, false);
+      f.arme[0].rotation.x = f.arme[1].rotation.x = -2.2 + Math.sin(j.t * 10) * 0.25;
+      if (k >= 1) { j.p.userData.geklebt = true; f.kleber.visible = false; f.arme[0].rotation.x = f.arme[1].rotation.x = 0; this.plakatJob = null; this.plakateGeklebt = (this.plakateGeklebt || 0) + 1; } }
+  };
 
   // Gesucht: Passanten, die einen sehen, rufen die Polizei. Zuhause ist man sicher.
   P.gesuchtUpdate = function (dt) {
     const st = this.stand; if (!st.gesucht || this.wo !== 'welt' || st.gefaengnis) return;
     if (!this.plakate?.length) this.plakateAufhaengen();
+    this.plakatKleben(dt);
+    // Leute kennen Ryan erst, wenn sie ein geklebtes Plakat gesehen haben (in der Nähe vorbeigelaufen)
+    this.plakatSchau = (this.plakatSchau || 0) - dt;
+    if (this.plakatSchau <= 0) { this.plakatSchau = 0.4; const geklebt = this.plakate.filter(q => q.userData.geklebt);
+      for (const n of this.npc) { if (n.auto || n.kenntPlakat) continue; const o = n.obj.position; if (geklebt.some(q => Math.hypot(q.position.x - o.x, q.position.z - o.z) < (R().plakatSehenM ?? 25))) n.kenntPlakat = true; } }
     if (this.polizei.aktiv() || (this.schutzBis && Date.now() < this.schutzBis)) return;
     const ich = this.imAuto ? this.auto : this.p; const h = this.meinHaus(); if (h && Math.hypot(h.x - ich.x, h.z - ich.z) < 10) return; // vor der Haustür schon sicher
     for (const n of this.npc) {
-      if (n.auto) continue; const d = Math.hypot(n.obj.position.x - ich.x, n.obj.position.z - ich.z);
+      if (n.auto || !n.kenntPlakat) continue; const d = Math.hypot(n.obj.position.x - ich.x, n.obj.position.z - ich.z);
       if (d < 13) { n.sieht = (n.sieht || 0) + dt; if (n.sieht > 1.2) { n.sieht = 0; this.zeugeRuft(n); return; } } else n.sieht = 0;
     }
   };
@@ -156,14 +185,26 @@ export function regelnEinbauen(Spiel, CFG) {
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.scale.set(2.4, 0.6, 1); s.renderOrder = 6; return s;
   };
   // Im Bett schlafen (eigenes Haus): Die Nacht vergeht, danach sucht einen niemand mehr
+  // Bauauftrag 6: nur in der Nacht. Tagsüber: «Es ist noch nicht Nacht». Nachts: 1 Sekunde schlafen (Bildschirm dunkel), dann ist Tag.
+  P.istNacht = function () { const h = this.stand.tageszeit; return h >= 18 || h < 6; };
   P.schlafen = function () {
-    const st = this.stand; st.tageszeit = 7; const war = !!st.gesucht; st.gesucht = null; this.plakateWeg();
-    sag('😴 ' + (war ? t('geschlafen_frei') : t('geschlafen')), 6000); this.speichern();
+    const st = this.stand; if (this.schlaeft) return;
+    if (!this.istNacht()) { sag('☀️ ' + t('noch_nicht_nacht'), 3500); return; }
+    this.schlaeft = true; let b = document.getElementById('schlaf-blende');
+    if (!b) { b = document.createElement('div'); b.id = 'schlaf-blende'; b.textContent = '😴 Zzz …'; document.body.append(b); }
+    b.hidden = false;
+    setTimeout(() => {
+      st.tageszeit = 7; const war = !!st.gesucht; st.gesucht = null; this.plakateWeg(); b.hidden = true; this.schlaeft = false;
+      sag('🌞 ' + (war ? t('geschlafen_frei') : t('geschlafen')), 6000); this.speichern();
+    }, 1000);
   };
 
   // ---------- Polizeistation: Schleichen (Regel 3), Gefangene befreien (Regel 4), Anzeige ----------
   P.polizeistationUpdate = function () {
-    const i = this.innen; if (!i || this.innenOrt?.id !== 'polizei' || this.stand.gefaengnis || this.besuchErlaubt) return;
+    const i = this.innen; if (!i || this.innenOrt?.id !== 'polizei' || this.stand.gefaengnis) return;
+    // Bauauftrag 6: In der Polizeistation erkennt man Ryan immer, wenn er gesucht wird
+    if (this.stand.gesucht) { if (!this.wacheErkenntBis) this.wacheErkenntBis = Date.now() + 1200; else if (Date.now() > this.wacheErkenntBis) { this.wacheErkenntBis = 0; sprechblase('👮 ' + t('wache_erkennt'), 5000); this.stand.gesucht = null; this.plakateWeg(); this.gefaengnisPanel({ art: 'gesucht' }); } return; }
+    if (this.besuchErlaubt) return;
     const leise = R().leiseSchleichen; const chip = $('leise-knopf'); if (chip) chip.hidden = false;
     if (this.p.z < i.sperrZ && this.p.x > i.W / 2 - 5) {
       if (!leise) { this.regelGebrochen(3, true); return; }

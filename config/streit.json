@@ -7,7 +7,8 @@
   "gerichtGruen": 0.55,
   "harryGlaubt": 0.6,
   "angerJa": 0.75,
-  "plan2Gewinnt": 0.8
+  "plan2Gewinnt": 0.8,
+  "geschichteGlaubt": 0.6
  },
  "belohnung": 200,
  "personen": {
@@ -379,6 +380,54 @@
    "de": "Nachrichten",
    "en": "News",
    "ar": "الأخبار"
-  }
+  },
+  "erzaehl_auf": [
+   {
+    "de": "Erzähl mir genau, was passiert ist. Ich höre dir zu.",
+    "en": "Tell me exactly what happened. I'm listening.",
+    "ar": "احكِ لي بالضبط ماذا حدث. أنا أسمعك."
+   }
+  ],
+  "fertig_erzaehlt": {
+   "de": "Fertig erzählt",
+   "en": "Done telling",
+   "ar": "انتهيت من الحكاية"
+  },
+  "erzaehl_mehr": [
+   {
+    "de": "Du hast mir noch nichts erzählt. Sprich ins Mikrofon!",
+    "en": "You haven't told me anything yet. Speak into the microphone!",
+    "ar": "لم تحكِ لي شيئاً بعد. تكلّم في الميكروفون!"
+   }
+  ],
+  "chef_ueberlegt": {
+   "de": "Der Chef überlegt …",
+   "en": "The chief is thinking …",
+   "ar": "الرئيس يفكّر …"
+  },
+  "chef_glaubt_frei": [
+   {
+    "de": "Ich glaube dir! Danke, dass du die Wahrheit erzählt hast.",
+    "en": "I believe you! Thank you for telling the truth.",
+    "ar": "أنا أصدّقك! شكراً لأنك قلت الحقيقة."
+   },
+   {
+    "de": "Das klingt ehrlich. Du darfst gehen!",
+    "en": "That sounds honest. You may go!",
+    "ar": "هذا يبدو صادقاً. يمكنك الذهاب!"
+   }
+  ],
+  "chef_glaubt_nicht_frei": [
+   {
+    "de": "Hmm, das glaube ich dir heute nicht.",
+    "en": "Hmm, I don't believe you today.",
+    "ar": "همم، لا أصدّقك اليوم."
+   },
+   {
+    "de": "Das klingt komisch. Das glaube ich nicht.",
+    "en": "That sounds strange. I don't believe it.",
+    "ar": "هذا يبدو غريباً. لا أصدّق ذلك."
+   }
+  ]
  }
 }

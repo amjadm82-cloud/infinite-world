@@ -73,6 +73,16 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 - **Mehr Menschen**: etwa 80 Fussgänger (Kinder, Ältere, mit Hund), ferne werden nicht gezeichnet; Kundschaft in Läden; Passanten mit «!» stellen Lernaufgaben.
 - **Adams Wünsche**: blauer Supersportwagen «Blaukomet» (`geschenkAuto` in `config/spieler.json`), realistische Hunde (7 Rassen), Ryan und Adam sehen sich auch drinnen; Besuch mit Klingeln.
 
+## Bauauftrag 6 (18.12.2026) – `BAUAUFTRAG-6.md`
+- **Rakete und All** (`src/rakete.js`): echte Rakete neben dem Haus (Autohaus oder Wunsch, 1'000'000; Ryan und Adam gratis), Countdown 3-2-1, Feuer und Rauch, Start senkrecht, endloses All mit Sternen, Planeten und Mond. Jeder Stern = ein Gratis-Wunsch. «Landen» bringt einen zum Haus.
+- **Buchstaben in der Luft** (`src/luftwort.js`): leuchtende Buchstaben im All und Buchstaben-Ballone über der Stadt (hochspringen). In der richtigen Reihenfolge sammeln, dann das Wort sagen → Geld und Funken. Wörter passend zur Lernstufe.
+- **Mehr Realismus**: mehr Hunderassen mit Ohren und Schwanz, verschieden grosse Menschen, Bänke, Blumen, Velos, Briefkästen, Café-Tische, Werbesäulen mit erfundenen Marken, Vögel und Katzen, wärmere Fassaden, hellere Nacht, grössere Läden. «Cool Ryan»-Supersportwagen rot, gold (Ryan) und blau (Adam).
+- **Rayan rufen** (`src/rayan6.js`): Wer «Rayan» sagt, bei dem kommt Rayan (kann man in den Einstellungen ausschalten). Bilder nur mit WLAN (sonst: «Sorry, kein WLAN. Für Bilder brauchst du WLAN.»), von Openverse mit `mature=false` und eigener strenger Sperrliste. Eltern schalten Bilder mit einer Rechenfrage aus. «Monster» zeigt ein lustiges grünes Schleim-Monster.
+- **Polizei**: Geschichte frei ins Mikrofon erzählen (keine Plan-Knöpfe mehr), der Chef glaubt sie manchmal (`chance.geschichteGlaubt` in `config/streit.json`). «Gesucht»-Plakate klebt ein Polizist sichtbar an; Leute erkennen Ryan erst, wenn sie ein Plakat gesehen haben; in der Polizeistation immer.
+- **Schlafen**: nur nachts (1 Sekunde, dann Tag); tagsüber «Es ist noch nicht Nacht».
+- **Bau-Modus** (`src/bauwelt.js`, ⋯-Knopf): Blockwelt, Bäume fällen, Werkbank, Schild, Eimer (Wasser, Spass-Lava), Inventar 27 Plätze, 30 Herzen (leer = ein Wunsch weg, kein Sterben). Rotes Portal (Schleim + Wassereimer + Bonbon) → Wunderladen «1000 Wünsche». Regenbogen-Portal (Kern: Spass-Lava + Wasser + Regenbogen; Rahmen: Holz + Spass-Lava + Goldblock + Diamant) → 10 Ziele mit Wasserbällen treffen → unendlich Wünsche.
+- Tests: `tests/bauauftrag6.cjs`, `6b`, `6c`, `6d`.
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw
