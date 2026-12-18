@@ -24,7 +24,14 @@ export const FASSADEN = [
   { wand: '#9fa8b3', rahmen: '#e0e0e0', laden: null, dach: 2, modern: true }, // modern grau-glas
   { wand: '#9c4a32', rahmen: '#f4efe6', laden: null, dach: 1, backstein: true }, // Backstein rot (Bauauftrag 3: wie Ryans Vorbild)
   { wand: '#7a3a2a', rahmen: '#e9e2d6', laden: '#2f3b2f', dach: 0, backstein: true }, // Backstein dunkel
-  { wand: '#b06a4a', rahmen: '#ffffff', laden: null, dach: 2, backstein: true } // Backstein hell
+  { wand: '#b06a4a', rahmen: '#ffffff', laden: null, dach: 2, backstein: true }, // Backstein hell
+  // Bauauftrag 6: mehr und wärmere Farben
+  { wand: '#f6d77a', rahmen: '#ffffff', laden: '#2f6b4f', dach: 0 },   // sonnengelb
+  { wand: '#f2a28a', rahmen: '#fff6ea', laden: null, dach: 1 },        // lachsrosa
+  { wand: '#9cc9e8', rahmen: '#ffffff', laden: '#ffffff', dach: 2 },   // himmelblau
+  { wand: '#f7c08a', rahmen: '#fff8ee', laden: '#8a3b2e', dach: 0 },   // apricot
+  { wand: '#a9cf9a', rahmen: '#ffffff', laden: null, dach: 1 },        // salbeigrün
+  { wand: '#d98a5f', rahmen: '#fbeee0', laden: '#2c5d8a', dach: 2 }    // terrakotta
 ];
 // Backsteinmauer (Fugen, unterschiedliche Steine)
 function backstein(g, w, h, farbe, r) {

@@ -162,7 +162,7 @@ async function seite(b, spieler) {
   const A = await seite(b, 'adam');
   const aw = await A.G(() => { const g = window.__iw, a = g.auto; let cc = 0; a?.obj.traverse(o => { if (o.isMesh && o.material.clearcoat) cc = Math.max(cc, o.material.clearcoat); });
     const h = g.meinHaus(); return { hat: g.stand.autos.some(x => x.id === 'blaukomet'), art: a?.art, farbe: a?.farbe, glanz: cc, abstandHaus: h ? Math.round(Math.hypot(a.x - h.x, a.z - h.z)) : -1 }; });
-  ok('Adams Supersportwagen: blau, glänzend (Klarlack), steht bei seinem Haus', aw.hat && aw.art === 'supersport' && aw.farbe === '#0a4fd6' && aw.glanz === 1 && aw.abstandHaus >= 0 && aw.abstandHaus < 15, JSON.stringify(aw));
+  ok('Adams Supersportwagen (seit BA6 der blaue «Cool Ryan»): blau, glänzend (Klarlack), steht bei seinem Haus', aw.hat && ((aw.art === 'supersport' && aw.farbe === '#0a4fd6') || (aw.art === 'coolryan' && aw.farbe === '#1f5fd6')) && aw.glanz === 1 && aw.abstandHaus >= 0 && aw.abstandHaus < 15, JSON.stringify(aw));
   await A.G(() => { const g = window.__iw, a = g.auto; g.p.x = a.x + 4.5; g.p.z = a.z + 4.5; g.p.rot = Math.atan2(a.x - g.p.x, a.z - g.p.z); g.kam.yaw = g.p.rot; g.kam.dist = 4; g.kam.pitch = 0.3; }); await warte(1500);
   await A.p.screenshot({ path: `${out}/b5-adam-wagen.png` });
   ok('Keine JS-Fehler (Adam)', A.errs.length === 0, A.errs.slice(0, 3).join(' | '));

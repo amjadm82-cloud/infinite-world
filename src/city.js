@@ -95,7 +95,7 @@ export class Stadt {
     for (const r of d.roads) this.fuelleLinie(r.p, r.b ? r.w + 1 : r.w, FREI, WASSER); // Strassen sind nie Wasser (Brücken, unterirdische Bäche)
     for (const b of d.buildings) this.fuellePoly(b.p, HAUS);
     for (const r of d.roads) this.fuelleLinie(r.p, Math.min(r.w, 2.8), FREI, HAUS); // Durchgänge unter Häusern bleiben begehbar
-    this.boden(); this.gruen(); this.wasser(); this.strassen(); this.haeuser(); this.baeume(schoen); this.lampen(); this.tram(); this.platz();
+    this.boden(); this.gruen(); this.wasser(); this.strassen(); this.haeuser(); this.baeume(schoen); this.lampen(); this.strassenMoebel(); this.tram(); this.platz();
   }
   boden() {
     const [x0, z0, x1, z1] = this.d.bounds, m = 400;
@@ -235,6 +235,45 @@ export class Stadt {
     });
     this.gruppe.add(kachelInstanzen(new THREE.CylinderGeometry(0.18, 0.28, 3, 6), mat('#6b4a2f'), st, true),
       kachelInstanzen(new THREE.IcosahedronGeometry(2.2, schoen ? 1 : 0), new THREE.MeshStandardMaterial({ color: '#3f8a3a', flatShading: true, roughness: 0.9 }), kr, true));
+  }
+  // Bauauftrag 6: Bänke, Blumenkästen, Velos, Briefkästen, Café-Tische mit Schirm, Werbesäulen (nur erfundene Marken).
+  // Jede Art ist EINE Geometrie mit Farben pro Ecke → pro Kachel ein Zeichenaufruf; ferne Kacheln fallen weg (sicht).
+  strassenMoebel() {
+    const r = (() => { let x = 4242; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
+    const teile = (liste) => { const pos = [], nor = [], col = [], uv = []; for (const [geo, farbe, x, y, z, ry = 0, rx = 0] of liste) { const g = geo.clone().toNonIndexed(); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, y, z); const c = new THREE.Color(farbe);
+        pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...(g.attributes.uv?.array || new Float32Array(g.attributes.position.count * 2))); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g; };
+    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), C = (r1, r2, h, n = 10) => new THREE.CylinderGeometry(r1, r2, h, n), S = (rr) => new THREE.SphereGeometry(rr, 8, 6), T = (rr, t) => new THREE.TorusGeometry(rr, t, 5, 14);
+    const holz = '#9a6a3c', metall = '#30363d';
+    const arten = {
+      bank: teile([[B(1.8, 0.08, 0.5), holz, 0, 0.48, 0], [B(1.8, 0.4, 0.06), holz, 0, 0.78, -0.24], [B(0.08, 0.48, 0.45), metall, -0.8, 0.24, 0], [B(0.08, 0.48, 0.45), metall, 0.8, 0.24, 0]]),
+      blumen: teile([[B(1.6, 0.45, 0.6), '#7b5a3a', 0, 0.22, 0], [B(1.5, 0.08, 0.5), '#4a3322', 0, 0.46, 0], ...[...Array(9)].map((_, i) => [S(0.13), ['#ff5a7a', '#ffd23f', '#ff8c42', '#b06cff', '#ffffff', '#ff3b3b'][i % 6], -0.6 + i * 0.15, 0.6 + (i % 2) * 0.05, (i % 3 - 1) * 0.14]), ...[...Array(6)].map((_, i) => [S(0.12), '#3f8a3a', -0.55 + i * 0.22, 0.5, (i % 2 ? 0.15 : -0.15)])]),
+      velo: teile([[T(0.32, 0.035), '#1d1d1d', -0.5, 0.34, 0, Math.PI / 2], [T(0.32, 0.035), '#1d1d1d', 0.5, 0.34, 0, Math.PI / 2], [B(1.0, 0.05, 0.05), '#e63946', 0, 0.55, 0], [B(0.05, 0.45, 0.05), '#e63946', -0.15, 0.5, 0], [B(0.25, 0.05, 0.12), '#222', -0.15, 0.75, 0], [B(0.05, 0.4, 0.05), '#e63946', 0.42, 0.55, 0], [B(0.05, 0.05, 0.5), '#222', 0.42, 0.78, 0]]),
+      briefkasten: teile([[C(0.06, 0.06, 0.8, 6), metall, 0, 0.4, 0], [B(0.45, 0.55, 0.35), '#ffcc00', 0, 1.05, 0], [C(0.225, 0.225, 0.35, 10), '#ffcc00', 0, 1.33, 0, 0, Math.PI / 2], [B(0.3, 0.04, 0.02), '#222', 0, 1.15, 0.18], [B(0.12, 0.12, 0.01), '#2f80ed', 0, 0.9, 0.18]]),
+      cafe: teile([[C(0.4, 0.4, 0.04, 14), '#f4efe6', 0, 0.75, 0], [C(0.04, 0.04, 0.75, 6), metall, 0, 0.37, 0], [C(0.25, 0.25, 0.03, 10), metall, 0, 0.015, 0], [C(0.03, 0.03, 2.2, 6), '#ddd', 0, 1.3, 0], [new THREE.ConeGeometry(1.3, 0.5, 8), '#e63946', 0, 2.35, 0],
+        ...[[-0.75, 0], [0.75, 0]].flatMap(([x, z]) => [[B(0.4, 0.05, 0.4), '#5b3b22', x, 0.45, z], [B(0.04, 0.45, 0.4), '#5b3b22', x + Math.sign(x) * 0.2, 0.68, z], [B(0.04, 0.45, 0.04), metall, x, 0.22, z]])]),
+    };
+    // Plätze entlang der Gehsteige (andere Abstände als die Laternen)
+    const plaetze = { bank: [], blumen: [], velo: [], briefkasten: [], cafe: [], saeule: [] }, typen = ['bank', 'blumen', 'velo', 'bank', 'briefkasten', 'blumen', 'cafe', 'velo', 'saeule', 'blumen'];
+    for (const rd of this.d.roads) { if (rd.w < 5 || rd.b) continue; let acc = 7 + r() * 10, side = 1;
+      for (let i = 1; i < rd.p.length; i++) { const a = rd.p[i - 1], b = rd.p[i]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, rot = Math.atan2(b[0] - a[0], b[1] - a[1]);
+        while (acc < L) { const t = acc / L, off = rd.w / 2 + 1.9; const x = a[0] + (b[0] - a[0]) * t + nx * off * side, z = a[1] + (b[1] - a[1]) * t + nz * off * side;
+          const typ = typen[Math.floor(r() * typen.length)];
+          if (this.frei(x, z) && this.frei(x + 1.2, z) && this.frei(x - 1.2, z) && this.frei(x, z + 1.2) && this.frei(x, z - 1.2)) plaetze[typ].push({ x, z, ry: rot + Math.PI / 2 + (side < 0 ? Math.PI : 0) });
+          side = -side; acc += 22 + r() * 14; }
+        acc -= L; } }
+    const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1 }), q = new THREE.Quaternion(), e = new THREE.Euler(), eins = new THREE.Vector3(1, 1, 1);
+    const liste = l => l.map(p => ({ x: p.x, z: p.z, m: new THREE.Matrix4().compose(new THREE.Vector3(p.x, 0, p.z), q.setFromEuler(e.set(0, p.ry, 0)), eins) }));
+    for (const [art, geo] of Object.entries(arten)) { this.gruppe.add(kachelInstanzen(geo, mt, liste(plaetze[art]), true)); for (const p of plaetze[art]) this.fuellePoly([[p.x - 0.35, p.z - 0.35], [p.x + 0.35, p.z - 0.35], [p.x + 0.35, p.z + 0.35], [p.x - 0.35, p.z + 0.35]], KLEIN); }
+    // Werbesäulen mit erfundenen Marken
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d'); const marken = [['Sternli Limo', '#ff5a5f', '🍋'], ['Mondkeks', '#2f80ed', '🍪'], ['Raketen-Eis', '#a259ff', '🍦'], ['Rheinbrise Saft', '#27ae60', '🧃']];
+    marken.forEach(([n, f, ic], i) => { x.fillStyle = f; x.fillRect(i * 256, 0, 256, 256); x.fillStyle = '#fff'; x.font = 'bold 34px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(n, i * 256 + 128, 200); x.font = '110px system-ui, sans-serif'; x.fillText(ic, i * 256 + 128, 130); });
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    this.gruppe.add(kachelInstanzen(new THREE.CylinderGeometry(0.6, 0.6, 2.6, 16, 1, true), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), plaetze.saeule.map(p => ({ x: p.x, z: p.z, m: new THREE.Matrix4().makeTranslation(p.x, 1.6, p.z) })), true),
+      kachelInstanzen(new THREE.CylinderGeometry(0.72, 0.62, 0.3, 16), mat('#2b5d3a', { m: 0.3 }), plaetze.saeule.map(p => ({ x: p.x, z: p.z, m: new THREE.Matrix4().makeTranslation(p.x, 3.05, p.z) }))),
+      kachelInstanzen(new THREE.CylinderGeometry(0.66, 0.7, 0.3, 16), mat('#2b5d3a', { m: 0.3 }), plaetze.saeule.map(p => ({ x: p.x, z: p.z, m: new THREE.Matrix4().makeTranslation(p.x, 0.15, p.z) }))));
+    for (const p of plaetze.saeule) this.fuellePoly([[p.x - 0.6, p.z - 0.6], [p.x + 0.6, p.z - 0.6], [p.x + 0.6, p.z + 0.6], [p.x - 0.6, p.z + 0.6]], KLEIN);
+    this.moebelZahl = Object.fromEntries(Object.entries(plaetze).map(([k, v]) => [k, v.length]));
   }
   inPoly(poly, x, z) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
   lampen() {

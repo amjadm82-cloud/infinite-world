@@ -200,6 +200,10 @@ export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', 
   return f;
 }
 
+let COOL = null;
+function coolTextur() { if (COOL) return COOL; const c = document.createElement('canvas'); c.width = 512; c.height = 100; const x = c.getContext('2d');
+  x.font = 'italic 900 64px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = '#111'; x.strokeText('COOL RYAN', 256, 52); x.fillStyle = '#ffffff'; x.fillText('COOL RYAN', 256, 52);
+  COOL = new THREE.CanvasTexture(c); COOL.colorSpace = THREE.SRGBColorSpace; return COOL; }
 // ---------- Autos ----------
 const AUTO = {
   kleinwagen: { L: 3.6, W: 1.7, H: 0.75, cabH: 0.65, cabL: 0.55, cabZ: -0.1, rad: 0.32 },
@@ -210,7 +214,8 @@ const AUTO = {
   jeep: { L: 4.2, W: 1.95, H: 0.95, cabH: 0.75, cabL: 0.55, cabZ: -0.3, rad: 0.46, jeep: true },
   sportwagen: { L: 4.4, W: 1.95, H: 0.6, cabH: 0.48, cabL: 0.4, cabZ: -0.25, rad: 0.36 },
   rennwagen: { L: 4.8, W: 2.0, H: 0.5, cabH: 0.0, cabL: 0.25, cabZ: -0.3, rad: 0.38, renn: true },
-  supersport: { L: 4.7, W: 2.06, H: 0.5, cabH: 0.42, cabL: 0.36, cabZ: -0.12, rad: 0.37, super: true } // Adams Supersportwagen (Bauauftrag 5)
+  supersport: { L: 4.7, W: 2.06, H: 0.5, cabH: 0.42, cabL: 0.36, cabZ: -0.12, rad: 0.37, super: true }, // Adams Supersportwagen (Bauauftrag 5)
+  coolryan: { L: 4.6, W: 2.02, H: 0.46, cabH: 0.4, cabL: 0.34, cabZ: -0.1, rad: 0.37, super: true, cool: true } // Bauauftrag 6: Supersportwagen «Cool Ryan» (Fantasiemarke)
 };
 // Flache, keilförmige Karosserie mit Glaskuppel (Seitenprofil extrudiert, abgerundete Kanten) – Adams Supersportwagen
 function superKarosserie(d, y0, lack, glas, body) {
@@ -247,6 +252,12 @@ export function auto(art = 'kleinwagen', farbe = '#e74c3c') {
     B(lack, d.W * 0.98, 0.06, 0.42, 0, y0 + d.H + 0.42, -d.L * 0.46, body); for (const s of [-1, 1]) B(schwarz, 0.05, 0.4, 0.2, s * 0.62, y0 + d.H + 0.2, -d.L * 0.46, body);
     for (const s of [-1, 1]) { B(schwarz, 0.04, 0.22, 0.8, s * d.W * 0.5, y0 + d.H * 0.55, -d.L * 0.08, body); B(mat('#8fd3ff', { e: '#5ab8ff', ei: 1.2 }), 0.5, 0.04, 0.04, s * d.W * 0.3, y0 + d.H * 0.75, d.L * 0.5, body); }
     B(schwarz, d.W * 0.95, 0.05, 0.25, 0, y0 + 0.05, d.L * 0.5, body);
+  }
+  if (d.cool) { // «Cool Ryan»: Schriftzug an beiden Seiten, Wappen vorne, zwei Rennstreifen
+    const streif = mat(farbe === '#f5c542' || farbe === '#d4a017' ? '#1b1b1b' : '#f5c542', { m: 0.6, r: 0.2 });
+    for (const x of [-0.18, 0.18]) B(streif, 0.14, 0.02, d.L * 0.5, x, y0 + d.H + 0.005, d.L * 0.2, body);
+    const tx = coolTextur(); for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.24), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); p.position.set(s * (d.W / 2 + 0.035), y0 + d.H * 0.45, d.L * 0.18); p.rotation.y = s * Math.PI / 2; body.add(p); }
+    const w = new THREE.Mesh(new THREE.CircleGeometry(0.13, 6), mat('#f5c542', { m: 0.9, r: 0.15 })); w.position.set(0, y0 + d.H * 0.62, d.L / 2 - 0.02); w.rotation.x = -0.6; body.add(w);
   }
   if (d.jeep) { const sp = C(schwarz, 0.6, 0.25, 0.6, 0, y0 + d.H * 0.6, -d.L / 2 - 0.15, body); sp.rotation.x = Math.PI / 2; B(chrom, d.W * 0.95, 0.12, 0.15, 0, y0 + d.H + d.cabH + 0.1, d.L * 0.1, body); }
   // Lichter
@@ -299,7 +310,12 @@ export const HUNDE_RASSEN = {
   pudel: { gr: 0.8, ohr: 'haengend', schnauze: 0.7, schwanz: 0.22, beinL: 1.05, fell: '#f2efe8', locken: true },
   husky: { gr: 1.02, ohr: 'spitz', schnauze: 0.8, schwanz: 0.45, beinL: 1, fell: '#9aa3ad', bauch: '#f3f3f3' },
   dalmatiner: { gr: 1.02, ohr: 'haengend', schnauze: 0.85, schwanz: 0.45, beinL: 1.1, fell: '#f5f5f2', punkte: '#1b1b1b' },
-  mops: { gr: 0.7, ohr: 'haengend', schnauze: 0.35, schwanz: 0.18, beinL: 0.75, fell: '#cfb48a', maske: '#2b2420' }
+  mops: { gr: 0.7, ohr: 'haengend', schnauze: 0.35, schwanz: 0.18, beinL: 0.75, fell: '#cfb48a', maske: '#2b2420' },
+  // Bauauftrag 6: mehr Rassen und Farben
+  golden: { gr: 1.02, ohr: 'haengend', schnauze: 0.8, schwanz: 0.5, beinL: 1, fell: '#e0a24e', locken: true },
+  beagle: { gr: 0.82, ohr: 'haengend', schnauze: 0.8, schwanz: 0.35, beinL: 0.8, fell: '#c47a3a', sattel: '#2a1d14', bauch: '#f4efe6' },
+  collie: { gr: 0.95, ohr: 'spitz', schnauze: 0.85, schwanz: 0.5, beinL: 1, fell: '#1f1f22', bauch: '#f3f3f3' },
+  spitz: { gr: 0.72, ohr: 'spitz', schnauze: 0.55, schwanz: 0.3, beinL: 0.8, fell: '#f6efe2', locken: true }
 };
 export function hund(farbe, rasse) {
   const R = HUNDE_RASSEN[rasse] || HUNDE_RASSEN[Object.keys(HUNDE_RASSEN).find(k => HUNDE_RASSEN[k].fell === farbe)] || HUNDE_RASSEN.labrador;
@@ -329,8 +345,8 @@ export function hund(farbe, rasse) {
   teil(sph, mat('#5a2d2d', { r: 0.6 }), 0.05, 0.012, 0.05, 0, -0.085, 0.1 + sL * 0.5, kopf); // Maul
   for (const sx of [-1, 1]) {
     teil(sph, auge, 0.028, 0.028, 0.02, sx * 0.07, 0.04, 0.13, kopf); teil(sph, mat('#fff', { r: 0.1 }), 0.008, 0.008, 0.006, sx * 0.075, 0.05, 0.148, kopf);
-    if (R.ohr === 'spitz') { const o = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.15, 4), R.sattel ? dunkelMat : fellMat); o.position.set(sx * 0.08, 0.15, -0.02); o.rotation.z = -sx * 0.25; o.castShadow = true; kopf.add(o); }
-    else { const o = teil(sph, dunkelMat, 0.035, 0.1, 0.07, sx * 0.14, 0.0, -0.01, kopf); o.rotation.z = sx * 0.25; }
+    if (R.ohr === 'spitz') { const o = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.15, 4), R.sattel ? dunkelMat : fellMat); o.position.set(sx * 0.08, 0.15, -0.02); o.rotation.z = -sx * 0.25; o.castShadow = true; o.userData.ohr = -sx; kopf.add(o); }
+    else { const o = teil(sph, dunkelMat, 0.035, 0.1, 0.07, sx * 0.14, 0.0, -0.01, kopf); o.rotation.z = sx * 0.25; o.userData.ohr = sx; }
   }
   // Beine mit Knie und Pfote
   const beine = [];
@@ -352,6 +368,7 @@ export function hund(farbe, rasse) {
     beine.forEach((b, i) => { const ph = t * f + (i === 0 || i === 3 ? 0 : Math.PI); b.rotation.x = Math.sin(ph) * 0.55 * lauf; b.userData.unten.rotation.x = Math.max(0, -Math.cos(ph)) * 0.6 * lauf; });
     schwanz.rotation.y = Math.sin(t * (lauf ? 9 : 6)) * (lauf ? 0.35 : 0.6); schwanz.rotation.x = -0.25;
     kopf.rotation.x = lauf ? Math.sin(t * f * 2) * 0.04 : Math.max(0, Math.sin(t * 0.7)) * 0.35; // stehend: schnuppert ab und zu
+    kopf.children.forEach(o => { const sx = o.userData.ohr; if (sx) o.rotation.z = sx * (0.25 + (lauf ? Math.abs(Math.sin(t * f)) * 0.35 : Math.max(0, Math.sin(t * 1.3)) * 0.2)); }); // Ohren wippen
     kopf.rotation.y = lauf ? 0 : Math.sin(t * 0.4) * 0.3; k.position.y = lauf ? Math.abs(Math.sin(t * f)) * 0.02 : 0;
   } };
   return g;

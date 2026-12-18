@@ -7,5 +7,6 @@
   "autoBeschleunigung": 14,
   "tagMinuten": 2,
   "nachtMinuten": 2,
-  "nachtHelligkeit": 0.45
+  "nachtHelligkeit": 0.62,
+  "_nacht": "Bauauftrag 6: Nacht nie zu dunkel (0..1, höher = heller)"
 }

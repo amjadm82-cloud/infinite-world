@@ -76,7 +76,7 @@ export class Innenraum {
       this.punkte.push({ x, z: z + (autos ? 3.2 : 1.4), r: autos ? 3.4 : 1.6, artikel: a, model: autos ? null : model, preisSchild: preis });
       if (a.typ === 'tier') this.tiere.push({ obj: model, basis: model.position.clone(), art: a.art, t: Math.random() * 6, stand: true });
     });
-    this.kundschaft(autos ? 2 : 3);
+    this.kundschaft(autos ? 5 : Math.max(4, Math.round(this.W * this.D / 160))); // Bauauftrag 6: mehr Kundschaft
     // Deko-Regale an den Seitenwänden
     for (const s of [-1, 1]) for (let z = -D / 2 + 3; z < D / 2 - 4; z += 4) {
       const reg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.4, 3.4), mat('#b08d6a')); reg.position.set(s * (W / 2 - 0.6), 1.2, z); reg.castShadow = true; this.scene.add(reg); this.block(s * (W / 2 - 0.6), z, 0.8, 3.4);
@@ -101,7 +101,7 @@ export class Innenraum {
       { shirt: '#16a085', hose: '#1f2228', haare: '#2b1d14', haut: '#ffdbac', kind: true, maedchen: true }];
     for (let i = 0; i < n; i++) {
       const ty = typen[(i + (this.def.id || '').length) % typen.length], f = figur(ty);
-      if (ty.kind) f.group.scale.setScalar(0.7);
+      if (ty.kind) f.group.scale.setScalar(0.62 + Math.random() * 0.14); else f.group.scale.setScalar(0.9 + Math.random() * 0.18); // verschieden gross und alt
       const z = D / 2 - 5.5 - (i % 2) * 2.2, x = (i - (n - 1) / 2) * 3; f.group.position.set(x, 0, z); this.scene.add(f.group);
       this.kunden.push({ f, z, x, t: Math.random() * 6, v: ty.alt ? 0.5 : 0.9, w: Math.max(2, W / 2 - 3) });
     }

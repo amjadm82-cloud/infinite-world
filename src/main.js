@@ -28,6 +28,7 @@ import './texte3.js';
 import './texte5.js';
 import { setzeLernAudio } from './sound.js';
 import { Rakete } from './rakete.js';
+import { Leben } from './leben.js';
 import { StadtBallone } from './luftwort.js';
 import './texte6.js';
 
@@ -103,7 +104,8 @@ class Spiel {
     if (neu) this.stand.geld = sg; else if (!this.stand.startgeldV2) this.stand.geld = Math.max(this.stand.geld, sg);
     this.stand.startgeldV2 = true;
     this.korb = [];
-    if (sp.geschenkAuto && !this.stand.autos.some(a => a.id === sp.geschenkAuto.id)) { this.stand.autos.push({ ...sp.geschenkAuto }); this.stand.aktivAuto = this.stand.autos.length - 1; this.stand.autoPos = null; this.stand.imAuto = false; this.geschenkParken = true; } // Bauauftrag 5: Adams blauer Supersportwagen
+    for (const ga of [sp.geschenkAuto, ...(sp.geschenkAutos || [])]) if (ga && !this.stand.autos.some(a => a.id === ga.id)) { this.stand.autos.push({ ...ga }); this.stand.aktivAuto = this.stand.autos.length - 1; this.stand.autoPos = null; this.stand.imAuto = false; this.geschenkParken = true; } // Bauauftrag 5/6: Geschenk-Autos (Adams Blaukomet, «Cool Ryan» gold für Ryan, blau für Adam)
+    if (sp.startgeldExtra && !this.stand.extraGeldV6) { this.stand.geld += sp.startgeldExtra; this.stand.extraGeldV6 = true; } // Bauauftrag 6: Ryan bekommt 100 extra, die Billion bleibt // Bauauftrag 5: Adams blauer Supersportwagen
     if (!this.stand.autos.length) { this.stand.autos.push({ id: 'start_kometa', art: 'kleinwagen', farbe: sp.farbe, name: { de: 'Kometa Mini (Geschenk)', en: 'Kometa Mini (gift)', ar: 'كوميتا ميني (هدية)' } }); this.stand.aktivAuto = 0; } // Startauto: jeder kann sofort fahren
     if (this.stand.stadt !== CFG.stadt.id) { this.stand.pos = null; this.stand.autoPos = null; this.stand.imAuto = false; this.stand.stadt = CFG.stadt.id; } // andere Karte: auf dem Platz neu starten
     this.schoen = E.grafik === 'schoen';
@@ -137,7 +139,7 @@ class Spiel {
     this.orteBauen();
     this.navi = new Navi(CFG.stadt, s); this.karte = new Karte(CFG.stadt);
     this.strassen = new Strassen(CFG.stadt); this.ampeln = new Ampeln(CFG.stadt, this.navi.adj, this.strassen, this.stadt, s); this.polizei = new Polizei(s); this.regel = { t: 0, schnell: 0, maxKmh: 0 };
-    this.geschichte = new Geschichte(this, CFG); this.streitFilm = new Streit(this, CFG); this.handy = new Handy(this, CFG); this.lernen = new Lernen(this, CFG); this.bloecke = new Bloecke(this, CFG); this.buehneOrt = this.lernen.buehneBauen(); this.ballone = new StadtBallone(this, CFG);
+    this.geschichte = new Geschichte(this, CFG); this.streitFilm = new Streit(this, CFG); this.handy = new Handy(this, CFG); this.lernen = new Lernen(this, CFG); this.bloecke = new Bloecke(this, CFG); this.buehneOrt = this.lernen.buehneBauen(); this.ballone = new StadtBallone(this, CFG); this.leben = new Leben(this);
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
     this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut, maedchen: this.istMaedchen() }); s.add(this.fig.group); this.kleiderAnwenden();
@@ -431,7 +433,7 @@ class Spiel {
       else {
         const j = i - anz; typ = j % 5 === 1 ? 'kind' : j % 7 === 3 ? 'alt' : 'erw';
         fig = figur({ shirt: SHIRT[(j * 5) % SHIRT.length], hose: ['#2b3140', '#3d4a5c', '#4a3f35', '#1f2228', '#5d4037'][j % 5], haare: typ === 'alt' ? ['#d9d9d9', '#bdbdbd', '#f2f2f2'][j % 3] : HAARE[(j * 3) % HAARE.length], haut: HAUT[(j * 7) % HAUT.length], maedchen: j % 2 === 0, brille: typ === 'alt' });
-        obj = fig.group; if (typ === 'kind') obj.scale.setScalar(0.68); if (typ === 'alt') obj.scale.setScalar(0.96);
+        obj = fig.group; if (typ === 'kind') obj.scale.setScalar(0.6 + (j % 4) * 0.05); else if (typ === 'alt') obj.scale.setScalar(0.94); else obj.scale.setScalar(0.92 + ((j * 7) % 9) * 0.02); // Bauauftrag 6: verschieden gross
         if (typ === 'erw' && j % 4 === 2) { // Mensch mit Hund an der Leine
           hundObj = tier('hund', HUNDE_RASSEN[RASSEN[j % RASSEN.length]].fell); this.welt.add(hundObj);
           leine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#c0392b' })); this.welt.add(leine);
@@ -714,6 +716,7 @@ class Spiel {
   // ---------- Läden betreten / verlassen ----------
   innenBetreten(o, extra) { return this.betreten(o, extra); }
   betreten(o, extra = {}) {
+    if (this.ballone?.w.aktiv) { this.ballone.w.weg(); this.ballone.spaeter(20000); } // Bauauftrag 6: Ballone bleiben draussen
     if (this.polizei?.aktiv() && o.eigen) { this.polizei.aufgeben(); sirene(false); toast('🏠 ' + tn(CFG.regeln?.extra.zuhause), 3000); } // Zuhause ist man sicher
     const st = this.stand;
     if (o.haus && !st.haeuser.includes(o.id)) { this.hausKaufen(o); return; }
@@ -990,7 +993,7 @@ class Spiel {
       if (!this.imAuto) motorTon(false, 0);
       if (this.wo !== 'welt') { this.kameraUpdate(echt); this.renderer.render(this.innen.scene, this.kamera); e.endFrame(); return; }
       if (this.auto && !this.imAuto) { this.auto.obj.position.set(this.auto.x, 0, this.auto.z); }
-      this.naviUpdate(); this.verkehrsRegeln(echt); this.gesuchtUpdate(echt); this.pizzaUpdate(echt); this.geschichte?.update?.(echt); this.bloecke?.update(echt); this.ballone?.update(echt);
+      this.naviUpdate(); this.verkehrsRegeln(echt); this.gesuchtUpdate(echt); this.pizzaUpdate(echt); this.geschichte?.update?.(echt); this.bloecke?.update(echt); this.ballone?.update(echt); this.leben?.update(echt);
       if ((this.sichtT = (this.sichtT || 0) + echt) > 0.5) { this.sichtT = 0; const k = this.kamera.position; this.stadt.sicht(k.x, k.z, this.welt.fog.far + 20); }
       $('gesucht-chip').hidden = !this.stand.gesucht;
       // Münzen
