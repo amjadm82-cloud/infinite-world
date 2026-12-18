@@ -87,7 +87,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => { const g = window.__iw, pl = g.plakate[0]; g.p.x = pl.position.x + Math.sin(pl.rotation.y) * 4; g.p.z = pl.position.z + Math.cos(pl.rotation.y) * 4; g.kam.yaw = pl.rotation.y + Math.PI; }); await warte(700);
   await p.screenshot({ path: out + '/a-plakat.png' });
   // Zeuge ruft Polizei
-  await G(() => { const g = window.__iw; g.polizei.aufgeben(); for (let i = 0; i < 10; i++) g.polizei.merke(g.p.x + 30 - i * 3, g.p.z); const n = g.npc.find(n => !n.auto); const nodes = g.CFG.stadt.graph.nodes; let bi = 0, bd = 1e9; nodes.forEach((q, i) => { const d = Math.hypot(q[0] - g.p.x, q[1] - g.p.z); if (d < bd && g.navi.adj[i].length) { bd = d; bi = i; } }); g.p.x = nodes[bi][0] + 2; g.p.z = nodes[bi][1] + 2; n.von = bi; n.nach = g.navi.adj[bi][0][0]; n.t = 0; n.v = 0; g.npc.filter(m => m !== n && !m.auto).forEach(m => m.obj.position.set(9999, 0, 9999)); });
+  await G(() => { const g = window.__iw; g.polizei.aufgeben(); for (let i = 0; i < 10; i++) g.polizei.merke(g.p.x + 30 - i * 3, g.p.z); const n = g.npc.find(n => !n.auto); const nodes = g.CFG.stadt.graph.nodes; let bi = 0, bd = 1e9; nodes.forEach((q, i) => { const d = Math.hypot(q[0] - g.p.x, q[1] - g.p.z); if (d < bd && g.navi.adj[i].length) { bd = d; bi = i; } }); g.p.x = nodes[bi][0] + 2; g.p.z = nodes[bi][1] + 2; n.von = bi; n.nach = g.navi.adj[bi][0][0]; n.t = 0; n.v = 0; n.obj.position.set(nodes[bi][0], 0, nodes[bi][1]); n.pause = 0; g.npc.filter(m => m !== n && !m.auto).forEach(m => m.obj.position.set(9999, 0, 9999)); });
   let gerufen = false; for (let i = 0; i < 20 && !gerufen; i++) { await warte(200); gerufen = await G(() => window.__iw.polizei.aktiv() && window.__iw.polizei.grund.art === 'gesucht'); }
   ok('Passant sieht mich → ruft Polizei', gerufen);
   // Zuhause sicher
@@ -101,7 +101,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => window.__iw.raus()); await warte(300);
 
   // Adams Haus besuchen
-  await G(() => { const g = window.__iw, s = g.CFG.spieler.spieler.find(x => x.id === 'adam'), h = g.freundHaus(s); g.p.x = h.x; g.p.z = h.z; }); await warte(600);
+  await G(() => { const g = window.__iw, s = g.CFG.spieler.spieler.find(x => x.id === 'adam'), h = g.freundHaus(s); g.p.x = h.x; g.p.z = h.z; }); await warte(2000);
   const adamText = await G(() => window.__iw.aktion?.text || '');
   ok('Knopf «Hinein: Haus von Adam»', /Adam/.test(adamText), adamText);
   await G(() => window.__iw.aktion.f()); await warte(400);

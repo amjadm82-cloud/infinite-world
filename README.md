@@ -67,6 +67,12 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 - **Buchstaben-Blöcke** in der Stadt (`src/bloecke.js`): aufheben → Laut + Geld, Wort bauen und sagen → Bonus.
 - **Echte Stimmen offline**: `python3 tools/lernen/myna-audio.py <pfad-zu-luno>` übernimmt die MynaLingua-Aufnahmen (Deutsch, Englisch). Der Rest (und Arabisch) kommt von `tools/tts/lernen.mjs`, sobald das Secret `GOOGLE_TTS_KEY` gesetzt ist.
 
+## Bauauftrag 5 (17.12.2026) – `BAUAUFTRAG-5.md`
+- **Lernen**: je über 1500 Wörter und je über 300 kurze und 300 lange Sätze (DE/EN/AR; neue Wörter in `tools/lernen/woerter5.txt` und `ar5.txt`, Sätze aus `tools/lernen/saetze5.py`). Neue Aufgaben: Wort-Einführung mit Bild und Ton, Satz-Puzzle, Lückensatz, Gross/Klein. Buchstabieren zählt nur die genau richtige Reihenfolge.
+- **Mehr Buchstaben**: 12–20 Blöcke in der Nähe (Hauptwort, 2 Zusatzwörter, Einzelbuchstaben), ABC-Platz auf dem Sternenplatz, Buchstaben-Album im Sternfon (voll = Bonus). Werte in `config/lernen-belohnung.json`.
+- **Mehr Menschen**: etwa 80 Fussgänger (Kinder, Ältere, mit Hund), ferne werden nicht gezeichnet; Kundschaft in Läden; Passanten mit «!» stellen Lernaufgaben.
+- **Adams Wünsche**: blauer Supersportwagen «Blaukomet» (`geschenkAuto` in `config/spieler.json`), realistische Hunde (7 Rassen), Ryan und Adam sehen sich auch drinnen; Besuch mit Klingeln.
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw

@@ -209,17 +209,31 @@ const AUTO = {
   bus: { L: 5.0, W: 2.0, H: 1.1, cabH: 0.95, cabL: 0.82, cabZ: -0.3, rad: 0.38 },
   jeep: { L: 4.2, W: 1.95, H: 0.95, cabH: 0.75, cabL: 0.55, cabZ: -0.3, rad: 0.46, jeep: true },
   sportwagen: { L: 4.4, W: 1.95, H: 0.6, cabH: 0.48, cabL: 0.4, cabZ: -0.25, rad: 0.36 },
-  rennwagen: { L: 4.8, W: 2.0, H: 0.5, cabH: 0.0, cabL: 0.25, cabZ: -0.3, rad: 0.38, renn: true }
+  rennwagen: { L: 4.8, W: 2.0, H: 0.5, cabH: 0.0, cabL: 0.25, cabZ: -0.3, rad: 0.38, renn: true },
+  supersport: { L: 4.7, W: 2.06, H: 0.5, cabH: 0.42, cabL: 0.36, cabZ: -0.12, rad: 0.37, super: true } // Adams Supersportwagen (Bauauftrag 5)
 };
+// Flache, keilförmige Karosserie mit Glaskuppel (Seitenprofil extrudiert, abgerundete Kanten) – Adams Supersportwagen
+function superKarosserie(d, y0, lack, glas, body) {
+  const L = d.L, H = d.H, W = d.W;
+  const profil = (pts, breite, mt, rund) => {
+    const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts.slice(1)) sh.lineTo(x, y); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: breite - rund * 2, bevelEnabled: true, bevelThickness: rund, bevelSize: rund, bevelSegments: 4, curveSegments: 4 });
+    geo.rotateY(-Math.PI / 2); geo.translate(breite / 2 - rund, y0, 0); const m = new THREE.Mesh(geo, mt); m.castShadow = true; body.add(m); return m;
+  };
+  profil([[-L / 2, 0.06], [-L / 2, H * 0.85], [-L * 0.3, H], [L * 0.18, H * 0.92], [L * 0.42, H * 0.55], [L / 2 - 0.05, H * 0.3], [L / 2 - 0.05, 0.06]], W - 0.1, lack, 0.1);
+  profil([[-L * 0.27, H * 0.95], [-L * 0.1, H + 0.38], [L * 0.04, H + 0.4], [L * 0.2, H * 0.92]], W * 0.78, glas, 0.06);
+  profil([[-L * 0.12, H + 0.36], [L * 0.03, H + 0.385], [L * 0.03, H + 0.42], [-L * 0.12, H + 0.4]], W * 0.6, lack, 0.04); // Dachstreifen
+}
 export function auto(art = 'kleinwagen', farbe = '#e74c3c') {
   const d = AUTO[art] || AUTO.kleinwagen;
   const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
-  const lack = mat(farbe, { r: 0.16, m: 0.55 }) /* glänzender Lack (Bauauftrag 3) */, glas = mat('#22303f', { r: 0.1, m: 0.6 }), chrom = mat('#cfd6dd', { r: 0.2, m: 0.9 }), schwarz = mat('#1a1a1a');
+  const lack = d.super ? new THREE.MeshPhysicalMaterial({ color: farbe, metalness: 0.75, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 }) /* Metallic mit Klarlack: glänzt stark */ : mat(farbe, { r: 0.16, m: 0.55 }) /* glänzender Lack (Bauauftrag 3) */, glas = mat('#22303f', { r: 0.1, m: 0.6 }), chrom = mat('#cfd6dd', { r: 0.2, m: 0.9 }), schwarz = mat('#1a1a1a');
   const y0 = d.rad + 0.05;
-  B(lack, d.W, d.H, d.L, 0, y0 + d.H / 2, 0, body);
+  if (d.super) superKarosserie(d, y0, lack, glas, body);
+  else { B(lack, d.W, d.H, d.L, 0, y0 + d.H / 2, 0, body);
   // abgerundete Kanten-Andeutung
-  B(lack, d.W * 0.96, d.H * 0.2, d.L * 1.02, 0, y0 + d.H * 0.9, 0, body);
-  if (d.cabH > 0) {
+  B(lack, d.W * 0.96, d.H * 0.2, d.L * 1.02, 0, y0 + d.H * 0.9, 0, body); }
+  if (d.super) {} else if (d.cabH > 0) {
     const cl = d.L * d.cabL;
     B(glas, d.W * 0.9, d.cabH, cl, 0, y0 + d.H + d.cabH / 2, d.L * d.cabZ * 0.5, body);
     B(lack, d.W * 0.92, 0.08, cl * 0.95, 0, y0 + d.H + d.cabH, d.L * d.cabZ * 0.5, body);
@@ -229,13 +243,19 @@ export function auto(art = 'kleinwagen', farbe = '#e74c3c') {
     for (const s of [-1, 1]) B(mat('#3b2f2f'), 0.5, 0.5, 0.6, s * 0.4, y0 + d.H, -d.L * 0.1, body); // Sitze
   }
   if (d.renn) { B(lack, d.W * 1.05, 0.08, 0.5, 0, y0 + d.H + 0.5, -d.L * 0.47, body); for (const s of [-1, 1]) B(schwarz, 0.06, 0.5, 0.3, s * 0.7, y0 + d.H + 0.25, -d.L * 0.47, body); }
+  if (d.super) { // Heckflügel, Lufteinlässe, Frontsplitter, blaue Felgen-Akzente, Leuchtstreifen
+    B(lack, d.W * 0.98, 0.06, 0.42, 0, y0 + d.H + 0.42, -d.L * 0.46, body); for (const s of [-1, 1]) B(schwarz, 0.05, 0.4, 0.2, s * 0.62, y0 + d.H + 0.2, -d.L * 0.46, body);
+    for (const s of [-1, 1]) { B(schwarz, 0.04, 0.22, 0.8, s * d.W * 0.5, y0 + d.H * 0.55, -d.L * 0.08, body); B(mat('#8fd3ff', { e: '#5ab8ff', ei: 1.2 }), 0.5, 0.04, 0.04, s * d.W * 0.3, y0 + d.H * 0.75, d.L * 0.5, body); }
+    B(schwarz, d.W * 0.95, 0.05, 0.25, 0, y0 + 0.05, d.L * 0.5, body);
+  }
   if (d.jeep) { const sp = C(schwarz, 0.6, 0.25, 0.6, 0, y0 + d.H * 0.6, -d.L / 2 - 0.15, body); sp.rotation.x = Math.PI / 2; B(chrom, d.W * 0.95, 0.12, 0.15, 0, y0 + d.H + d.cabH + 0.1, d.L * 0.1, body); }
   // Lichter
+  const lv = d.super ? 0.5 : 0.65, lz = d.super ? 0.09 : 0;
   for (const s of [-1, 1]) {
-    B(mat('#fff8d0', { e: '#fff3b0', ei: 0.6 }), 0.32, 0.14, 0.05, s * d.W * 0.33, y0 + d.H * 0.65, d.L / 2 + 0.01, body);
-    B(mat('#d62828', { e: '#a00', ei: 0.5 }), 0.3, 0.12, 0.05, s * d.W * 0.35, y0 + d.H * 0.7, -d.L / 2 - 0.01, body);
+    B(mat('#fff8d0', { e: '#fff3b0', ei: 0.6 }), 0.32, d.super ? 0.07 : 0.14, 0.05, s * d.W * 0.33, y0 + d.H * lv - (d.super ? 0.05 : 0), d.L / 2 + 0.01 - lz, body);
+    B(mat('#d62828', { e: '#a00', ei: 0.5 }), d.super ? 0.6 : 0.3, d.super ? 0.06 : 0.12, 0.05, s * d.W * (d.super ? 0.28 : 0.35), y0 + d.H * 0.7, -d.L / 2 - 0.06, body);
   }
-  B(chrom, d.W * 1.01, 0.12, 0.12, 0, y0 + 0.08, d.L / 2, body); B(chrom, d.W * 1.01, 0.12, 0.12, 0, y0 + 0.08, -d.L / 2, body);
+  if (!d.super) { B(chrom, d.W * 1.01, 0.12, 0.12, 0, y0 + 0.08, d.L / 2, body); B(chrom, d.W * 1.01, 0.12, 0.12, 0, y0 + 0.08, -d.L / 2, body); }
   // Fantasie-Abzeichen (Stern), keine echten Marken
   const stern = new THREE.Mesh(new THREE.CircleGeometry(0.09, 5), mat('#ffd43b', { m: 0.8, r: 0.2 })); stern.position.set(0, y0 + d.H * 0.55, d.L / 2 + 0.07); body.add(stern);
   const raeder = [];
@@ -260,7 +280,84 @@ const TIER = {
   schildkroete: { k: [0.4, 0.2, 0.5], bein: 0.08, kopf: 0.15, panzer: true },
   papagei: { vogel: true }
 };
+// ---------- Realistischer Hund (Bauauftrag 5, Adams Wunsch) ----------
+// Weiche Körperformen (Kapseln/Kugeln), Fell-Textur, Schnauze mit Nase, Ohren je Rasse, Beine mit Gelenken und Pfoten,
+// wedelnder Schwanz, Kopf nickt/schnuppert. userData.beine bleibt kompatibel, userData.update(dt, tempo) bewegt alles.
+const FELL = {};
+function fellTextur(farbe) {
+  if (FELL[farbe]) return FELL[farbe];
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = farbe; g.fillRect(0, 0, 128, 128);
+  const basis = new THREE.Color(farbe);
+  for (let i = 0; i < 1400; i++) { const x = Math.random() * 128, y = Math.random() * 128, l = 3 + Math.random() * 6, k = 0.75 + Math.random() * 0.5;
+    g.strokeStyle = basis.clone().multiplyScalar(k).getStyle(); g.lineWidth = 0.8 + Math.random(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 2, y + l); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return (FELL[farbe] = t);
+}
+export const HUNDE_RASSEN = {
+  labrador: { gr: 1, ohr: 'haengend', schnauze: 0.75, schwanz: 0.42, beinL: 1, fell: '#d9b26a' },
+  schaefer: { gr: 1.08, ohr: 'spitz', schnauze: 0.9, schwanz: 0.48, beinL: 1.05, fell: '#7a5532', sattel: '#2a1d14' },
+  dackel: { gr: 0.75, ohr: 'haengend', schnauze: 0.85, schwanz: 0.3, beinL: 0.45, lang: 1.35, fell: '#8b4a22' },
+  pudel: { gr: 0.8, ohr: 'haengend', schnauze: 0.7, schwanz: 0.22, beinL: 1.05, fell: '#f2efe8', locken: true },
+  husky: { gr: 1.02, ohr: 'spitz', schnauze: 0.8, schwanz: 0.45, beinL: 1, fell: '#9aa3ad', bauch: '#f3f3f3' },
+  dalmatiner: { gr: 1.02, ohr: 'haengend', schnauze: 0.85, schwanz: 0.45, beinL: 1.1, fell: '#f5f5f2', punkte: '#1b1b1b' },
+  mops: { gr: 0.7, ohr: 'haengend', schnauze: 0.35, schwanz: 0.18, beinL: 0.75, fell: '#cfb48a', maske: '#2b2420' }
+};
+export function hund(farbe, rasse) {
+  const R = HUNDE_RASSEN[rasse] || HUNDE_RASSEN[Object.keys(HUNDE_RASSEN).find(k => HUNDE_RASSEN[k].fell === farbe)] || HUNDE_RASSEN.labrador;
+  const fc = farbe || R.fell, gr = R.gr * 0.62, lang = R.lang || 1, bl = 0.34 * R.beinL;
+  const fellMat = new THREE.MeshStandardMaterial({ color: fc, map: fellTextur(fc), roughness: 0.95, bumpMap: fellTextur(fc), bumpScale: 0.6 });
+  const dunkelMat = mat(R.sattel || R.maske || new THREE.Color(fc).multiplyScalar(0.55).getStyle(), { r: 0.9 });
+  const bauchMat = R.bauch ? mat(R.bauch, { r: 0.95 }) : fellMat, nase = mat('#121212', { r: 0.25 }), auge = mat('#1a0f08', { r: 0.1, m: 0.2 });
+  const g = new THREE.Group(), k = new THREE.Group(); k.scale.setScalar(gr); g.add(k);
+  const y0 = bl + 0.2;
+  const sph = new THREE.SphereGeometry(1, 18, 14), kap = new THREE.CapsuleGeometry(1, 1, 6, 14);
+  const teil = (geo, mt, sx, sy, sz, x, y, z, par = k) => { const o = new THREE.Mesh(geo, mt); o.scale.set(sx, sy, sz); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+  // Rumpf: Brust vorne breiter, Bauch schmaler
+  const rumpf = teil(kap, fellMat, 0.2, 0.26 * lang, 0.21, 0, y0, 0); rumpf.rotation.x = Math.PI / 2;
+  teil(sph, fellMat, 0.23, 0.25, 0.26, 0, y0 + 0.02, 0.26 * lang); // Brust
+  teil(sph, bauchMat, 0.17, 0.12, 0.3 * lang, 0, y0 - 0.1, 0.02);
+  if (R.sattel) teil(sph, dunkelMat, 0.205, 0.14, 0.34 * lang, 0, y0 + 0.11, -0.02);
+  if (R.punkte) { const pm = mat(R.punkte); for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, zz = (Math.random() - 0.5) * 0.6 * lang; teil(sph, pm, 0.035, 0.035, 0.02, Math.cos(a) * 0.2, y0 + Math.sin(a) * 0.2, zz).lookAt(0, y0, zz); } }
+  if (R.locken) for (let i = 0; i < 10; i++) teil(sph, fellMat, 0.1, 0.1, 0.1, (Math.random() - 0.5) * 0.3, y0 + 0.12 + Math.random() * 0.08, (Math.random() - 0.5) * 0.5);
+  // Hals + Kopf
+  const hals = new THREE.Group(); hals.position.set(0, y0 + 0.12, 0.34 * lang); k.add(hals);
+  const hm = teil(kap, fellMat, 0.11, 0.1, 0.11, 0, 0.08, 0.04, hals); hm.rotation.x = -0.6;
+  const kopf = new THREE.Group(); kopf.position.set(0, 0.22, 0.12); hals.add(kopf);
+  teil(sph, fellMat, 0.15, 0.14, 0.16, 0, 0, 0, kopf);                       // Schädel
+  const sL = 0.17 * R.schnauze;
+  teil(kap, R.maske ? dunkelMat : fellMat, 0.075, sL * 0.6, 0.07, 0, -0.04, 0.12 + sL * 0.35, kopf).rotation.x = Math.PI / 2; // Schnauze
+  teil(sph, nase, 0.04, 0.032, 0.03, 0, -0.015, 0.14 + sL * 0.85, kopf);     // Nase
+  teil(sph, mat('#5a2d2d', { r: 0.6 }), 0.05, 0.012, 0.05, 0, -0.085, 0.1 + sL * 0.5, kopf); // Maul
+  for (const sx of [-1, 1]) {
+    teil(sph, auge, 0.028, 0.028, 0.02, sx * 0.07, 0.04, 0.13, kopf); teil(sph, mat('#fff', { r: 0.1 }), 0.008, 0.008, 0.006, sx * 0.075, 0.05, 0.148, kopf);
+    if (R.ohr === 'spitz') { const o = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.15, 4), R.sattel ? dunkelMat : fellMat); o.position.set(sx * 0.08, 0.15, -0.02); o.rotation.z = -sx * 0.25; o.castShadow = true; kopf.add(o); }
+    else { const o = teil(sph, dunkelMat, 0.035, 0.1, 0.07, sx * 0.14, 0.0, -0.01, kopf); o.rotation.z = sx * 0.25; }
+  }
+  // Beine mit Knie und Pfote
+  const beine = [];
+  for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    const ob = new THREE.Group(); ob.position.set(sx * 0.12, y0 - 0.05, sz * 0.26 * lang); k.add(ob);
+    teil(kap, fellMat, 0.055, bl * 0.28, 0.06, 0, -bl * 0.3, 0, ob);
+    const unten = new THREE.Group(); unten.position.y = -bl * 0.6; ob.add(unten);
+    teil(kap, fellMat, 0.04, bl * 0.22, 0.045, 0, -bl * 0.22, 0, unten);
+    teil(sph, R.maske ? dunkelMat : fellMat, 0.055, 0.035, 0.07, 0, -bl * 0.47, 0.02, unten);
+    ob.userData.unten = unten; beine.push(ob);
+  }
+  // Schwanz aus Segmenten (wedelt)
+  const schwanz = new THREE.Group(); schwanz.position.set(0, y0 + 0.12, -0.33 * lang); k.add(schwanz); let kette = schwanz;
+  for (let i = 0; i < 4; i++) { const sg = new THREE.Group(); sg.position.z = i ? -R.schwanz / 4 : 0; sg.rotation.x = 0.35; kette.add(sg);
+    teil(kap, i === 3 && R.bauch ? bauchMat : fellMat, 0.035 - i * 0.005, R.schwanz / 8, 0.035 - i * 0.005, 0, 0, -R.schwanz / 8, sg).rotation.x = Math.PI / 2; kette = sg; }
+  let t = Math.random() * 10;
+  g.userData = { beine, hund: true, update(dt, tempo = 0) {
+    t += dt; const lauf = Math.min(1, tempo); const f = 7 + tempo * 3;
+    beine.forEach((b, i) => { const ph = t * f + (i === 0 || i === 3 ? 0 : Math.PI); b.rotation.x = Math.sin(ph) * 0.55 * lauf; b.userData.unten.rotation.x = Math.max(0, -Math.cos(ph)) * 0.6 * lauf; });
+    schwanz.rotation.y = Math.sin(t * (lauf ? 9 : 6)) * (lauf ? 0.35 : 0.6); schwanz.rotation.x = -0.25;
+    kopf.rotation.x = lauf ? Math.sin(t * f * 2) * 0.04 : Math.max(0, Math.sin(t * 0.7)) * 0.35; // stehend: schnuppert ab und zu
+    kopf.rotation.y = lauf ? 0 : Math.sin(t * 0.4) * 0.3; k.position.y = lauf ? Math.abs(Math.sin(t * f)) * 0.02 : 0;
+  } };
+  return g;
+}
 export function tier(art = 'hund', farbe = '#c69c6d') {
+  if (art === 'hund') return hund(farbe);
   const d = TIER[art] || TIER.hund; const g = new THREE.Group(); const fm = mat(farbe), dunkel = mat('#222');
   const beine = [];
   if (d.vogel) {

@@ -17,10 +17,10 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.goto('https://iw.test/?p=adam'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 }); await p.tap('#start-knopf'); await warte(1500);
   const G = (f, a) => p.evaluate(f, a);
   const chip = await p.textContent('#lern-chip');
-  ok('Anzeige oben «Stufe n – x / 1000 Wörter»', /Stufe \d – 0 \/ 1.000 Wörter/.test(chip), chip);
+  ok('Anzeige oben «Stufe n – x / 1500 Wörter»', /Stufe \d – 0 \/ 1.500 Wörter/.test(chip), chip);
   // Buchstabieren: Kacheln in der richtigen Reihenfolge antippen
   const buchstabieren = async (lang) => {
-    await G(() => window.__iw.lernen.aufgabe({ stufeNr: 1, art: 'buchstabieren' })); await warte(400);
+    await G(() => window.__iw.lernen.aufgabe({ stufeNr: 1, art: 'buchstabieren' })); await warte(1200);
     const soll = await G(() => { const w = window.__iw.lernen.aktuell.item.t; return window.__iw.lernen.aktuell.lang === 'ar' ? [...w.replace(/[ً-ٰٟـ]/g, '')] : [...w]; });
     for (const c of soll) { await G(c => { const b = [...document.querySelectorAll('.lern-kachel')].find(x => !x.disabled && x.textContent === c); b?.click(); }, c); await warte(80); }
     return soll.join('');
@@ -30,7 +30,8 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const g1 = await G(() => window.__iw.stand.geld);
   ok('Wort buchstabiert (Kacheln) → Geld +10', g1 - g0 === 10, `${w1}: ${g0} → ${g1}`);
   // Wort-Münze: dritte Münze bringt eine Aufgabe
-  await G(() => { const l = window.__iw.lernen; l.letzteAuto = 0; l.muenzZaehler = 2; l.muenze(); }); await warte(500);
+  await G(() => { if (!document.getElementById('panel').hidden) document.getElementById('panel-zu').click(); }); await warte(500);
+  await G(() => { const l = window.__iw.lernen; l.letzteAuto = 0; l.muenzZaehler = 2; l.muenze(); }); await warte(1500);
   ok('Wort-Münze: Aufgabe erscheint nach dem Einsammeln', await G(() => !document.getElementById('panel').hidden && !!document.querySelector('.lern-box')));
   await p.screenshot({ path: out + '/l-muenze.png' });
   await G(() => document.getElementById('panel-zu').click()); await warte(300);
@@ -67,7 +68,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => { window.__iw.lernen.st.sprache = 'de'; });
   // Gelernt nach 3x richtig
   await G(() => { const l = window.__iw.lernen; const it = { t: 'Auto' }; l.merken(it, true); l.merken(it, true); l.merken(it, true); }); await warte(300);
-  ok('Wort gilt nach 3× richtig als gelernt', / 1 \/ 1.000 Wörter/.test(await p.textContent('#lern-chip')), await p.textContent('#lern-chip'));
+  ok('Wort gilt nach 3× richtig als gelernt', / 1 \/ 1.500 Wörter/.test(await p.textContent('#lern-chip')), await p.textContent('#lern-chip'));
   // Laden-Wort → Rabatt
   await G(() => { const g = window.__iw; g.stand.geld = 100000; g.betreten(g.orte.find(o => o.id === 'autohaus')); }); await warte(600);
   const preis = await G(() => { const g = window.__iw, a = g.innen.punkte.find(p => p.artikel && !g.stand.autos.some(x => x.id === p.artikel.id)).artikel; window.__a = a; g.kaufen(a); return a.preis; }); await warte(600);
@@ -80,7 +81,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   ok('Richtig → mit Rabatt gekauft', 100000 - nach === preis - Math.round(preis * 0.1), `${lw.item.t}: bezahlt ${100000 - nach} statt ${preis}`);
   await G(() => window.__iw.raus()); await warte(400);
   // Schild lesen
-  await G(() => { const g = window.__iw, o = g.orte.find(o => o.id === 'baeckerei'); const f = g.freierPlatz(o.x + o.nx * 5, o.z + o.nz * 5); g.p.x = f.x; g.p.z = f.z; }); await warte(600);
+  await G(() => { const g = window.__iw, o = g.orte.find(o => o.id === 'baeckerei'); const f = g.freierPlatz(o.x + o.nx * 5, o.z + o.nz * 5); g.p.x = f.x; g.p.z = f.z; }); await warte(1500);
   ok('Knopf «Schild lesen» vor dem Laden', /Schild lesen/.test(await G(() => window.__iw.aktion?.text || '')), await G(() => window.__iw.aktion?.text || ''));
   // Bühne + Rayan-Auftrag
   ok('Zungenbrecher-Bühne in der Stadt (GPS)', await G(() => window.__iw.ortFuerGps().some(o => o.id === 'buehne')));

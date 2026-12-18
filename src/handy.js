@@ -19,6 +19,8 @@ export class Handy {
     try { localStorage.setItem(key, JSON.stringify({ fotos: d.fotos.slice(-1), videos: d.videos.slice(-1) })); } catch {} return false; // im Speicher bleibt alles für diese Sitzung
   }
   // Bild der aktuellen Ansicht (klein, JPEG)
+  // Buchstaben-Album (Bauauftrag 5): alle gesammelten Buchstaben der Lernsprache
+  async album() { const a = await this.g.bloecke?.albumAnsicht(); if (!a) return; panel('📒 ' + t('album'), this.rahmen(a)); }
   schnappschuss(breite = 360) {
     const g = this.g, r = g.renderer; r.render(g.wo === 'welt' ? g.welt : g.innen.scene, g.kamera);
     const src = r.domElement, h = Math.round(breite * src.height / src.width); const c = document.createElement('canvas'); c.width = breite; c.height = h;
@@ -30,7 +32,7 @@ export class Handy {
     panel('📱 ' + this.name, this.rahmen(el('div', { style: 'text-align:center;font-size:40px;font-weight:900;margin-top:14px' }, new Date().toLocaleTimeString().slice(0, 5)),
       el('div', { class: 'handy-apps' },
         app('📷', t('h_kamera'), () => this.foto(), 'h-kamera'), app('🎥', t('h_video'), () => this.video(), 'h-video'), app('🖼️', t('h_galerie'), () => this.galerie(), 'h-galerie'),
-        app('📺', this.app, () => this.klickTv(), 'h-tv'), app('🗺️', t('gps'), () => { schliessePanel(); this.g.gpsOeffnen(); }), app('🚓', t('streiten'), () => { schliessePanel(); this.g.streiten?.(); }))));
+        app('📺', this.app, () => this.klickTv(), 'h-tv'), app('🗺️', t('gps'), () => { schliessePanel(); this.g.gpsOeffnen(); }), app('🚓', t('streiten'), () => { schliessePanel(); this.g.streiten?.(); }), app('📒', t('album'), () => this.album(), 'h-album'))));
   }
   foto() {
     schliessePanel(); setTimeout(() => { // erst ohne Fenster fotografieren

@@ -1,0 +1,863 @@
+# Bauauftrag 5: neue Wörter DE|EN|Bild, Abschnitt = Thema
+[polizei]
+Polizeiwache|police station|🚓
+Polizistin|policewoman|👮‍♀️
+Polizeimütze|police cap|🧢
+Blaulicht|blue light|🚨
+Sirene|siren|🚨
+Ausweis|identity card|🪪
+Fingerabdruck|fingerprint|👆
+Zeuge|witness|🧑
+Spur|clue|🔍
+Lupe|magnifying glass|🔍
+Detektiv|detective|🕵️
+Handschellen|handcuffs|⛓️
+Funkgerät|radio|📻
+Streifenwagen|patrol car|🚓
+Zelle|cell|🚪
+Schlüsselbund|bunch of keys|🔑
+Wache|guard|💂
+Gitter|bars|🪟
+Alarm|alarm|🚨
+Dieb|thief|🦹
+Beweis|proof|📸
+Anzeige|report|📝
+Hilfe|help|🆘
+Notruf|emergency call|☎️
+Feuerwehrauto|fire engine|🚒
+Krankenwagen|ambulance|🚑
+[gericht]
+Gericht|court|⚖️
+Richter|judge|👨‍⚖️
+Richterin|woman judge|👩‍⚖️
+Hammer|hammer|🔨
+Waage|scales|⚖️
+Urteil|verdict|📜
+Anwalt|lawyer|💼
+Gesetz|law|📕
+Regel|rule|📏
+Wahrheit|truth|✅
+Lüge|lie|❌
+Frage|question|❓
+Antwort|answer|💬
+Streit|argument|💢
+Frieden|peace|🕊️
+Entschuldigung|apology|🙏
+Chef|boss|👔
+Büro|office|🏢
+Akte|file|📁
+Stempel|stamp|🔖
+[bank]
+Bank|bank|🏦
+Geldbeutel|wallet|👛
+Münze|coin|🪙
+Geldschein|banknote|💵
+Konto|account|💳
+Tresor|safe|🔒
+Schalter|counter|🪟
+Zins|interest|📈
+Sparschwein|piggy bank|🐷
+Rechnung|bill|🧾
+Preis|price|🏷️
+Million|million|💰
+Billion|trillion|💰
+Schatzkiste|treasure chest|🧰
+Quittung|receipt|🧾
+Bankomat|cash machine|🏧
+[laeden]
+Supermarkt|supermarket|🛒
+Einkaufswagen|shopping trolley|🛒
+Korb|basket|🧺
+Kasse|till|🧾
+Kassiererin|cashier|👩‍💼
+Regal|shelf|🗄️
+Tüte|bag|🛍️
+Angebot|offer|🏷️
+Kunde|customer|🧑
+Verkäufer|shop assistant|🧑‍💼
+Verkäuferin|saleswoman|👩‍💼
+Schaufenster|shop window|🪟
+Bäckerei|bakery|🥖
+Metzgerei|butcher's|🥩
+Apotheke|chemist|💊
+Kiosk|kiosk|📰
+Blumenladen|flower shop|💐
+Spielzeugladen|toy shop|🧸
+Buchladen|bookshop|📚
+Eisdiele|ice cream shop|🍨
+Tankstelle|petrol station|⛽
+Markt|market|🏪
+Café|café|☕
+Restaurant|restaurant|🍽️
+Speisekarte|menu|📋
+Kellner|waiter|🤵
+[handy]
+Handy|mobile phone|📱
+Kamera|camera|📷
+Foto|photo|🖼️
+Video|video|📹
+Nachricht|message|💬
+Anruf|call|📞
+Akku|battery|🔋
+Ladekabel|charger|🔌
+Bildschirm|screen|🖥️
+Taste|button|🔘
+Lautsprecher|loudspeaker|🔊
+Mikrofon|microphone|🎤
+Kopfhörer|headphones|🎧
+Spiel|game|🎮
+Karte|map|🗺️
+Uhrzeit|time|🕒
+Wecker|alarm clock|⏰
+Tablet|tablet|📱
+Computer|computer|💻
+Tastatur|keyboard|⌨️
+Maus|computer mouse|🖱️
+Drucker|printer|🖨️
+Roboter|robot|🤖
+Batterie|battery|🔋
+[verkehr]
+Supersportwagen|supercar|🏎️
+Rennauto|racing car|🏎️
+Sportwagen|sports car|🏎️
+Lastwagen|lorry|🚚
+Traktor|tractor|🚜
+Motorrad|motorbike|🏍️
+Roller|scooter|🛴
+Helikopter|helicopter|🚁
+Flugzeug|aeroplane|✈️
+Flughafen|airport|🛫
+Bahnhof|station|🚉
+Gleis|platform|🛤️
+Tram|tram|🚊
+Schiff|ship|🚢
+Hafen|harbour|⚓
+Kreuzung|crossroads|✖️
+Kreisel|roundabout|🔄
+Parkplatz|car park|🅿️
+Garage|garage|🏠
+Tunnel|tunnel|🚇
+Autobahn|motorway|🛣️
+Verkehrsschild|road sign|⚠️
+Stoppschild|stop sign|🛑
+Hupe|horn|📯
+Kofferraum|boot|🚗
+Motor|engine|⚙️
+Benzin|petrol|⛽
+Navi|sat nav|🧭
+Fahrer|driver|🧑‍✈️
+Führerschein|driving licence|🪪
+Geschwindigkeit|speed|💨
+Stau|traffic jam|🚗
+[stadt]
+Hochhaus|skyscraper|🏙️
+Wohnung|flat|🏢
+Palast|palace|🏰
+Schloss|castle|🏰
+Villa|villa|🏡
+Balkon|balcony|🪴
+Dach|roof|🏠
+Treppe|stairs|🪜
+Aufzug|lift|🛗
+Klingel|doorbell|🔔
+Briefkasten|letterbox|📫
+Rathaus|town hall|🏛️
+Museum|museum|🏛️
+Kino|cinema|🎬
+Theater|theatre|🎭
+Bibliothek|library|📚
+Spital|hospital|🏥
+Kirche|church|⛪
+Brunnen|fountain|⛲
+Denkmal|monument|🗽
+Platz|square|⬜
+Gasse|lane|🛣️
+Trottoir|pavement|🚶
+Laterne|street lamp|🏮
+Bank im Park|park bench|🪑
+Spielplatz|playground|🛝
+Rutschbahn|slide|🛝
+Schaukel|swing|🧒
+Sandkasten|sandpit|🏖️
+Zoo|zoo|🦁
+Zirkus|circus|🎪
+Stadion|stadium|🏟️
+Schwimmbad|swimming pool|🏊
+Fluss|river|🏞️
+Brücke|bridge|🌉
+[wetter]
+Wetter|weather|🌦️
+Gewitter|thunderstorm|⛈️
+Blitz|lightning|⚡
+Donner|thunder|🌩️
+Regenbogen|rainbow|🌈
+Nebel|fog|🌫️
+Sturm|storm|🌪️
+Hagel|hail|🧊
+Pfütze|puddle|💧
+Regenschirm|umbrella|☂️
+Regenjacke|raincoat|🧥
+Gummistiefel|wellies|👢
+Schneemann|snowman|⛄
+Schlitten|sledge|🛷
+Eiszapfen|icicle|🧊
+Hitze|heat|🥵
+Kälte|cold|🥶
+Temperatur|temperature|🌡️
+Sonnenbrille|sunglasses|🕶️
+Sonnencreme|sun cream|🧴
+Sonnenaufgang|sunrise|🌅
+Sonnenuntergang|sunset|🌇
+Mitternacht|midnight|🌃
+Dämmerung|dusk|🌆
+[gefuehle]
+Freude|joy|😄
+Angst|fear|😨
+Mut|courage|🦁
+Wut|anger|😠
+Trauer|sadness|😢
+Liebe|love|❤️
+Stolz|pride|😊
+Überraschung|surprise|😲
+Langeweile|boredom|🥱
+Lachen|laughter|😂
+Träne|tear|💧
+Umarmung|hug|🤗
+Lächeln|smile|🙂
+Freundschaft|friendship|🤝
+Geduld|patience|⏳
+Hoffnung|hope|🌟
+Glück|luck|🍀
+Neugier|curiosity|🧐
+Ruhe|calm|😌
+Aufregung|excitement|🤩
+[tiere]
+Dackel|dachshund|🐕
+Pudel|poodle|🐩
+Welpe|puppy|🐶
+Hundeleine|dog lead|🦮
+Hundehütte|kennel|🏠
+Knochen|bone|🦴
+Pfote|paw|🐾
+Schnauze|snout|🐶
+Fell|fur|🐕
+Halsband|collar|🦮
+Papagei|parrot|🦜
+Hamster|hamster|🐹
+Meerschweinchen|guinea pig|🐹
+Schildkröte|tortoise|🐢
+Goldfisch|goldfish|🐠
+Aquarium|aquarium|🐟
+Pinguin|penguin|🐧
+Eisbär|polar bear|🐻‍❄️
+Känguru|kangaroo|🦘
+Nashorn|rhino|🦏
+Flusspferd|hippo|🦛
+Krokodil|crocodile|🐊
+Gorilla|gorilla|🦍
+Faultier|sloth|🦥
+Waschbär|raccoon|🦝
+Flamingo|flamingo|🦩
+Pfau|peacock|🦚
+Delfin|dolphin|🐬
+Krake|octopus|🐙
+Seestern|starfish|⭐
+Qualle|jellyfish|🪼
+Krabbe|crab|🦀
+Hummer|lobster|🦞
+Libelle|dragonfly|🪰
+Marienkäfer|ladybird|🐞
+Ameise|ant|🐜
+Heuschrecke|grasshopper|🦗
+Glühwürmchen|firefly|✨
+Fledermaus|bat|🦇
+Eichhörnchen|squirrel|🐿️
+Specht|woodpecker|🐦
+Storch|stork|🐦
+Schwan|swan|🦢
+Truthahn|turkey|🦃
+Esel|donkey|🫏
+Lama|llama|🦙
+Kamel|camel|🐫
+Elch|moose|🫎
+Dinosaurier|dinosaur|🦖
+[essen]
+Spaghetti|spaghetti|🍝
+Lasagne|lasagne|🍝
+Suppe|soup|🍲
+Salat|salad|🥗
+Pommes|chips|🍟
+Hamburger|burger|🍔
+Sandwich|sandwich|🥪
+Pfannkuchen|pancake|🥞
+Waffel|waffle|🧇
+Müesli|muesli|🥣
+Joghurt|yoghurt|🥛
+Honig|honey|🍯
+Marmelade|jam|🍓
+Butter|butter|🧈
+Zucker|sugar|🍬
+Salz|salt|🧂
+Pfeffer|pepper|🌶️
+Popcorn|popcorn|🍿
+Schokolade|chocolate|🍫
+Bonbon|sweet|🍬
+Lutscher|lollipop|🍭
+Torte|cake|🎂
+Muffin|muffin|🧁
+Brezel|pretzel|🥨
+Gipfeli|croissant|🥐
+Ananas|pineapple|🍍
+Mango|mango|🥭
+Kiwi|kiwi|🥝
+Melone|melon|🍈
+Wassermelone|watermelon|🍉
+Pfirsich|peach|🍑
+Zitrone|lemon|🍋
+Kokosnuss|coconut|🥥
+Avocado|avocado|🥑
+Brokkoli|broccoli|🥦
+Gurke|cucumber|🥒
+Paprika|pepper|🫑
+Mais|sweetcorn|🌽
+Zwiebel|onion|🧅
+Knoblauch|garlic|🧄
+Pilz|mushroom|🍄
+Erbse|pea|🫛
+Bohne|bean|🫘
+Reis|rice|🍚
+Nudeln|noodles|🍜
+Wurst|sausage|🌭
+Fischstäbchen|fish fingers|🐟
+Limonade|lemonade|🥤
+Kakao|hot chocolate|☕
+Wasserflasche|water bottle|💧
+[haus]
+Badezimmer|bathroom|🛁
+Badewanne|bath|🛁
+Dusche|shower|🚿
+Seife|soap|🧼
+Handtuch|towel|🧺
+Zahnbürste|toothbrush|🪥
+Zahnpasta|toothpaste|🪥
+Spiegel|mirror|🪞
+Toilette|toilet|🚽
+Kühlschrank|fridge|🧊
+Backofen|oven|♨️
+Herd|cooker|🍳
+Pfanne|frying pan|🍳
+Kochtopf|saucepan|🍲
+Teller|plate|🍽️
+Gabel|fork|🍴
+Messer|knife|🔪
+Löffel|spoon|🥄
+Tasse|cup|☕
+Glas|glass|🥛
+Kissen|pillow|🛏️
+Decke|blanket|🛌
+Schrank|cupboard|🗄️
+Sofa|sofa|🛋️
+Teppich|carpet|🟫
+Vorhang|curtain|🪟
+Fenster|window|🪟
+Steckdose|socket|🔌
+Staubsauger|vacuum cleaner|🧹
+Besen|broom|🧹
+Waschmaschine|washing machine|🧺
+Garten|garden|🌻
+Zaun|fence|🚧
+Gartenschlauch|garden hose|🚿
+Rasenmäher|lawnmower|🌱
+Werkzeug|tools|🧰
+Schraube|screw|🔩
+Bohrer|drill|🪛
+Leiter|ladder|🪜
+Pinsel|paintbrush|🖌️
+[schule]
+Lehrerin|teacher|👩‍🏫
+Klassenzimmer|classroom|🏫
+Wandtafel|blackboard|🟩
+Kreide|chalk|🖍️
+Schultasche|school bag|🎒
+Federmäppchen|pencil case|✏️
+Bleistift|pencil|✏️
+Radiergummi|rubber|🧽
+Lineal|ruler|📏
+Schere|scissors|✂️
+Leim|glue|🧴
+Farbstift|crayon|🖍️
+Hausaufgabe|homework|📝
+Pause|break|🔔
+Turnhalle|gym|🤸
+Zeugnis|report card|📄
+Alphabet|alphabet|🔤
+Buchstabe|letter|🅰️
+Zahl|number|🔢
+Wort|word|💬
+Satz|sentence|📝
+Geschichte|story|📖
+Rätsel|riddle|🧩
+Globus|globe|🌍
+Landkarte|map|🗺️
+[spiel]
+Fussball|football|⚽
+Basketball|basketball|🏀
+Tennis|tennis|🎾
+Velo|bicycle|🚲
+Skateboard|skateboard|🛹
+Trampolin|trampoline|🤸
+Karate|karate|🥋
+Schwimmen|swimming|🏊
+Schach|chess|♟️
+Würfel|dice|🎲
+Puzzle|puzzle|🧩
+Drachen|kite|🪁
+Seifenblasen|bubbles|🫧
+Bauklötze|building blocks|🧱
+Teddybär|teddy bear|🧸
+Murmel|marble|🔵
+Kreisel|spinning top|🪀
+Zauberer|magician|🧙
+Pirat|pirate|🏴‍☠️
+Ritter|knight|🛡️
+Prinzessin|princess|👸
+Prinz|prince|🤴
+Krone|crown|👑
+Schatzkarte|treasure map|🗺️
+Rakete|rocket|🚀
+Astronaut|astronaut|🧑‍🚀
+Planet|planet|🪐
+Komet|comet|☄️
+Ausserirdischer|alien|👽
+Geburtstag|birthday|🎂
+Geschenk|present|🎁
+Ballon|balloon|🎈
+Party|party|🎉
+Feuerwerk|fireworks|🎆
+Musik|music|🎵
+Trommel|drum|🥁
+Gitarre|guitar|🎸
+Klavier|piano|🎹
+Geige|violin|🎻
+Flöte|flute|🪈
+Lied|song|🎶
+Tanz|dance|💃
+[berufe]
+Arzt|doctor|🧑‍⚕️
+Ärztin|woman doctor|👩‍⚕️
+Krankenschwester|nurse|👩‍⚕️
+Zahnarzt|dentist|🦷
+Tierarzt|vet|🐾
+Koch|cook|🧑‍🍳
+Bäcker|baker|🥖
+Bauer|farmer|🧑‍🌾
+Gärtner|gardener|🌱
+Maler|painter|🎨
+Pilot|pilot|🧑‍✈️
+Kapitän|captain|⚓
+Briefträger|postman|📮
+Feuerwehrmann|firefighter|🧑‍🚒
+Mechaniker|mechanic|🔧
+Elektriker|electrician|💡
+Bauarbeiter|builder|👷
+Busfahrer|bus driver|🚌
+Sänger|singer|🎤
+Forscher|scientist|🧑‍🔬
+[koerper]
+Gesicht|face|🙂
+Haare|hair|💇
+Stirn|forehead|🙂
+Wange|cheek|😊
+Kinn|chin|🙂
+Hals|neck|🦒
+Schulter|shoulder|💪
+Ellbogen|elbow|💪
+Finger|finger|☝️
+Daumen|thumb|👍
+Bauch|tummy|🫃
+Rücken|back|🧍
+Knie|knee|🦵
+Zehe|toe|🦶
+Muskel|muscle|💪
+Herzschlag|heartbeat|💓
+[tun]
+rennen|run|🏃
+springen|jump|🦘
+klettern|climb|🧗
+schwimmen|swim|🏊
+tauchen|dive|🤿
+rutschen|slide|🛝
+schaukeln|swing|🧒
+tanzen|dance|💃
+singen|sing|🎤
+pfeifen|whistle|😗
+klatschen|clap|👏
+winken|wave|👋
+lachen|laugh|😂
+weinen|cry|😢
+flüstern|whisper|🤫
+rufen|shout|📣
+fragen|ask|❓
+antworten|answer|💬
+erzählen|tell|🗣️
+zuhören|listen|👂
+zeigen|show|👉
+suchen|look for|🔍
+finden|find|🎯
+verstecken|hide|🙈
+sammeln|collect|🧺
+zählen|count|🔢
+buchstabieren|spell|🔤
+schreiben|write|✍️
+lesen|read|📖
+malen|paint|🎨
+zeichnen|draw|✏️
+basteln|make crafts|✂️
+bauen|build|🧱
+reparieren|repair|🔧
+putzen|clean|🧽
+waschen|wash|🧼
+kochen|cook|🍳
+backen|bake|🧁
+schneiden|cut|✂️
+giessen|water|🚿
+pflanzen|plant|🌱
+füttern|feed|🥣
+streicheln|stroke|🐕
+umarmen|hug|🤗
+helfen|help|🤝
+teilen|share|🍰
+schenken|give|🎁
+danken|thank|🙏
+grüssen|greet|👋
+besuchen|visit|🚪
+klingeln|ring|🔔
+öffnen|open|📂
+schliessen|close|🚪
+einkaufen|go shopping|🛒
+bezahlen|pay|💳
+sparen|save|🐷
+verdienen|earn|🪙
+fahren|drive|🚗
+bremsen|brake|🛑
+parken|park|🅿️
+hupen|honk|📯
+fliegen|fly|✈️
+landen|land|🛬
+warten|wait|⏳
+schlafen|sleep|😴
+träumen|dream|💭
+aufwachen|wake up|⏰
+anziehen|get dressed|👕
+frühstücken|have breakfast|🥣
+trinken|drink|🥤
+essen|eat|🍽️
+beissen|bite|🦷
+kauen|chew|😋
+riechen|smell|👃
+schmecken|taste|👅
+fühlen|feel|✋
+hören|hear|👂
+sehen|see|👀
+fotografieren|take photos|📷
+filmen|film|📹
+telefonieren|phone|📞
+gewinnen|win|🏆
+verlieren|lose|😞
+spielen|play|🎲
+werfen|throw|🤾
+fangen|catch|🧤
+schiessen|kick|⚽
+treten|step|🦶
+schieben|push|🫸
+ziehen|pull|🫷
+tragen|carry|📦
+heben|lift|🏋️
+fallen|fall|🍂
+stolpern|trip|🤕
+lernen|learn|📚
+üben|practise|🔁
+denken|think|🤔
+wissen|know|💡
+vergessen|forget|❔
+erinnern|remember|🧠
+verstehen|understand|👌
+erklären|explain|🧑‍🏫
+schleichen|sneak|🤫
+befreien|free|🕊️
+streiten|argue|💢
+verzeihen|forgive|🤝
+[wie]
+schnell|fast|💨
+langsam|slow|🐌
+laut|loud|📢
+leise|quiet|🤫
+gross|big|🐘
+klein|small|🐭
+lang|long|📏
+kurz|short|✂️
+dick|thick|📚
+dünn|thin|📄
+schwer|heavy|🏋️
+leicht|light|🪶
+hart|hard|🪨
+weich|soft|🧸
+nass|wet|💧
+trocken|dry|🏜️
+heiss|hot|🔥
+kalt|cold|❄️
+warm|warm|☀️
+neu|new|✨
+alt|old|👴
+sauber|clean|🧼
+schmutzig|dirty|🟤
+voll|full|🍽️
+leer|empty|🫙
+hell|bright|💡
+dunkel|dark|🌑
+glänzend|shiny|✨
+rund|round|⚪
+eckig|square|⬛
+spitz|sharp|📌
+süss|sweet|🍬
+sauer|sour|🍋
+salzig|salty|🧂
+lecker|tasty|😋
+lustig|funny|🤪
+traurig|sad|😢
+fröhlich|happy|😄
+müde|tired|😴
+wach|awake|👀
+hungrig|hungry|🍽️
+durstig|thirsty|🥤
+mutig|brave|🦁
+ängstlich|scared|😨
+freundlich|friendly|😊
+höflich|polite|🙇
+ehrlich|honest|✅
+klug|clever|🧠
+stark|strong|💪
+schwach|weak|🥀
+reich|rich|💰
+teuer|expensive|💎
+billig|cheap|🏷️
+richtig|right|✅
+falsch|wrong|❌
+wichtig|important|❗
+gefährlich|dangerous|⚠️
+sicher|safe|🛡️
+geheim|secret|🤫
+berühmt|famous|⭐
+wild|wild|🐺
+zahm|tame|🐕
+bunt|colourful|🌈
+golden|golden|🥇
+silbern|silver|🥈
+[natur]
+Wald|forest|🌲
+Wiese|meadow|🌾
+Hügel|hill|⛰️
+Höhle|cave|🕳️
+Wasserfall|waterfall|🏞️
+Vulkan|volcano|🌋
+Wüste|desert|🏜️
+Dschungel|jungle|🌴
+Strand|beach|🏖️
+Welle|wave|🌊
+Muschel|shell|🐚
+Insel|island|🏝️
+Ozean|ocean|🌊
+Tannenbaum|fir tree|🌲
+Palme|palm tree|🌴
+Kaktus|cactus|🌵
+Sonnenblume|sunflower|🌻
+Rose|rose|🌹
+Tulpe|tulip|🌷
+Gänseblümchen|daisy|🌼
+Kleeblatt|clover|🍀
+Eichel|acorn|🌰
+Tannzapfen|pine cone|🌲
+Ast|branch|🪵
+Wurzel|root|🌱
+Samen|seed|🌱
+Erde|soil|🟫
+Kieselstein|pebble|🪨
+Kristall|crystal|💎
+Edelstein|gem|💎
+Mondlicht|moonlight|🌙
+Sternschnuppe|shooting star|🌠
+Weltall|space|🌌
+Erdkugel|globe|🌍
+[kleider]
+Pullover|jumper|🧶
+T-Shirt|T-shirt|👕
+Kleid|dress|👗
+Rock|skirt|👗
+Jeans|jeans|👖
+Lederjacke|leather jacket|🧥
+Mantel|coat|🧥
+Schal|scarf|🧣
+Handschuh|glove|🧤
+Turnschuh|trainer|👟
+Sandale|sandal|🩴
+Stiefel|boot|👢
+Pyjama|pyjamas|👔
+Gürtel|belt|🪢
+Knopf|button|🔘
+Reissverschluss|zip|🤐
+Brille|glasses|👓
+Rucksack|rucksack|🎒
+Uhr|watch|⌚
+Badehose|swimming trunks|🩳
+Badeanzug|swimsuit|👙
+Hausschuhe|slippers|🥿
+[mix]
+Taschenlampe|torch|🔦
+Kompass|compass|🧭
+Fernglas|binoculars|🔭
+Teleskop|telescope|🔭
+Magnet|magnet|🧲
+Kerze|candle|🕯️
+Streichholz|match|🔥
+Laterne|lantern|🏮
+Seil|rope|🪢
+Kette|chain|⛓️
+Schloss am Velo|bike lock|🔒
+Werkbank|workbench|🛠️
+Säge|saw|🪚
+Nagel|nail|📌
+Klebeband|sticky tape|📼
+Briefmarke|stamp|📮
+Umschlag|envelope|✉️
+Paket|parcel|📦
+Postkarte|postcard|🏞️
+Zeitung|newspaper|📰
+Kalender|calendar|📅
+Fahne|flag|🚩
+Pokal|trophy|🏆
+Medaille|medal|🏅
+Diplom|certificate|📜
+Kostüm|costume|🦸
+Maske|mask|🎭
+Zauberstab|magic wand|🪄
+Einhorn|unicorn|🦄
+Drache|dragon|🐉
+Riese|giant|🧌
+Zwerg|dwarf|🧙
+Fee|fairy|🧚
+Monster|monster|👾
+Gespenst|ghost|👻
+Superheld|superhero|🦸
+Burg|fortress|🏰
+Turm|tower|🗼
+Tor|gate|⛩️
+Mauer|wall|🧱
+Ziegelstein|brick|🧱
+Backstein|red brick|🧱
+Diamant|diamond|💎
+Obsidian|obsidian|🪨
+Eisenblock|iron block|⬛
+Erdblock|dirt block|🟫
+Spitzhacke|pickaxe|⛏️
+Schaufel|shovel|🪏
+Eimer|bucket|🪣
+Kiste|crate|📦
+Zelt|tent|⛺
+Lagerfeuer|campfire|🔥
+Schlafsack|sleeping bag|🛌
+Picknick|picnic|🧺
+Ausflug|trip|🚌
+Ferien|holidays|🏖️
+Koffer|suitcase|🧳
+Ticket|ticket|🎫
+Pass|passport|🛂
+Grenze|border|🚧
+Land|country|🗺️
+Schweiz|Switzerland|🇨🇭
+Syrien|Syria|🇸🇾
+Basel|Basel|🏙️
+Rhein|Rhine|🌊
+Fähre|ferry|⛴️
+Seilbahn|cable car|🚡
+Berggipfel|mountain top|🏔️
+Gletscher|glacier|🧊
+Skifahren|skiing|⛷️
+Snowboard|snowboard|🏂
+Schlittschuh|ice skate|⛸️
+Eisbahn|ice rink|⛸️
+Hallenbad|indoor pool|🏊
+Sprungbrett|diving board|🤽
+Schwimmring|rubber ring|🛟
+Rettungsring|lifebuoy|🛟
+Leuchtturm|lighthouse|🗼
+Segelboot|sailing boat|⛵
+Ruder|oar|🚣
+Kanu|canoe|🛶
+U-Boot|submarine|🚢
+Anker|anchor|⚓
+Schatz|treasure|💰
+Fernseher|television|📺
+Fernbedienung|remote control|📺
+Radio|radio|📻
+Lampe|lamp|💡
+Glühbirne|light bulb|💡
+Ventilator|fan|🌀
+Heizung|heater|♨️
+Klimaanlage|air conditioner|❄️
+Solarpanel|solar panel|☀️
+Windrad|wind turbine|🌬️
+Strom|electricity|⚡
+Kabel|cable|🔌
+Schalter für Licht|light switch|💡
+Haustür|front door|🚪
+Hausnummer|house number|🔢
+Adresse|address|📍
+Nachbar|neighbour|🧑
+Nachbarin|woman neighbour|👩
+Freund|friend|🧑
+Freundin|girlfriend|👧
+Gast|guest|🧑
+Besuch|visit|🚪
+Familie|family|👨‍👩‍👦
+Cousin|cousin|🧒
+Cousine|girl cousin|👧
+Tante|aunt|👩
+Onkel|uncle|👨
+Zwillinge|twins|👯
+Schmetterling im Garten|garden butterfly|🦋
+Igelfamilie|hedgehog family|🦔
+Vogelnest|bird's nest|🪺
+Vogelhaus|bird house|🏠
+Hühnerstall|hen house|🐔
+Kuhstall|cowshed|🐄
+Scheune|barn|🛖
+Heuballen|hay bale|🌾
+Kürbis|pumpkin|🎃
+Erdbeerfeld|strawberry field|🍓
+Apfelbaum|apple tree|🍎
+Kirschbaum|cherry tree|🍒
+Gemüsegarten|vegetable garden|🥕
+Blumentopf|flower pot|🪴
+Giesskanne|watering can|🚿
+Schubkarre|wheelbarrow|🛒
+Rechen|rake|🍂
+Laubhaufen|pile of leaves|🍂
+Regenwurm|earthworm|🪱
+Schneckenhaus|snail shell|🐌
+Spinnennetz|spider's web|🕸️
+Bienenstock|beehive|🐝
+Wespe|wasp|🐝
+Mücke|mosquito|🦟
+Fliege|fly|🪰
+Maulwurf|mole|🐀
+Biber|beaver|🦫
+Otter|otter|🦦
+Robbe|seal|🦭
+Walross|walrus|🦭
+Hai im Meer|shark in the sea|🦈
+Möwe|seagull|🐦
+Rabe|raven|🐦‍⬛
+Taube|pigeon|🕊️
+Spatz|sparrow|🐦
+Adler|eagle|🦅
+Falke|falcon|🦅

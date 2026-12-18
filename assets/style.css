@@ -204,3 +204,10 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; to
 #block-chip b { display: inline-block; min-width: 26px; margin: 0 2px; padding: 0 4px; border-radius: 6px; background: #8bc34a; color: #1b2a10; box-shadow: inset 0 -3px 0 #5d8a2c; text-align: center; }
 #block-chip i { display: inline-block; min-width: 26px; margin: 0 2px; padding: 0 4px; border-radius: 6px; background: rgba(255,255,255,.18); font-style: normal; text-align: center; }
 .block-kachel { background: linear-gradient(#8bc34a 0 22%, #9b6b3d 22%); color: #fff; text-shadow: 0 2px 0 #000a; border-radius: 6px !important; box-shadow: inset 0 -5px 0 #6d4a28, 0 4px 0 #3e2a17 !important; font-size: 34px !important; }
+/* Bauauftrag 5 */
+.lern-wort.neu { font-size: 44px; }
+.album-raster { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+.album-feld { border: 2px dashed #8a7; border-radius: 10px; background: #f4f1e8; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; font-size: 18px; opacity: .55; }
+.album-feld.hat { border-style: solid; background: #e3f6d5; opacity: 1; }
+.album-feld small { font-size: 16px; }
+.passant-zeichen { pointer-events: none; }

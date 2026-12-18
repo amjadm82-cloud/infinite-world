@@ -24,17 +24,17 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   ok('Gast startet mit 0 (verdient mit Lernen)', await G(() => window.__iw.stand.geld) === 0);
   // Stufe 0 (neues Kind): Laute-Blöcke
   let chip = await G(() => document.getElementById('lern-chip').textContent);
-  ok('Zähler «Stufe 0 – 0 / 1000 Wörter»', /Stufe 0 – 0 \/ 1[’' ]?000 Wörter/.test(chip), chip);
-  const r0 = await G(() => ({ n: window.__iw.bloecke.liste.length, laute: window.__iw.bloecke.runde?.laute, l: window.__iw.bloecke.runde?.letters }));
+  ok('Zähler «Stufe 0 – 0 / 1500 Wörter» (Bauauftrag 5)', /Stufe 0 – 0 \/ 1[’' ,]?500 Wörter/.test(chip), chip);
+  const r0 = await G(() => ({ n: window.__iw.bloecke.liste.filter(k => k.art === 'wort').length, laute: window.__iw.bloecke.runde?.laute, l: window.__iw.bloecke.runde?.letters }));
   ok('Stufe 0: Laute-Blöcke liegen in der Stadt (der Reihe nach wie MynaLingua)', r0.n === 3 && r0.laute, JSON.stringify(r0.l));
-  await G(() => { const g = window.__iw, k = g.bloecke.liste[0]; g.kam.yaw = Math.atan2(k.x - g.p.x, k.z - g.p.z) + Math.PI; g.p.x = k.x - 6; g.p.z = k.z - 6; }); await warte(800);
+  await G(() => { const g = window.__iw, k = g.bloecke.liste.filter(k => k.art === 'wort')[0]; g.kam.yaw = Math.atan2(k.x - g.p.x, k.z - g.p.z) + Math.PI; g.p.x = k.x - 6; g.p.z = k.z - 6; }); await warte(800);
   await p.screenshot({ path: out + '/l4-block.png' });
   const geld0 = await G(() => window.__iw.stand.geld);
-  await G(() => { window.__gesagt.length = 0; const g = window.__iw, k = g.bloecke.liste[0]; g.p.x = k.x; g.p.z = k.z; }); await warte(900);
+  await G(() => { window.__gesagt.length = 0; const g = window.__iw, k = g.bloecke.liste.filter(k => k.art === 'wort')[0]; g.p.x = k.x; g.p.z = k.z; }); await warte(900);
   const toast0 = await G(() => [...document.querySelectorAll('.toast, #toast')].map(x => x.textContent).join(' '));
   ok('Block aufheben → Laut «… wie …»', /wie/.test(toast0), toast0.slice(0, 60));
   ok('Laut mit echter Stimme (MynaLingua-Aufnahme, offline): Laut + Wort', await G(() => window.__audio.some(x => /laut-/.test(x)) && window.__audio.some(x => /myna-(?!laut)/.test(x))), (await G(() => window.__audio.slice(-2).join(' '))));
-  ok('Block aufheben → Geld (+5)', await G(() => window.__iw.stand.geld) - geld0 === 5);
+  { const plus = await G(() => window.__iw.stand.geld) - geld0; ok('Block aufheben → Geld (+5 pro Block; daneben liegende Zusatz-Blöcke zählen mit)', plus >= 5 && plus % 5 === 0, String(plus)); }
   // Stufe 0 → 1: Laute sitzen (3× richtig)
   await G(async () => { const L = window.__iw.lernen, d = await L.daten('de'); for (const it of d.stufen[0].items.slice(0, 20)) for (let i = 0; i < 3; i++) L.merken(it, true); await L.aufstiegPruefen('de'); }); await warte(500);
   chip = await G(() => document.getElementById('lern-chip').textContent);
@@ -46,7 +46,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => window.__iw.bloecke.neueRunde()); await warte(400);
   const wort = await G(() => window.__iw.bloecke.runde.item.t);
   ok('Stufe 1: Blöcke für ein kurzes Wort (2–4 Buchstaben)', wort.length >= 2 && wort.length <= 4, wort);
-  for (let i = 0; i < 8; i++) { const n = await G(() => { const g = window.__iw, k = g.bloecke.liste[0]; if (k) { g.p.x = k.x; g.p.z = k.z; } return g.bloecke.liste.length; }); if (!n) break; await warte(500); }
+  for (let i = 0; i < 8; i++) { const n = await G(() => { const g = window.__iw, k = g.bloecke.liste.filter(k => k.art === 'wort')[0]; if (k) { g.p.x = k.x; g.p.z = k.z; } return g.bloecke.liste.filter(k => k.art === 'wort').length; }); if (!n) break; await warte(500); }
   await warte(2300);
   ok('Alle Blöcke da → «Wort bauen» geht auf', await p.isVisible('#panel >> text=Wort bauen'));
   await p.screenshot({ path: out + '/l4-wort-bauen.png' });
@@ -77,7 +77,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   for (const [lang, name] of [['en', 'English'], ['ar', 'العربية']]) {
     await G(l => { const L = window.__iw.lernen; L.st.sprache = l; L.st.frei[l] = 1; L.st.stufe[l] = 1; }, lang); await G(() => window.__iw.bloecke.neueRunde()); await warte(800);
     const w = await G(() => window.__iw.bloecke.runde?.item?.t || '');
-    for (let i = 0; i < 10; i++) { const n = await G(() => { const g = window.__iw, k = g.bloecke.liste[0]; if (k) { g.p.x = k.x; g.p.z = k.z; } return g.bloecke.liste.length; }); if (!n) break; await warte(500); }
+    for (let i = 0; i < 10; i++) { const n = await G(() => { const g = window.__iw, k = g.bloecke.liste.filter(k => k.art === 'wort')[0]; if (k) { g.p.x = k.x; g.p.z = k.z; } return g.bloecke.liste.filter(k => k.art === 'wort').length; }); if (!n) break; await warte(500); }
     await p.waitForSelector('#panel .block-kachel', { timeout: 12000 }).catch(() => {});
     const g0 = await G(() => window.__iw.stand.geld);
     const ls = await G(() => window.__iw.bloecke.runde.letters);
