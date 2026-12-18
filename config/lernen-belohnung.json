@@ -18,7 +18,13 @@
   "auftragBonus": 100,
   "sekunden": 30,
   "_stufen": "Bauauftrag 4 – Stufen wie MynaLingua: 0 Laute, 1 kurze Wörter, 2 längere Wörter, 3 kurze Sätze, 4 lange Sätze, 5 Zungenbrecher. aufstieg = so viele Einträge der Stufe müssen sitzen (3× richtig), dann geht die nächste Stufe auf (Stufe 0 → 1 braucht 20 Laute …). aufstiegBonus = Spielgeld beim Aufsteigen. neueGleichzeitig = so viele neue Wörter auf einmal. wiederholenAnteil = Anteil Wiederholungen aus früheren Stufen.",
-  "aufstieg": [20, 40, 150, 20, 15],
+  "aufstieg": [
+    20,
+    40,
+    150,
+    20,
+    15
+  ],
   "aufstiegBonus": 500,
   "neueGleichzeitig": 6,
   "wiederholenAnteil": 0.25,
@@ -33,5 +39,10 @@
   "blockZusatzWoerter": 2,
   "blockEinzel": 6,
   "albumBonus": 2000,
-  "passant": 25
+  "passant": 25,
+  "_luft": "Bauauftrag 6: Buchstaben in der Luft/im All. Geld pro Buchstabe, Wort = Basis + pro Buchstabe; erste Ballone nach luftErstNach ms",
+  "luftBuchstabe": 5,
+  "luftWortBasis": 60,
+  "luftWortProBuchstabe": 15,
+  "luftErstNach": 15000
 }

@@ -11,7 +11,8 @@
         { "id": "mondgleiter_bus", "typ": "auto", "art": "bus", "farbe": "#9b59b6", "preis": 20000, "name": { "de": "Mondgleiter Bus", "en": "Moonglider Van", "ar": "حافلة مون غلايدر" } },
         { "id": "felsenjeep", "typ": "auto", "art": "jeep", "farbe": "#d35400", "preis": 40000, "name": { "de": "Felsen-Jeep", "en": "Rock Jeep", "ar": "جيب الصخور" } },
         { "id": "blitzflitzer", "typ": "auto", "art": "sportwagen", "farbe": "#2980b9", "preis": 100000, "name": { "de": "Blitzflitzer Sport", "en": "Lightning Sprinter", "ar": "البرق السريع" } },
-        { "id": "sternrenner", "typ": "auto", "art": "rennwagen", "farbe": "#c0392b", "preis": 1000000, "name": { "de": "Sternrenner", "en": "Star Racer", "ar": "سباق النجوم" } }
+        { "id": "sternrenner", "typ": "auto", "art": "rennwagen", "farbe": "#c0392b", "preis": 1000000, "name": { "de": "Sternrenner", "en": "Star Racer", "ar": "سباق النجوم" } },
+        { "id": "weltrakete", "typ": "rakete", "art": "weltrakete", "farbe": "#e63946", "preis": 1000000, "name": { "de": "Weltraum-Rakete (fliegt ins All)", "en": "Space Rocket (flies to space)", "ar": "صاروخ الفضاء (يطير إلى الفضاء)" } }
       ] },
     { "id": "supermarkt", "icon": "🛒", "farbe": "#27ae60", "raum": [30, 22],
       "name": { "de": "Supermarkt", "en": "Supermarket", "ar": "السوبرماركت" },

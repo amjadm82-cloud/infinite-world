@@ -27,6 +27,9 @@ import { Handy } from './handy.js';
 import './texte3.js';
 import './texte5.js';
 import { setzeLernAudio } from './sound.js';
+import { Rakete } from './rakete.js';
+import { StadtBallone } from './luftwort.js';
+import './texte6.js';
 
 const ladeJSON = async (u, opt = false) => { try { const r = await fetch(u); if (!r.ok) throw new Error(u); return await r.json(); } catch (e) { if (opt) return null; throw e; } };
 const fortschritt = (p, text) => { $('ladebalken-fuell').style.width = Math.round(p * 100) + '%'; if (text) $('laden-text').textContent = text; };
@@ -134,7 +137,7 @@ class Spiel {
     this.orteBauen();
     this.navi = new Navi(CFG.stadt, s); this.karte = new Karte(CFG.stadt);
     this.strassen = new Strassen(CFG.stadt); this.ampeln = new Ampeln(CFG.stadt, this.navi.adj, this.strassen, this.stadt, s); this.polizei = new Polizei(s); this.regel = { t: 0, schnell: 0, maxKmh: 0 };
-    this.geschichte = new Geschichte(this, CFG); this.streitFilm = new Streit(this, CFG); this.handy = new Handy(this, CFG); this.lernen = new Lernen(this, CFG); this.bloecke = new Bloecke(this, CFG); this.buehneOrt = this.lernen.buehneBauen();
+    this.geschichte = new Geschichte(this, CFG); this.streitFilm = new Streit(this, CFG); this.handy = new Handy(this, CFG); this.lernen = new Lernen(this, CFG); this.bloecke = new Bloecke(this, CFG); this.buehneOrt = this.lernen.buehneBauen(); this.ballone = new StadtBallone(this, CFG);
     this.eingabe = new Eingabe(canvas);
     // Spielerfigur
     this.fig = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut, maedchen: this.istMaedchen() }); s.add(this.fig.group); this.kleiderAnwenden();
@@ -145,7 +148,7 @@ class Spiel {
     this.kam = { yaw: this.p.rot, pitch: 0.22, dist: 6 };
     this.wo = 'welt'; this.innen = null;
     this.auto = null; this.imAuto = false; this.autopilot = false;
-    this.hausBauen();
+    this.hausBauen(); this.rakete = new Rakete(this, CFG); this.rakete.setzen(); // Bauauftrag 6: echte Rakete neben dem Haus
     if (st.aktivAuto >= 0 && st.autos[st.aktivAuto]) this.autoSetzen(st.autoPos || this.geschenkPlatz());
     this.muenzenBauen(); this.verkehrBauen();
     this.begleiterSetzen();
@@ -163,7 +166,7 @@ class Spiel {
     this.kameraUpdate(1); r.compile(s, this.kamera);
   }
   los() {
-    this.lernen?.hud(); this.geschichte?.start(); setTimeout(() => this.bloecke?.start(), 2500);
+    this.lernen?.hud(); this.geschichte?.start(); setTimeout(() => this.bloecke?.start(), 2500); this.ballone?.spaeter(CFG.lernBelohnung?.luftErstNach ?? 15000);
     this.uhr = new THREE.Clock(); this.renderer.setAnimationLoop(() => this.frame());
     const g = this.stand.gefaengnis; if (g) { if (g.geflohen) this.fluchtGeschafft(); else this.insGefaengnis(g.grund, Math.max(1000, g.bis - Date.now())); }
     if (this.stand.job?.art === 'pizza') { this.pizzaMarker(); setTimeout(() => this.wo === 'welt' && this.navigiere(this.pizzaOrt()), 1200); }
@@ -653,6 +656,7 @@ class Spiel {
       else if (d.typ === 'hausstufe') { if (this.stand.hausStufe < d.stufe) { this.stand.hausStufe = d.stufe; this.hausBauen(); } }
       else if (d.typ === 'moebel') this.stand.moebel.push({ art: d.art, farbe: d.farbe });
       else if (d.typ === 'spielzeug') this.stand.sachen.push({ art: d.art, farbe: d.farbe });
+      else if (d.typ === 'rakete') { this.stand.rakete = true; this.rakete?.setzen(); }
       this.speichern(); this.hudAktualisieren(); return name;
     });
   }
@@ -759,6 +763,7 @@ class Spiel {
   kaufen(a, rabatt = null) {
     const st = this.stand;
     if (this.innenOrt?.id === 'supermarkt' && a.typ === 'essen' && !a.ausKorb) { this.inDenKorb(a); return; }
+    if (a.typ === 'rakete' && this.rakete?.besitzt()) { toast('✅ ' + t('gekauft_schon')); return; }
     if ((a.typ === 'auto' && st.autos.some(x => x.id === a.id)) || (a.typ === 'kleid' && st.kleiderBesitz.includes(a.id))) { if (a.typ === 'kleid') this.anziehen(a, true); toast('✅ ' + t('gekauft_schon')); return; }
     if (st.geld < a.preis) { SFX.fehler(); sprich('nicht_genug'); toast(t('nicht_genug', { x: geld(st.geld) }), 3200); return; }
     // Lernen im Laden: zuerst ein Wort zum Laden → Rabatt (überspringen geht immer)
@@ -769,6 +774,7 @@ class Spiel {
     else if (a.typ === 'tier') { st.tiere.push({ art: a.art, farbe: a.farbe }); st.begleiter = st.tiere.length - 1; this.begleiterSetzen(); if (this.begleiter && this.wo === 'innen') { this.innen.scene.add(this.begleiter.obj); this.begleiter.obj.position.set(this.p.x + 1, 0, this.p.z); } }
     else if (a.typ === 'moebel') st.moebel.push({ art: a.art, farbe: a.farbe });
     else if (a.typ === 'spielzeug') st.sachen.push({ art: a.art, farbe: a.farbe });
+    else if (a.typ === 'rakete') { st.rakete = true; this.rakete?.setzen(); sprechblase('🚀 ' + t('rakete_gekauft'), 6000); }
     if (a.typ === 'essen') { toast('😋 ' + t('essen_lecker')); } else { toast('🎉 ' + t('gekauft', { x: tn(a.name) })); sprich('gekauft'); }
     this.hudAktualisieren(); this.speichern();
   }
@@ -799,11 +805,12 @@ class Spiel {
         const bu = this.lernen.buehne; if (bu && Math.hypot(bu.x - pos.x, bu.z - pos.z) < 3.5) a = { text: '🎤 ' + t('auf_die_buehne'), f: () => this.lernen.buehnePanel() };
       }
       if (!a && !this.imAuto) for (const n of this.passanten || []) if (n.frage && n.obj.visible && Math.hypot(n.obj.position.x - pos.x, n.obj.position.z - pos.z) < 2.6) { a = { text: '🙋 ' + t('passant_frage'), f: () => this.passantFrage(n) }; break; }
+      if (!a && this.rakete && !this.imAuto) a = this.rakete.aktion(pos); // Türen und Klingeln haben Vorrang
       if (this.pizzaNah?.()) a = { text: '🍕 ' + t('pizza_abgeben_kurz'), f: () => this.pizzaAbliefern() };
       if (this.geschichte?.aktion) a = this.geschichte.aktion(pos) || a;
     } else if (this.innen) {
       const pkt = this.innen.naechsterPunkt(this.p.x, this.p.z);
-      if (pkt?.artikel) { const ar = pkt.artikel; const hat = (ar.typ === 'auto' && st.autos.some(x => x.id === ar.id)) || (ar.typ === 'kleid' && st.kleiderBesitz.includes(ar.id)); a = { text: hat ? `✅ ${tn(ar.name)}` : (this.innenOrt?.id === 'supermarkt' && ar.typ === 'essen') ? `🧺 ${t('in_den_korb')}: ${tn(ar.name)} · ${geld(ar.preis)}` : `🛒 ${t('kaufen')}: ${tn(ar.name)} · ${geld(ar.preis)}`, f: () => this.kaufen(ar) }; }
+      if (pkt?.artikel) { const ar = pkt.artikel; const hat = (ar.typ === 'rakete' && this.rakete?.besitzt()) || (ar.typ === 'auto' && st.autos.some(x => x.id === ar.id)) || (ar.typ === 'kleid' && st.kleiderBesitz.includes(ar.id)); a = { text: hat ? `✅ ${tn(ar.name)}` : (this.innenOrt?.id === 'supermarkt' && ar.typ === 'essen') ? `🧺 ${t('in_den_korb')}: ${tn(ar.name)} · ${geld(ar.preis)}` : `🛒 ${t('kaufen')}: ${tn(ar.name)} · ${geld(ar.preis)}`, f: () => this.kaufen(ar) }; }
       else if (pkt?.bank) a = { text: '🏦 ' + t('bank_oeffnen'), f: () => bankPanel(st, CFG.bank, () => this.hudAktualisieren()) };
       else if (pkt?.kasse && this.innenOrt?.id === 'supermarkt') a = { text: '💳 ' + t('an_kasse_bezahlen', { x: geld(this.korb.reduce((x, a) => x + a.preis, 0)) }), f: () => this.bezahlen() };
       else if (pkt?.anzeige) a = { text: '📝 ' + t('anzeige_knopf'), f: () => this.anzeigePanel() };
@@ -961,6 +968,7 @@ class Spiel {
     const schritte = Math.max(1, Math.ceil(echt / 0.034)); const dt = echt / schritte; this.zeit += echt;
     if (!document.hidden) { st.spielzeit += echt; if (!st.gefaengnis) st.tageszeit = (st.tageszeit + echt * 12 / ((st.tageszeit >= 6 && st.tageszeit < 18 ? CFG.bewegung.tagMinuten : CFG.bewegung.nachtMinuten) * 60)) % 24; }
     this.eingabe.frame();
+    if (this.rakete?.aktiv) { this.rakete.frame(echt); this.eingabe.endFrame(); return; } // Bauauftrag 6: Start, All, Landung
     const blockiert = panelOffen() || !$('karte').hidden || !!this.film;
     if (blockiert) { this.eingabe.x = this.eingabe.y = 0; }
     // Tastatur-Kürzel
@@ -982,7 +990,7 @@ class Spiel {
       if (!this.imAuto) motorTon(false, 0);
       if (this.wo !== 'welt') { this.kameraUpdate(echt); this.renderer.render(this.innen.scene, this.kamera); e.endFrame(); return; }
       if (this.auto && !this.imAuto) { this.auto.obj.position.set(this.auto.x, 0, this.auto.z); }
-      this.naviUpdate(); this.verkehrsRegeln(echt); this.gesuchtUpdate(echt); this.pizzaUpdate(echt); this.geschichte?.update?.(echt); this.bloecke?.update(echt);
+      this.naviUpdate(); this.verkehrsRegeln(echt); this.gesuchtUpdate(echt); this.pizzaUpdate(echt); this.geschichte?.update?.(echt); this.bloecke?.update(echt); this.ballone?.update(echt);
       if ((this.sichtT = (this.sichtT || 0) + echt) > 0.5) { this.sichtT = 0; const k = this.kamera.position; this.stadt.sicht(k.x, k.z, this.welt.fog.far + 20); }
       $('gesucht-chip').hidden = !this.stand.gesucht;
       // Münzen

@@ -394,6 +394,7 @@ export function tier(art = 'hund', farbe = '#c69c6d') {
 export function artikel(a) {
   const art = a.art, farbe = a.farbe || '#e74c3c'; const g = new THREE.Group();
   switch (art) {
+    case 'weltrakete': { const r = raketenModell(a.farbe); r.scale.setScalar(0.34); g.add(r); break; }
     case 'apfel': S(mat('#d62828'), 0.3, 0.3, 0.3, 0, 0.15, 0, g); C(mat('#5b3a1a'), 0.02, 0.08, 0.02, 0, 0.32, 0, g); break;
     case 'banane': { const b = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 16, Math.PI * 0.8), mat('#f4d03f')); b.position.y = 0.1; b.rotation.z = Math.PI * 1.1; g.add(b); break; }
     case 'milch': B(mat('#ffffff'), 0.16, 0.3, 0.16, 0, 0.15, 0, g); B(mat('#2f80ed'), 0.165, 0.08, 0.165, 0, 0.18, 0, g); K(mat('#fff'), 0.16, 0.08, 0.16, 0, 0.34, 0, g).rotation.y = Math.PI / 4; break;
@@ -478,4 +479,17 @@ export function eigenesHaus(stufe, farbe = '#2f80ed') {
   }
   g.userData.tuer = tuer;
   return g;
+}
+
+// ---------- Bauauftrag 6: echte Weltraum-Rakete (ca. 15 m hoch, Spitze rot, Fenster, 4 Flossen, Düse) ----------
+export function raketenModell(farbe = '#e63946') {
+  const g = new THREE.Group(), weiss = mat('#f4f6fa', { m: 0.55, r: 0.28 }), rot = mat(farbe, { m: 0.4, r: 0.35 }), gold = mat('#f5c542', { m: 0.8, r: 0.25 }), dunkel = mat('#2b2d33', { m: 0.7, r: 0.4 });
+  C(weiss, 3.0, 10, 3.0, 0, 6, 0, g);                       // Rumpf
+  C(weiss, 3.2, 1.6, 3.2, 0, 1.6, 0, g);                     // unterer Ring
+  K(rot, 3.0, 3.8, 3.0, 0, 12.9, 0, g);                      // Spitze
+  C(rot, 3.06, 0.5, 3.06, 0, 9.2, 0, g); C(gold, 3.06, 0.22, 3.06, 0, 3.4, 0, g); // Streifen
+  for (const y of [7.9, 6.2]) { const f = C(mat('#7cc6ff', { m: 0.2, r: 0.05, e: '#3a8fd6', ei: 0.35 }), 0.9, 0.2, 0.9, 0, y, 1.47, g); f.rotation.x = Math.PI / 2; const r = C(gold, 1.1, 0.12, 1.1, 0, y, 1.42, g); r.rotation.x = Math.PI / 2; }
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const f = B(rot, 0.22, 3.2, 1.9, Math.sin(a) * 1.9, 2.0, Math.cos(a) * 1.9, g); f.rotation.y = a; }
+  C(dunkel, 1.9, 1.3, 1.9, 0, 0.6, 0, g).scale.set(1.9, 1.3, 1.9); // Düse
+  g.userData.hoehe = 14.8; return g;
 }

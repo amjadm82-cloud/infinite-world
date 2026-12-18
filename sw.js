@@ -1,7 +1,7 @@
 // Service Worker: speichert das ganze Spiel beim ersten Laden. Danach läuft alles ohne Internet.
 // VERSION wird beim Veröffentlichen von tools/build-precache.mjs eingesetzt. Dadurch ändert sich sw.js bei
 // jeder neuen Spielversion – nur so merken Tablet und Browser, dass es ein Update gibt.
-const VERSION = 'entwicklung';
+const VERSION = '042ccf290150';
 const PREFIX = 'infinite-world-';
 const CACHE = PREFIX + VERSION;
 

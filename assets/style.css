@@ -211,3 +211,30 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; to
 .album-feld.hat { border-style: solid; background: #e3f6d5; opacity: 1; }
 .album-feld small { font-size: 16px; }
 .passant-zeichen { pointer-events: none; }
+/* Bauauftrag 6: Rakete und All */
+body.im-all #oben-rechts, body.im-all #minikarte, body.im-all #rechts-unten, body.im-all #ziel-anzeige, body.im-all #k-raus, body.im-all #k-streiten,
+body.im-all #lern-chip, body.im-all #block-chip, body.im-all #strasse-chip, body.im-all #tempo-chip, body.im-all #job-chip, body.im-all #gesucht-chip, body.im-all #osm-hinweis { display: none !important; }
+#rakete-hud { position: fixed; inset: 0; pointer-events: none; z-index: 11; }
+#rakete-hud > * { pointer-events: auto; }
+#rk-zahl { position: absolute; top: 28%; left: 0; right: 0; text-align: center; font-size: 160px; font-weight: 900; color: #fff; text-shadow: 0 0 30px #ff7a1a, 0 6px 0 #0006; pointer-events: none; }
+#rk-zahl.puls { animation: rkPuls 0.9s ease-out; }
+@keyframes rkPuls { 0% { transform: scale(2.2); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0.9; } }
+#rk-info { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 14px; background: #0b1a3acc; color: #ffe27a; font-weight: 800; font-size: 20px; padding: 8px 14px; border-radius: 18px; pointer-events: none; }
+#rk-blende { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#rk-knoepfe { position: absolute; right: 18px; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+#rk-knoepfe .aktion-knopf { position: static; font-size: 24px; padding: 18px 26px; }
+#rk-schub { min-width: 150px; min-height: 110px; font-size: 30px !important; touch-action: none; user-select: none; -webkit-user-select: none; }
+#rk-schub.an { transform: scale(0.95); filter: brightness(1.25); box-shadow: 0 0 30px #ff7a1a; }
+#rk-landen { background: #e63946; color: #fff; }
+#luft-banner { position: fixed; top: max(64px, calc(env(safe-area-inset-top) + 54px)); left: 50%; transform: translateX(-50%); z-index: 12; display: flex; align-items: center; gap: 10px; background: #1b1b3add; border: 3px solid #ffd23f; border-radius: 22px; padding: 6px 14px; color: #fff; pointer-events: auto; }
+#luft-banner .lb-bild { font-size: 34px; }
+#luft-banner .lb-wort { display: flex; gap: 6px; }
+#luft-banner .lb-wort b { font-size: 32px; min-width: 32px; text-align: center; color: #ffffff55; border-bottom: 3px solid #ffffff55; }
+#luft-banner .lb-wort b.ok { color: #7dff9b; border-color: #7dff9b; }
+#luft-banner .lb-wort b.jetzt { color: #ffd23f; border-color: #ffd23f; animation: rkBlink 1s infinite; }
+@keyframes rkBlink { 50% { opacity: 0.45; } }
+#luft-banner .lb-ohr { font-size: 26px; background: #2f80ed; border: 0; border-radius: 14px; padding: 4px 10px; color: #fff; }
+#luft-banner[hidden], #rk-zahl[hidden], #rk-knoepfe [hidden] { display: none !important; }
+#luft-banner { top: max(150px, calc(env(safe-area-inset-top) + 140px)); pointer-events: none; }
+#luft-banner .lb-ohr { pointer-events: auto; }
+body.im-all #luft-banner { top: max(64px, calc(env(safe-area-inset-top) + 54px)); }

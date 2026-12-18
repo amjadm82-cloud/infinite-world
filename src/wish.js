@@ -28,9 +28,11 @@ export function wunschPanel(stand, cfg, preis, erfuellen) {
       if (/auto|kleid/.test(gewaehlt.typ) && gewaehlt.art !== 'brille' && gewaehlt.art !== 'krone') {
         inhalt.append(el('div', { class: 'h2' }, t('farbe_waehlen')), el('div', { class: 'farb-reihe' }, ...cfg.farben.map(f => el('button', { class: 'farb-knopf' + (farbe === f ? ' aktiv' : ''), style: `background:${f.hex}`, onclick: () => { farbe = f; render(); } }))));
       }
-      inhalt.append(el('div', { class: 'knopf-reihe' }, knopf(t('wunsch_ja', { x: geld(preis) }), () => {
-        if (stand.geld < preis) { SFX.fehler(); sprich('nicht_genug'); render({ ok: false, text: t('nicht_genug', { x: geld(stand.geld) }) }); return; }
-        stand.geld -= preis; stand.wuensche++;
+      // Bauauftrag 6: Sterne aus dem All = Gratis-Wünsche; zweites Portal = unendlich viele Wünsche
+      const gratis = stand.wunschUnendlich || (stand.freiWuensche || 0) > 0;
+      inhalt.append(el('div', { class: 'knopf-reihe' }, knopf(stand.wunschUnendlich ? t('wunsch_unendlich_ja') : gratis ? t('wunsch_gratis_ja', { n: stand.freiWuensche }) : t('wunsch_ja', { x: geld(preis) }), () => {
+        if (!gratis && stand.geld < preis) { SFX.fehler(); sprich('nicht_genug'); render({ ok: false, text: t('nicht_genug', { x: geld(stand.geld) }) }); return; }
+        if (stand.wunschUnendlich) {} else if (gratis) stand.freiWuensche--; else stand.geld -= preis; stand.wuensche++;
         const text = erfuellen(gewaehlt, farbe ? farbe.hex : null);
         SFX.wunsch(); sprich('wunsch_ok'); gewaehlt = null; farbe = null; gesagt = '';
         render({ ok: true, text: t('wunsch_erfuellt', { x: text }) });
