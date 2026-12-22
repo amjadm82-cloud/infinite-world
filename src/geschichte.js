@@ -35,9 +35,14 @@ export class Geschichte {
       this.s = { ...this.s, schritt: 'klopft' }; SFX.tuer(); setTimeout(() => SFX.tuer(), 350); setTimeout(() => SFX.tuer(), 700);
       const bild = el('div', { class: 'tuerkamera' }, el('div', { class: 'tk-rec' }, '● REC 📹'), el('div', { class: 'tk-bild' }, '👮‍♂️🚓👮‍♀️'), el('div', { class: 'tk-text' }, t('g_polizei_da')));
       const inhalt = el('div', {}, bild, el('div', { class: 'info-zeile', style: 'font-size:20px' }, t('g_klopf_frage')),
-        el('div', { class: 'knopf-reihe' }, knopf('🚪 ' + t('g_oeffnen'), () => { schliessePanel(); this.luegeAuf(); }, 'gruen'), knopf('🙈 ' + t('g_nicht_oeffnen'), () => { schliessePanel(); this.umstellt(); }, 'rot')));
+        el('div', { class: 'knopf-reihe' }, knopf('🚪 ' + t('g_oeffnen'), () => { schliessePanel(); this.tuerAuf(); }, 'gruen'), knopf('🙈 ' + t('g_nicht_oeffnen'), () => { schliessePanel(); this.umstellt(); }, 'rot')));
       panel('📹 ' + t('g_tuerkamera'), inhalt); sprich(null, t('g_polizei_da') + ' ' + t('g_klopf_frage'));
     }, 2500);
+  }
+  // Bauauftrag 7: Tür geöffnet → echtes Gespräch mit der Polizei (src/tuer.js). Ehrlich = Verwarnung, sonst manchmal mit auf die Wache.
+  tuerAuf() {
+    this.s = { ...this.s, schritt: 'tuer' }; this.autosUmsHaus(true);
+    setTimeout(() => this.g.tuerGespraech({ grund: 'anzeige', gut: () => { this.autosUmsHaus(false); this.s = { ...this.s, schritt: 'ende', fertig: true }; }, schlecht: () => this.luegeAuf() }), 200);
   }
   // 3) Nicht geöffnet: viele Polizeiautos umstellen das Haus
   umstellt() {

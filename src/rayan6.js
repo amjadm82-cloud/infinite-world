@@ -6,7 +6,8 @@
 // - «Monster» zeigt immer ein lustiges grünes Schleim-Monster (selbst gezeichnet, auch ohne WLAN).
 import { t, getLang } from './i18n.js';
 import { el, knopf, panelOffen, toast, sprechblase } from './ui.js';
-import { sprich } from './sound.js';
+import { sprich, SPRECHEN } from './sound.js';
+import { kiErlauben } from './ki.js';
 import { kannHoeren, MIKRO, ERKENNUNG } from './ki.js';
 import { speichereEinstellungen } from './save.js';
 
@@ -127,10 +128,11 @@ export function rayanEinbauen(Spiel, CFG, E) {
   P.rayanWachStart = function () {
     if (!kannHoeren() || this.wachAus) return;
     MIKRO.wach = { stop: () => this.rayanWachStop(), laeuft: () => !!this.rayanWach };
+    SPRECHEN.vor = () => this.rayanWachStop();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const loop = () => {
       clearTimeout(this.wachTimer); if (this.rayanWach || this.wachAus) return;
-      if (E.rayanRufen === false || MIKRO.belegt || panelOffen() || this.film || this.rakete?.aktiv || document.hidden || this.bau?.aktiv) { this.wachTimer = setTimeout(loop, 1500); return; }
+      if (E.rayanRufen === false || MIKRO.belegt || Date.now() < SPRECHEN.bis || panelOffen() || this.film || this.rakete?.aktiv || document.hidden || this.bau?.aktiv) { this.wachTimer = setTimeout(loop, 1500); return; }
       const r = new SR(), t0 = Date.now(); r.lang = ERKENNUNG[getLang()]; r.continuous = true; r.interimResults = true; this.rayanWach = r;
       r.onresult = e => { const s = [...e.results].map(x => x[0].transcript).join(' '); if (istRayanRuf(s)) { this.rayanWachStop(); this.rayanGerufen(); } };
       r.onerror = e => { if (e?.error === 'not-allowed' || e?.error === 'service-not-allowed') this.wachAus = true; };
@@ -151,11 +153,16 @@ export function rayanEinbauen(Spiel, CFG, E) {
       el('div', { class: 'knopf-reihe' }, knopf('👂 ' + t('an'), () => { E.rayanRufen = true; speichereEinstellungen(E); this.wachAus = false; this.rayanWachJetzt?.(); neu(); }, E.rayanRufen !== false ? 'blau' : ''),
         knopf(t('aus'), () => { E.rayanRufen = false; speichereEinstellungen(E); this.rayanWachStop(); neu(); }, E.rayanRufen === false ? 'blau' : '')));
     const a = 3 + ((Math.random() * 6) | 0), b = 4 + ((Math.random() * 5) | 0);
-    const box = el('div', { class: 'knopf-reihe', hidden: true });
+    const box = el('div', { class: 'knopf-reihe', hidden: true }); let welcher = 'bilder';
     const feld = el('input', { type: 'number', class: 'rayan-feld', id: 'eltern-antwort', inputmode: 'numeric', style: 'max-width:120px' }); feld.addEventListener('keydown', e => e.stopPropagation());
     box.append(el('span', { class: 'info-zeile' }, tx('eltern_frage', { a, b })), feld, knopf('OK', () => {
-      if (Number(feld.value) !== a * b) { toast(tx('falsch')); return; } E.bilderAus = !E.bilderAus; speichereEinstellungen(E); neu(); }, 'blau'));
+      if (Number(feld.value) !== a * b) { toast(tx('falsch')); return; }
+      if (welcher === 'ki') { E.kiErlaubt = !kiAn(); kiErlauben(E.kiErlaubt); } else E.bilderAus = !E.bilderAus; speichereEinstellungen(E); neu(); }, 'blau'));
+    // Bauauftrag 7: Eltern-Schalter für die KI (Text-Fragen und Live-Gespräch über Google)
+    const kiAn = () => !!(E.kiErlaubt ?? CFG.ki?.elternStandard);
+    inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_eltern_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_eltern_info')),
+      el('div', { class: 'knopf-reihe' }, el('span', { class: 'info-zeile', id: 'ki-status' }, kiAn() ? '✅ ' + t('an') : '🚫 ' + t('aus')), knopf(tx('aendern'), () => { welcher = 'ki'; box.hidden = false; feld.focus(); }, '')));
     inhalt.append(el('div', { class: 'h2' }, tx('bilder_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, tx('bilder_info')),
-      el('div', { class: 'knopf-reihe' }, el('span', { class: 'info-zeile', id: 'bilder-status' }, E.bilderAus ? '🚫 ' + t('aus') : '✅ ' + t('an')), knopf(tx('aendern'), () => { box.hidden = false; feld.focus(); }, '')), box);
+      el('div', { class: 'knopf-reihe' }, el('span', { class: 'info-zeile', id: 'bilder-status' }, E.bilderAus ? '🚫 ' + t('aus') : '✅ ' + t('an')), knopf(tx('aendern'), () => { welcher = 'bilder'; box.hidden = false; feld.focus(); }, '')), box);
   };
 }

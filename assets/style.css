@@ -280,3 +280,12 @@ body.im-bau #lern-chip, body.im-bau #block-chip, body.im-bau #strasse-chip, body
 .wb-rezepte { display: grid; gap: 4px; font-size: 18px; }
 .wb-rezept { background: #eef3f9; border-radius: 10px; padding: 6px 10px; }
 #bau-info, #bau-ziel-info { top: max(84px, calc(env(safe-area-inset-top) + 74px)); max-width: 60vw; }
+/* Bauauftrag 7: Stern-Belohnung */
+.stern-belohnung { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: clamp(30px, 6vw, 58px); font-weight: 900; color: #ffe14d; text-shadow: 0 0 18px #ffb300, 0 3px 0 #7a4a00; white-space: nowrap; pointer-events: none; animation: sternPop 2.2s ease-out forwards; z-index: 40; }
+@keyframes sternPop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 70% { transform: translate(-50%, -80%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -140%) scale(.9); opacity: 0; } }
+.aktion-knopf.gruen { background: linear-gradient(#4cd964, #1e9e4a); box-shadow: 0 6px 0 #136b31; }
+.tuer-gespraech .tuer-pol { font-size: 22px; font-weight: 800; min-height: 2.4em; }
+.tuer-gespraech .tuer-du { font-size: 17px; opacity: .75; min-height: 1.4em; }
+.live-knopf { font-size: 22px; padding: 14px 26px; }
+.live-knopf.hoert { background: #e74c3c; box-shadow: 0 4px 0 #922b21; animation: pulsieren 1.2s infinite; }
+@keyframes pulsieren { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }

@@ -1,0 +1,73 @@
+// Bauauftrag 7 (B5–B8): Natürliches Live-Gespräch mit Rayan (Gemini Live) über den Cloudflare-Vermittler.
+// Mikrofon → 16-kHz-Ton → Vermittler (WebSocket) → KI. Antwort kommt als Ton (24 kHz) + Mitschrift zurück.
+// Sicherheit: fester Kinder-Text und Googles Filter im Vermittler; dort UND hier prüft der eigene Wortfilter
+// jede Mitschrift, bevor das Kind etwas hört (kurzer Puffer vor dem Abspielen). Der Schlüssel ist nie im Spiel.
+import { istGesperrt } from './kifilter.js';
+import { mikroNehmen, mikroFrei } from './ki.js';
+import { stopSprechen, SPRECHEN } from './sound.js';
+
+const PUFFER = 0.45;   // Sekunden, die eine Antwort wartet, damit der Filter die Mitschrift vorher prüfen kann
+const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+
+export const liveMoeglich = (cfg) => !!(cfg?.live && cfg.vermittler && window.WebSocket && navigator.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext));
+
+export class LiveGespraech {
+  // ev: { zustand(s), du(text), rayan(text), filter(art), ende(grund) }
+  constructor(cfg, ev = {}) { this.cfg = cfg; this.ev = ev; this.quellen = []; this.spielZeit = 0; this.aus = false; this.rayanText = ''; }
+  wsAdresse(modell, sprache) { return this.cfg.vermittler.replace(/^http/, 'ws').replace(/\/$/, '') + `/live?stufe=${encodeURIComponent(this.cfg.stufe || 'gratis')}&modell=${encodeURIComponent(modell)}&sprache=${sprache}`; }
+  async start(sprache) {
+    if (navigator.onLine === false) throw new Error('offline');
+    this.ev.zustand?.('verbinde');
+    const liste = this.cfg.liveModelle?.[this.cfg.stufe] || this.cfg.liveModelle?.gratis || []; let fehler;
+    for (const m of liste) { try { await this.verbinden(m, sprache); fehler = null; break; } catch (e) { fehler = e; if (this.aus) return; } }
+    if (fehler || !this.ws) throw fehler || new Error('keine KI');
+    this.mikroWeg = true; mikroNehmen(); stopSprechen();
+    const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); try { await this.ctx.resume(); } catch {}
+    this.strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    if (this.aus) { this.stop(); return; }
+    const q = this.ctx.createMediaStreamSource(this.strom), p = this.proz = this.ctx.createScriptProcessor(4096, 1, 1), faktor = this.ctx.sampleRate / 16000;
+    p.onaudioprocess = (e) => {
+      if (this.aus || !this.ws || this.ws.readyState !== 1 || this.spricht()) return; // halb-duplex: nicht senden, während Rayan spricht (kein Echo)
+      const ein = e.inputBuffer.getChannelData(0), n = Math.floor(ein.length / faktor), out = new Int16Array(n);
+      for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, ein[Math.floor(i * faktor)])); out[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+      this.ws.send(JSON.stringify({ ton: b64(out.buffer) }));
+    };
+    q.connect(p); p.connect(this.ctx.destination); // ScriptProcessor gibt Stille aus
+    this.ev.zustand?.('hoert');
+    this.uhr = setTimeout(() => this.stop('zeit'), (this.cfg.maxMinuten || 5) * 60000);
+  }
+  verbinden(modell, sprache) {
+    return new Promise((res, rej) => {
+      const ws = new WebSocket(this.wsAdresse(modell, sprache)); let bereit = false;
+      const t = setTimeout(() => { if (!bereit) { try { ws.close(); } catch {} rej(new Error('zeit')); } }, 9000);
+      ws.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch { return; } if (d.bereit && !bereit) { bereit = true; clearTimeout(t); this.ws = ws; res(); return; } if (bereit) this.nachricht(d); };
+      ws.onerror = () => { if (!bereit) { clearTimeout(t); rej(new Error('ws')); } };
+      ws.onclose = () => { clearTimeout(t); if (!bereit) rej(new Error('zu')); else if (!this.aus) this.stop('ki'); };
+    });
+  }
+  nachricht(d) {
+    if (d.du) { this.duText = (this.duText || '') + d.du; this.ev.du?.(this.duText); if (istGesperrt(this.duText)) this.sperren('kind'); }
+    if (d.filter) this.sperren(d.filter);
+    if (d.rayan && !this.gesperrt) { this.rayanText += d.rayan; if (istGesperrt(this.rayanText)) this.sperren('ki'); else this.ev.rayan?.(this.rayanText); }
+    if (d.ton && !this.gesperrt) this.abspielen(d.ton, d.rate || 24000);
+    if (d.unterbrochen) this.leise();
+    if (d.fertig) { this.rayanText = ''; this.duText = ''; this.gesperrt = false; this.ev.zustand?.('hoert'); }
+    if (d.ende) this.stop(d.ende);
+  }
+  sperren(art) { if (this.gesperrt) return; this.gesperrt = true; this.leise(); this.ev.filter?.(art); }
+  abspielen(daten, rate) {
+    if (!this.ctx) return; const bin = atob(daten), n = bin.length >> 1, buf = this.ctx.createBuffer(1, n, rate), k = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 0x8000) v -= 0x10000; k[i] = v / 0x8000; }
+    const q = this.ctx.createBufferSource(); q.buffer = buf; q.connect(this.ctx.destination);
+    const jetzt = this.ctx.currentTime; if (this.spielZeit < jetzt) this.spielZeit = jetzt + PUFFER; // neue Antwort: kurz puffern, Filter prüft die Mitschrift
+    q.start(this.spielZeit); this.spielZeit += buf.duration; this.quellen.push(q); q.onended = () => { this.quellen = this.quellen.filter(x => x !== q); };
+    SPRECHEN.bis = Date.now() + (this.spielZeit - jetzt) * 1000 + 700; this.ev.zustand?.('spricht');
+  }
+  spricht() { return this.ctx && this.ctx.currentTime < this.spielZeit + 0.3; }
+  leise() { for (const q of this.quellen) { try { q.stop(); } catch {} } this.quellen = []; if (this.ctx) this.spielZeit = this.ctx.currentTime; }
+  stop(grund) {
+    if (this.aus) return; this.aus = true; clearTimeout(this.uhr); this.leise();
+    try { this.ws?.close(); } catch {} try { this.proz?.disconnect(); } catch {} try { this.strom?.getTracks().forEach(t => t.stop()); } catch {} try { this.ctx?.close(); } catch {}
+    if (this.mikroWeg) mikroFrei(); this.ev.ende?.(grund || 'fertig');
+  }
+}

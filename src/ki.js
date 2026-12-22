@@ -3,6 +3,7 @@
 // Der Schlüssel bleibt nur auf diesem Gerät (localStorage) und steht nie in der Webseite.
 import { getLang } from './i18n.js';
 import { spielePCM } from './sound.js';
+import { istGesperrt } from './kifilter.js';
 
 const KEY = 'iw-ki-schluessel', HOST = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const SPRACHE = { de: 'Deutsch (Schweizer Schreibweise, kein ß)', en: 'English', ar: 'العربية (Arabisch, einfaches Hocharabisch für Kinder)' };
@@ -14,7 +15,9 @@ export function kiEinrichten(c, orte) { if (c) cfg = { ...cfg, ...c }; orteText 
 export const kiGeraeteSchluessel = (neu) => { try { if (neu !== undefined) { neu ? localStorage.setItem(KEY, neu.trim()) : localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 export const kiSchluessel = () => kiGeraeteSchluessel();
 export const kiVermittler = () => (cfg.vermittler || '').replace(/\/$/, '');
-export const kiBereit = () => !!(kiVermittler() || kiSchluessel()) && navigator.onLine !== false;
+// Bauauftrag 7: Eltern-Schalter – die KI antwortet nur, wenn ein Elternteil sie in den Einstellungen erlaubt hat
+let erlaubt = true; export const kiErlauben = (v) => { erlaubt = !!v; }; export const kiErlaubt = () => erlaubt;
+export const kiBereit = () => erlaubt && !!(kiVermittler() || kiSchluessel()) && navigator.onLine !== false;
 export const kannHoeren = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 export { ERKENNUNG };
 // Bauauftrag 6: Das Mikrofon teilen. «Rayan rufen» hört im Hintergrund; wer sonst hört, nimmt es kurz weg.
@@ -51,6 +54,8 @@ Wenn das Kind zu einem dieser Orte gehen oder fahren will, schreibe ganz am Ende
   const j = await rufe(cfg.modelle, { systemInstruction: { parts: [{ text: system }] }, contents: verlauf, generationConfig: { temperature: 0.7, maxOutputTokens: 300 } });
   let text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
   if (!text) throw new Error('leer');
+  // eigener Kinder-Filter: Frage oder Antwort mit gesperrtem Thema → feste, freundliche Antwort
+  if (istGesperrt(frage) || istGesperrt(text)) { verlauf.pop(); const e = new Error('filter'); e.filter = true; throw e; }
   verlauf.push({ role: 'model', parts: [{ text }] });
   const m = text.match(/\[ZIEL:([a-z_0-9]+)\]/i); text = text.replace(/\[ZIEL:[^\]]*\]/gi, '').trim();
   return { text, ziel: m ? m[1] : null };

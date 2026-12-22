@@ -83,6 +83,14 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 - **Bau-Modus** (`src/bauwelt.js`, ⋯-Knopf): Blockwelt, Bäume fällen, Werkbank, Schild, Eimer (Wasser, Spass-Lava), Inventar 27 Plätze, 30 Herzen (leer = ein Wunsch weg, kein Sterben). Rotes Portal (Schleim + Wassereimer + Bonbon) → Wunderladen «1000 Wünsche». Regenbogen-Portal (Kern: Spass-Lava + Wasser + Regenbogen; Rahmen: Holz + Spass-Lava + Goldblock + Diamant) → 10 Ziele mit Wasserbällen treffen → unendlich Wünsche.
 - Tests: `tests/bauauftrag6.cjs`, `6b`, `6c`, `6d`.
 
+## Bauauftrag 7 (22.12.2026) – `BAUAUFTRAG-7.md`
+- **Polizei spricht wieder** (`src/sound.js` `SPRECHEN`): Während das Spiel spricht, macht «Rayan rufen» das Mikrofon kurz zu (auf iPad/iPhone war die Stimme sonst stumm). Die Polizei sagt «Du hast Regel Nummer 3 gebrochen …». Auf «Ihr habt den Falschen» antwortet sie laut: manchmal «Lauf nach Hause, bevor die Polizei dich fängt!», manchmal nicht (`falscherGlaubt` in `config/regeln.json`, Standard 0.6).
+- **Sterne im All**: jeder Stern = +1 Wunsch und +100 Münzen, grosse leuchtende Anzeige, mehr Funken. Sterne in der Nähe fliegen zur Rakete.
+- **Aussteigen im All**: grüner Knopf «Aussteigen»: Weltraum-Plattform mit Geländer (man kann nicht wegfliegen), Mondsprünge, Fernrohr, Fahne, Satellit und Erde erklären sich; «Einsteigen» und «Landen» gehen immer.
+- **Polizei an der Haustür** (`src/tuer.js`): Nach «Tür öffnen» kommt ein echtes Gespräch (Mikrofon, Schreiben oder Knöpfe): ehrlich = Verwarnung; «war ich nicht» = manchmal glaubt sie es, sonst mit auf die Wache.
+- **Live-Gespräch mit Rayan** (`src/live.js`, `config/ki.json`, `tools/rayan-vermittler/`): Knopf «Mit Rayan reden» – natürliches Gespräch über Gemini Live, nur über den Vermittler (Schlüssel nie im Spiel). Fester Kinder-Text, strengste Filter, eigener Wortfilter (`src/kifilter.js`) im Vermittler und im Spiel. **Eltern-Schalter** in den Einstellungen (Rechenfrage; Standard aus). `stufe`: `gratis` zum Testen, `bezahlt` für den Store. Ohne Internet: freundlicher Hinweis + feste Sätze.
+- Tests: `tests/bauauftrag7a.cjs` (A), `tests/bauauftrag7b.cjs` (B), `node tests/vermittler.mjs` (Vermittler).
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw

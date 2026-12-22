@@ -229,8 +229,10 @@ export function regelnEinbauen(Spiel, CFG) {
     const st = this.stand;
     if (st.gefaengnis && !st.gefaengnis.geflohen) {
       if (this.geschichte?.s?.schritt === 'gefaengnis') { schliessePanel(); this.geschichte.falscherMann(); return true; }
+      // Bauauftrag 7: Die Polizei antwortet laut – manchmal glaubt sie es, manchmal nicht
       schliessePanel(); sag(`🗣️ «${t('g_falscher_satz')}»`, 4000);
-      setTimeout(() => this.freilassen('👮 ' + t('polizist_glaubt_frei')), 2500); return true;
+      const glaubt = Math.random() < (R().falscherGlaubt ?? 0.6); this.falscherAntwort = glaubt;
+      setTimeout(() => { if (glaubt) this.freilassen('👮 ' + t('pol_glaubt_falsch')); else sag('👮 ' + t('pol_glaubt_nicht_falsch'), 6000); }, 3200); return true;
     }
     const p = this.gefangenerPartner(); if (p && this.wo === 'innen' && this.innenOrt?.id === 'polizei') { schliessePanel(); this.partnerBefreien(p, 'satz'); return true; }
     return false;

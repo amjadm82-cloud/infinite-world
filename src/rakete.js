@@ -7,7 +7,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { t, geld } from './i18n.js';
 import { $, el, schliessePanel, panelOffen, toast, sprechblase } from './ui.js';
 import { SFX, sprich } from './sound.js';
-import { raketenModell } from './models.js';
+import { raketenModell, figur } from './models.js';
 import { LuftWort } from './luftwort.js';
 
 const hash = (i, j, k) => { let h = (i * 374761393 + j * 668265263 + k * 1274126177) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -80,17 +80,19 @@ export class Rakete {
         el('div', { id: 'rk-zahl', hidden: true }),
         el('div', { id: 'rk-info' }),
         el('div', { id: 'rk-blende' }),
-        el('div', { id: 'rk-knoepfe' }, el('button', { class: 'aktion-knopf rot', id: 'rk-landen', hidden: true }, '🛬 ' + t('rakete_landen')), el('button', { class: 'aktion-knopf gelb', id: 'rk-schub', hidden: true }, '🔥 ' + t('rakete_schub'))));
+        el('div', { id: 'rk-knoepfe' }, el('button', { class: 'aktion-knopf rot', id: 'rk-landen', hidden: true }, '🛬 ' + t('rakete_landen')), el('button', { class: 'aktion-knopf gelb', id: 'rk-schub', hidden: true }, '🔥 ' + t('rakete_schub')), el('button', { class: 'aktion-knopf gruen', id: 'rk-aus', hidden: true }, '🧑‍🚀 ' + t('rakete_aussteigen'))));
       $('hud').append(h);
       const s = $('rk-schub'); const an = e => { e.preventDefault(); e.stopPropagation(); this.schub = true; s.classList.add('an'); }, aus = () => { this.schub = false; s.classList.remove('an'); };
       s.addEventListener('pointerdown', an); s.addEventListener('pointerup', aus); s.addEventListener('pointercancel', aus); s.addEventListener('pointerleave', aus);
       $('rk-landen').addEventListener('click', () => { SFX.klick(); this.landen(); });
+      $('rk-aus').addEventListener('click', () => { SFX.klick(); this.phase === 'aussen' ? this.wiederEinsteigen() : this.aussteigen(); });
+      $('rk-aus').addEventListener('pointerdown', e => e.stopPropagation());
     }
   }
   info() {
     const e = $('rk-info'); if (!e) return; const st = this.g.stand;
     const hoehe = this.phase === 'all' ? Math.round(this.R.startHoehe + this.pos.length() * 10) : Math.round(this.hoehe || 0);
-    e.textContent = `⭐ ${st.freiWuensche || 0} ${t('rakete_gratis_wuensche')} · 🚀 ${geld(hoehe)} m`;
+    e.textContent = `⭐ ${st.freiWuensche || 0} ${t('rakete_gratis_wuensche')} · 🪙 ${geld(st.geld)} · 🚀 ${geld(hoehe)} m`;
   }
   // ---------- Start ----------
   einsteigen() {
@@ -113,6 +115,7 @@ export class Rakete {
     const g = this.g; this.t += dt;
     if (this.phase === 'countdown' || this.phase === 'start' || this.phase === 'landung') this.startFrame(dt);
     else if (this.phase === 'all') this.allFrame(dt);
+    else if (this.phase === 'aussen') this.aussenFrame(dt);
     if ((this.infoT = (this.infoT || 0) + dt) > 0.25) { this.infoT = 0; this.info(); g.hudAktualisieren(); }
   }
   startFrame(dt) {
@@ -197,7 +200,7 @@ export class Rakete {
     for (const r of this.rauch) r.s.visible = false;
     this.pos.set(0, 0, 0); this.q.identity(); this.tempo = this.R.tempo; this.kamPos = null;
     this.sterneListe.forEach((m, i) => this.sternSetzen(m, i < 4));
-    $('rk-landen').hidden = false; $('rk-schub').hidden = false;
+    $('rk-landen').hidden = false; $('rk-schub').hidden = false; $('rk-aus').hidden = false; $('rk-aus').textContent = '🧑‍🚀 ' + t('rakete_aussteigen');
     g.welt.fog.near = 140; g.welt.fog.far = g.schoen ? 580 : 380; g.stadt.sicht(g.p.x, g.p.z, g.welt.fog.far + 20); // Stadt wieder normal
     sprechblase('🌌 ' + t('rakete_im_all'), 6000); sprich(null, t('rakete_im_all'));
     this.wortSpaeter(5000);
@@ -236,8 +239,8 @@ export class Rakete {
     // Sterne einsammeln: jeder Stern = ein Gratis-Wunsch. Nahe Sterne werden sanft angezogen.
     for (const m of this.sterneListe) {
       m.rotation.y += dt * 2; const d = m.position.distanceTo(this.pos);
-      if (d < 60) m.position.lerp(this.pos, Math.min(1, dt * 2.2));
-      if (d < 12) { this.sternGefangen(m); continue; }
+      if (d < 95) m.position.lerp(this.pos, Math.min(1, dt * 2.6));
+      if (d < 18) { this.sternGefangen(m); continue; }
       const hinten = m.position.clone().sub(this.pos).dot(v) < -60; if (hinten || d > 1100) this.sternSetzen(m);
     }
     this.wort.update(dt, this.pos, 14);
@@ -250,13 +253,83 @@ export class Rakete {
   }
   sternGefangen(m) {
     const st = this.g.stand; st.freiWuensche = (st.freiWuensche || 0) + 1; st.sterneGesamt = (st.sterneGesamt || 0) + 1;
-    SFX.wunsch(); toast('⭐ ' + t('rakete_stern', { n: st.freiWuensche }), 2200); this.wort.funkenBei(m.position.clone(), 30, this.all);
+    // Bauauftrag 7: deutlich sichtbare Belohnung – Wunsch UND Geld, grosse Anzeige, Funken
+    const gld = this.R.sternGeld ?? 100; st.geld += gld; this.g.hudAktualisieren?.();
+    SFX.wunsch(); SFX.muenze?.(); toast('⭐ ' + t('rakete_stern', { n: st.freiWuensche }), 2200); this.wort.funkenBei(m.position.clone(), 60, this.all);
+    this.belohnung(`⭐ +1 ${t('wunsch')}   🪙 +${geld(gld)}`); this.sterneGefangen = (this.sterneGefangen || 0) + 1;
     if (st.sterneGesamt === 1) { sprechblase('⭐ ' + t('rakete_stern_erklaerung'), 5000); sprich(null, t('rakete_stern_erklaerung')); }
     this.sternSetzen(m); this.g.speichern(); this.info();
   }
+  // ---------- Bauauftrag 7: Im All aussteigen ----------
+  // Die Rakete parkt an einer Weltraum-Plattform. Man läuft mit Mondschuhen herum (leichte Schwerkraft, kann nicht wegfliegen)
+  // und schaut sich Dinge an: Fernrohr, Fahne, Satellit, Erde und Mond. «Einsteigen» bringt einen zurück in die Rakete.
+  deckBauen() {
+    if (this.deck) return; const d = this.deck = new THREE.Group(), m = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.4, ...o });
+    const R0 = this.deckR = 16;
+    const boden = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0 - 1, 0.8, 48), m('#9aa5b5')); boden.position.y = -0.4; d.add(boden);
+    for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(R0 - 2.5 - i * 2.2, 0.06, 6, 48), m('#4fc3f7', { emissive: '#1e88e5', emissiveIntensity: 0.8 })); r.rotation.x = Math.PI / 2; r.position.y = 0.02; d.add(r); }
+    const gel = new THREE.Mesh(new THREE.TorusGeometry(R0 - 0.3, 0.08, 6, 64), m('#ffd23f')); gel.rotation.x = Math.PI / 2; gel.position.y = 1.1; d.add(gel);
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), m('#ffd23f')); st.position.set(Math.cos(a) * (R0 - 0.3), 0.55, Math.sin(a) * (R0 - 0.3)); d.add(st); }
+    // Fernrohr
+    const fern = new THREE.Group(); const rohr = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.2, 16), m('#e8eef5')); rohr.rotation.z = 1.0; rohr.position.y = 1.7; fern.add(rohr);
+    for (const a of [0, 2.1, 4.2]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 6), m('#333')); b.position.set(Math.cos(a) * 0.35, 0.75, Math.sin(a) * 0.35); b.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); fern.add(b); }
+    fern.position.set(7, 0, -4); d.add(fern);
+    // Fahne mit Stern
+    const stange = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3, 8), m('#ddd')); stange.position.set(-7, 1.5, 3); d.add(stange);
+    const c = document.createElement('canvas'); c.width = 128; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#2f80ed'; x.fillRect(0, 0, 128, 80); x.font = '56px sans-serif'; x.textAlign = 'center'; x.fillText('⭐', 64, 60);
+    const fahne = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide })); fahne.position.set(-6.2, 2.5, 3); d.add(fahne); this.fahne = fahne;
+    // Satellit dreht sich langsam über der Plattform
+    const sat = new THREE.Group(); sat.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.6), m('#d4af37', { metalness: 0.8 })));
+    for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(3, 0.05, 1.2), m('#1a3d8f', { emissive: '#0d2a6b', emissiveIntensity: 0.4 })); p.position.x = sx * 2.2; sat.add(p); }
+    sat.position.set(0, 9, -6); d.add(sat); this.satellit = sat;
+    this.dinge = [{ id: 'fernrohr', pos: fern.position, txt: 'rk_ding_fernrohr' }, { id: 'fahne', pos: new THREE.Vector3(-7, 0, 3), txt: 'rk_ding_fahne' }, { id: 'satellit', pos: new THREE.Vector3(0, 0, -6), txt: 'rk_ding_satellit' }, { id: 'erde', pos: new THREE.Vector3(0, 0, R0 - 2), txt: 'rk_ding_erde' }];
+    // Astronaut: Spielerfigur mit weissem Anzug und Glashelm
+    const sp = this.g.sp; const f = this.astro = figur({ shirt: '#f2f4f7', hose: '#e3e7ee', haare: sp.haare, haut: sp.haut, tee: '#f2f4f7' });
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 14), new THREE.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.3 })); helm.position.y = 1.62; f.group.add(helm);
+    const rucks = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.6, 0.25), m('#e3e7ee')); rucks.position.set(0, 1.25, -0.25); f.group.add(rucks);
+    d.add(f.group); this.all.add(d);
+  }
+  aussteigen() {
+    if (this.phase !== 'all') return; this.deckBauen(); const g = this.g;
+    // Plattform vor die Rakete legen, waagrecht; die Rakete parkt aufrecht am Rand
+    const v = this.vorne(); this.deck.position.copy(this.pos).addScaledVector(v, 30); this.deck.position.y -= 6; this.deck.rotation.set(0, 0, 0);
+    this.rakete.position.copy(this.deck.position).add(new THREE.Vector3(-this.deckR - 6, 7, 0)); this.rakete.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)); this.allFeuer.visible = false;
+    this.phase = 'aussen'; this.astroP = { x: -this.deckR + 3, y: 0, z: 0, vy: 0 }; this.astroYaw = Math.PI / 2; this.kamPos = null; this.gesehen = new Set(); this.tempo = 0;
+    $('rk-schub').hidden = true; $('rk-aus').textContent = '🚀 ' + t('rakete_einsteigen_wieder'); const sb = $('rk-springen'); if (sb) sb.hidden = false;
+    sprechblase('🧑‍🚀 ' + t('rakete_draussen'), 5000); sprich(null, t('rakete_draussen'));
+    if (!$('rk-springen')) { const b = el('button', { class: 'aktion-knopf gelb', id: 'rk-springen' }, '⬆️'); $('rk-knoepfe').append(b); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.astroSprung = true; }); }
+    else $('rk-springen').hidden = false;
+  }
+  wiederEinsteigen() {
+    if (this.phase !== 'aussen') return; const v = this.vorne();
+    this.pos.copy(this.rakete.position); this.q.setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)); this.allFeuer.visible = true; this.kamPos = null; this.tempo = 10;
+    this.phase = 'all'; $('rk-schub').hidden = false; $('rk-aus').textContent = '🧑‍🚀 ' + t('rakete_aussteigen'); const sb = $('rk-springen'); if (sb) sb.hidden = true; SFX.tuer?.();
+  }
+  aussenFrame(dt) {
+    const g = this.g, e = g.eingabe, k = g.kamera, blockiert = panelOffen(), a = this.astroP, R0 = this.deckR;
+    this.astroYaw -= e.kamDx * 0.006; this.kamNeig = Math.max(-0.1, Math.min(1.1, (this.kamNeig ?? 0.35) + e.kamDy * 0.004));
+    const jx = blockiert ? 0 : e.x, jy = blockiert ? 0 : e.y, fx = Math.sin(this.astroYaw), fz = Math.cos(this.astroYaw);
+    const vx = (fx * jy - fz * jx) * 3.2, vz = (fz * jy + fx * jx) * 3.2;
+    a.x += vx * dt; a.z += vz * dt; const r = Math.hypot(a.x, a.z); if (r > R0 - 0.9) { a.x *= (R0 - 0.9) / r; a.z *= (R0 - 0.9) / r; } // Geländer: man kann nicht wegfliegen
+    if ((this.astroSprung || e.tasten.has('Space')) && a.y <= 0.001) a.vy = 4.2; this.astroSprung = false;
+    a.vy -= 2.2 * dt; a.y = Math.max(0, a.y + a.vy * dt); if (a.y === 0) a.vy = Math.max(0, a.vy); // Mondschwerkraft: hohe, langsame Sprünge
+    const f = this.astro; f.group.position.set(a.x, a.y, a.z); const lauf = Math.hypot(vx, vz) > 0.1; if (lauf) f.group.rotation.y = Math.atan2(vx, vz); f.update(dt, lauf ? 2.2 : 0, a.y > 0.05);
+    this.satellit.rotation.y += dt * 0.4; this.satellit.position.y = 9 + Math.sin(this.t * 0.8) * 0.5; this.fahne.rotation.y = Math.sin(this.t * 1.3) * 0.15;
+    // Dinge ansehen: nah heran → Erklärung (einmal pro Ding)
+    for (const d of this.dinge) { if (this.gesehen.has(d.id)) continue; if (Math.hypot(d.pos.x - a.x, d.pos.z - a.z) < 3.2) { this.gesehen.add(d.id); const tx = t(d.txt); sprechblase('🔭 ' + tx, 6000); sprich(null, tx); } }
+    // Kamera hinter dem Astronauten
+    const wp = this.deck.localToWorld(new THREE.Vector3(a.x, a.y + 1.4, a.z)), hinten = new THREE.Vector3(-fx * Math.cos(this.kamNeig), Math.sin(this.kamNeig), -fz * Math.cos(this.kamNeig));
+    const kz = wp.clone().addScaledVector(hinten, 7); if (!this.kamPos) this.kamPos = kz.clone(); this.kamPos.lerp(kz, Math.min(1, dt * 5));
+    k.up.set(0, 1, 0); k.position.copy(this.kamPos); k.lookAt(wp.x + fx * 2, wp.y - 0.3, wp.z + fz * 2); this.himmelSterne.position.copy(k.position);
+    g.renderer.render(this.all, k);
+  }
+  belohnung(text) {
+    const b = el('div', { class: 'stern-belohnung' }, text); $('hud').append(b); setTimeout(() => b.remove(), 2300);
+  }
   // ---------- Landen: zurück neben das eigene Haus ----------
   landen() {
-    if (!this.aktiv || this.phase === 'landung' || this.phase === 'countdown') return; const g = this.g;
+    if (this.phase === 'aussen') this.wiederEinsteigen();
+    if (!this.aktiv || this.phase === 'landung' || this.phase === 'countdown') return; const g = this.g; const ab = $('rk-aus'); if (ab) ab.hidden = true;
     clearTimeout(this.wortT); if (this.wort.aktiv) { if (panelOffen()) schliessePanel(); this.wort.weg(); }
     $('rk-landen').hidden = true; $('rk-schub').hidden = true; this.schub = false;
     g.kamera.up.set(0, 1, 0); this.modell.visible = true; this.phase = 'landung'; this.t = 0; this.hoehe = 260;

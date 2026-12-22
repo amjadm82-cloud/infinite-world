@@ -65,7 +65,9 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   ok('Zelle: «Hinausschleichen» und «Ihr habt den Falschen» sofort möglich', await G(() => document.getElementById('panel-inhalt').textContent.length > 0 && document.querySelectorAll('#panel-inhalt button').length >= 3));
   ok('Roter Streit-Knopf ✕ im Gefängnis sichtbar', await G(() => !document.getElementById('k-streiten').hidden));
   await zu();
-  await G(() => window.__iw.falscherSatz('Ihr habt den Falschen!')); await warte(3500);
+  // Bauauftrag 7: Die Polizei glaubt es nur manchmal – hier der Fall «glaubt es»
+  await G(() => { const r = Math.random; Math.random = () => 0.1; window.__iw.falscherSatz('Ihr habt den Falschen!'); Math.random = r; });
+  for (let i = 0; i < 25 && (await G(() => !!window.__iw.stand.gefaengnis)); i++) await warte(400);
   ok('«Ihr habt den Falschen» befreit (selbst gesagt)', await G(() => !window.__iw.stand.gefaengnis && document.getElementById('gefaengnis-chip').hidden));
   // Adam sagt den Satz → Ryan wird frei (über das Netz)
   await G(() => { const g = window.__iw; g.raus(); }); await warte(500);

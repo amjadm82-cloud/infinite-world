@@ -4,7 +4,9 @@ import { T, t, tn, geld, setLang, getLang, defaultLang } from './i18n.js';
 import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf, setzeKnopf } from './ui.js';
 import { Strassen } from './strassen.js';
 import { Ampeln, Polizei } from './polizei.js';
-import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiBereit, kiVermittler, kannHoeren, kiFrage, kiSprich, hoere } from './ki.js';
+import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiBereit, kiVermittler, kannHoeren, kiFrage, kiSprich, hoere, kiErlauben } from './ki.js';
+import { LiveGespraech, liveMoeglich } from './live.js';
+import { istGesperrt } from './kifilter.js';
 import { ladeStand, speichereStand, loescheStand, ladeEinstellungen, speichereEinstellungen, letzterSpieler } from './save.js';
 import { Stadt, FREI } from './city.js';
 import { figur, auto as autoModell, tier, mat, autoMasse, HUNDE_RASSEN } from './models.js';
@@ -18,6 +20,7 @@ import { SFX, sprich, entsperren, tonAn, motorTon, setzeRayan, sirene } from './
 import { schildTextur, himmelSterne } from './textures.js';
 import { regelnEinbauen } from './regeln.js';
 import { rayanEinbauen } from './rayan6.js';
+import { tuerEinbauen } from './tuer.js';
 import { BauWelt } from './bauwelt.js';
 import { pizzaEinbauen } from './pizza.js';
 import './texte2.js';
@@ -33,6 +36,7 @@ import { Rakete } from './rakete.js';
 import { Leben } from './leben.js';
 import { StadtBallone } from './luftwort.js';
 import './texte6.js';
+import './texte7.js';
 
 const ladeJSON = async (u, opt = false) => { try { const r = await fetch(u); if (!r.ok) throw new Error(u); return await r.json(); } catch (e) { if (opt) return null; throw e; } };
 const fortschritt = (p, text) => { $('ladebalken-fuell').style.width = Math.round(p * 100) + '%'; if (text) $('laden-text').textContent = text; };
@@ -57,11 +61,12 @@ const CFG = {};
 async function laden() {
   fortschritt(0.05, t('laden'));
   [CFG.spieler, CFG.bank, CFG.laeden, CFG.rayan, CFG.wuensche, CFG.polizei] = await Promise.all(['spieler', 'bank', 'laeden', 'rayan', 'wuensche', 'polizei'].map(n => ladeJSON(`config/${n}.json`)));
-  [CFG.regeln, CFG.jobs, CFG.lernBelohnung, CFG.bewegung, CFG.streit] = await Promise.all(['regeln', 'jobs', 'lernen-belohnung', 'bewegung', 'streit'].map(n => ladeJSON(`config/${n}.json`, true)));
+  [CFG.regeln, CFG.jobs, CFG.lernBelohnung, CFG.bewegung, CFG.streit, CFG.ki] = await Promise.all(['regeln', 'jobs', 'lernen-belohnung', 'bewegung', 'streit', 'ki'].map(n => ladeJSON(`config/${n}.json`, true)));
   CFG.bewegung = Object.assign({ laufen: 10, laufenInnen: 5, sprungHoehe: 5, autoBeschleunigung: 14, tagMinuten: 2, nachtMinuten: 2, nachtHelligkeit: 0.45 }, CFG.bewegung || {});
   setzeLernAudio(await ladeJSON('audio/lernen/index.json', true));
   CFG.audio = await ladeJSON('audio/index.json', true);
   kiEinrichten(CFG.rayan.ki, []);
+  kiErlauben(E.kiErlaubt ?? CFG.ki?.elternStandard ?? false);
   setzeRayan(CFG.audio, CFG.rayan.saetze);
   fortschritt(0.2);
   const wahl = await ladeJSON('config/stadt.json', true) || {};
@@ -626,6 +631,8 @@ class Spiel {
     const frage = async (text) => {
       if (!text || laeuft) return; if (this.falscherSatz?.(text)) return;
       if (this.rayanBild?.(text, antwort(), inhalt.querySelector('#rayan-bilder'))) { inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text; return; }
+      inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text;
+      if (istGesperrt(text)) { const m = t('ki_filter'); antwort().textContent = m; sprich(null, m); return; } // gar nicht erst an die KI schicken
       laeuft = true; antwort().textContent = '🤔 ' + t('rayan_denkt'); inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + text;
       try {
         if (!kiBereit()) throw new Error('aus');
@@ -633,8 +640,9 @@ class Spiel {
         const ok = await kiSprich(a.text); if (!ok) sprich(null, a.text);
         if (a.ziel && this.ortFuerGps().some(o => o.id === a.ziel)) { if (this.wo === 'welt') { this.navigiere(a.ziel); sprechblase(a.text, 8000); setTimeout(() => schliessePanel(), 2500); } }
       } catch (e) {
+        if (e?.filter || istGesperrt(text)) { const m = t('ki_filter'); antwort().textContent = m; sprich(null, m); laeuft = false; return; }
         // KI nicht erreichbar: Rayan sagt es freundlich und antwortet mit dem passenden festen Satz
-        const f = this.festeFrage(text), vorne = t('ki_offline');
+        const f = this.festeFrage(text), vorne = navigator.onLine === false ? t('ki_offline') : (E.kiErlaubt ?? CFG.ki?.elternStandard) === false ? t('ki_eltern_aus') : t('ki_offline');
         if (f) { const s = CFG.rayan.saetze[f.antwort]; const tx = s[getLang()] || s.de; antwort().textContent = vorne + ' ' + tx; sprich(null, vorne + ' ' + tx);
           if (f.ziel && this.wo === 'welt') { this.navigiere(f.ziel); sprechblase(tx, 7000); setTimeout(() => schliessePanel(), 3500); } }
         else { const m = t('ki_offline_nix'); antwort().textContent = m; sprich(null, m); }
@@ -650,10 +658,34 @@ class Spiel {
     feld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { frage(feld.value.trim()); feld.value = ''; } });
     const hallo = CFG.rayan.saetze.hallo[getLang()];
     inhalt.append(el('div', { class: 'rayan-kopf' }, el('div', { class: 'rayan-gesicht' }), el('div', {}, el('div', { class: 'info-zeile', id: 'rayan-du', style: 'opacity:.7;font-size:16px' }), el('div', { class: 'info-zeile', id: 'rayan-antwort' }, hallo))), el('div', { class: 'rayan-bilder', id: 'rayan-bilder' }));
+    if (CFG.ki?.live) inhalt.append(this.liveKnopf(inhalt));
     inhalt.append(el('div', { class: 'knopf-reihe' }, ...(kannHoeren() ? [mic] : []), feld, knopf('➤ ' + t('senden'), () => { frage(feld.value.trim()); feld.value = ''; }, 'blau')));
     if (CFG.regeln) inhalt.append(el('div', { class: 'knopf-reihe' }, knopf('📜 ' + t('regeln_titel'), () => this.regelnPanel(), 'blau'), ...(this.lernen ? [knopf('📚 ' + t('lernen_titel'), () => this.lernen.panel(), 'gruen')] : [])));
     inhalt.append(el('div', { class: 'knopf-reihe' }, ...CFG.rayan.fragen.map(f => knopf((f.ziel ? '🧭 ' : '💬 ') + (f.frage[getLang()] || f.frage.de), () => zeige(f.antwort, f.ziel), f.ziel ? 'gruen' : ''))));
-    panel(t('fragen'), inhalt); sprich('hallo');
+    panel(t('fragen'), inhalt, () => this.live?.stop('zu')); sprich('hallo');
+  }
+  // Bauauftrag 7: «Mit Rayan reden» – natürliches Live-Gespräch (nur mit Internet und Eltern-Erlaubnis)
+  liveKnopf(inhalt) {
+    const antwort = () => inhalt.querySelector('#rayan-antwort'), du = () => inhalt.querySelector('#rayan-du');
+    const b = knopf('🎙️ ' + t('live_reden'), async () => {
+      if (this.live) { this.live.stop('fertig'); return; }
+      const sag = (m) => { antwort().textContent = m; sprich(null, m); };
+      if (navigator.onLine === false) return sag(t('live_offline'));
+      if (!(E.kiErlaubt ?? CFG.ki?.elternStandard)) return sag(t('ki_eltern_aus'));
+      if (!liveMoeglich(CFG.ki)) return sag(t('live_geht_nicht'));
+      b.classList.add('hoert'); b.textContent = '⏹️ ' + t('live_fertig'); antwort().textContent = '🔌 ' + t('live_verbinde');
+      const L = this.live = new LiveGespraech(CFG.ki, {
+        zustand: z => { const a = antwort(); if (a && z === 'hoert' && /^🔌/.test(a.textContent)) a.textContent = '👂 ' + t('live_hoert'); },
+        du: x => { const d = du(); if (d) d.textContent = '🗣️ ' + x; },
+        rayan: x => { const a = antwort(); if (a) a.textContent = x; },
+        filter: () => { const m = t('ki_filter'); const a = antwort(); if (a) a.textContent = m; this.liveFilterZahl = (this.liveFilterZahl || 0) + 1; },
+        ende: () => { this.live = null; b.classList.remove('hoert'); b.textContent = '🎙️ ' + t('live_reden'); }
+      });
+      try { await L.start(getLang()); }
+      catch (e) { L.stop('fehler'); sag(e?.message === 'offline' ? t('live_offline') : t('live_geht_nicht')); }
+    }, 'gruen live-knopf');
+    b.id = 'live-knopf';
+    return el('div', { class: 'knopf-reihe' }, b);
   }
   // ---------- Wunsch ----------
   wunsch() { wunschPanel(this.stand, CFG.wuensche, CFG.bank.wunschPreis, (d, farbe) => this.wunschErfuellen(d, farbe)); }
@@ -1039,4 +1071,4 @@ class Spiel {
   }
 }
 
-regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E);
+regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG);

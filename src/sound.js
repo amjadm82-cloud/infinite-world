@@ -56,7 +56,7 @@ export function sprich(id, ersatzText) {
   stopSprechen();
   if (!an) return;
   if (!ersatzText && audioIndex[lang] && audioIndex[lang][id]) {
-    const a = new Audio(`audio/${lang}/${id}.mp3?v=${audioIndex[lang][id]}`); a.volume = 1; aktuell = a; a.play().catch(() => geraetSpricht(saetze[id]?.[lang], lang)); return;
+    sprechenStart(saetze[id]?.[lang] || ''); const a = new Audio(`audio/${lang}/${id}.mp3?v=${audioIndex[lang][id]}`); a.volume = 1; aktuell = a; a.play().catch(() => geraetSpricht(saetze[id]?.[lang], lang)); return;
   }
   geraetSpricht(ersatzText || (saetze[id] && (saetze[id][lang] || saetze[id].de)), lang);
 }
@@ -66,9 +66,14 @@ export function stopSprechen() {
   for (const f of [...rollenWarten]) f();
 }
 // Gerätestimme. Auch ohne passende Stimme in der Liste sprechen: dann wählt das Gerät selbst (lang gesetzt).
+// Bauauftrag 7: Während gesprochen wird, darf kein Mikrofon offen sein (iPad/iPhone schalten sonst den Ton stumm).
+// Das Hintergrund-Zuhören («Rayan» rufen) hört in SPRECHEN.vor() auf und wartet bis SPRECHEN.bis.
+export const SPRECHEN = { vor: null, bis: 0, zahl: 0 };
+function sprechenStart(text) { SPRECHEN.zahl++; try { SPRECHEN.vor?.(); } catch {} SPRECHEN.bis = Math.max(SPRECHEN.bis, Date.now() + 1500 + (text || '').length * 85); }
 function geraetSpricht(text, lang) {
   if (!text || !an || !('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(lang);
+  sprechenStart(text);
+  const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(lang); u.onend = () => { SPRECHEN.bis = Date.now() + 700; };
   u.lang = v?.lang || { de: 'de-DE', en: 'en-US', ar: 'ar-SA' }[lang]; if (v) u.voice = v; u.rate = lang === 'ar' ? 0.95 : 1; u.pitch = 1.1;
   setTimeout(() => speechSynthesis.speak(u), 60); // Safari verschluckt sonst den Satz direkt nach cancel()
 }
@@ -77,7 +82,7 @@ export function spielePCM(b64, rate = 24000) {
   if (!ctx || !an) return false;
   const bin = atob(b64), n = bin.length >> 1, buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; d[i] = v / 32768; }
-  stopSprechen(); const q = ctx.createBufferSource(); q.buffer = buf; const g = ctx.createGain(); g.gain.value = 1.6; q.connect(g); g.connect(ctx.destination); q.start(); aktuell = q; return true;
+  stopSprechen(); sprechenStart(''); SPRECHEN.bis = Date.now() + buf.duration * 1000 + 700; const q = ctx.createBufferSource(); q.buffer = buf; const g = ctx.createGain(); g.gain.value = 1.6; q.connect(g); g.connect(ctx.destination); q.start(); aktuell = q; return true;
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
@@ -113,7 +118,7 @@ export function sprichRolle(text, { pitch = 1, rate = 1 } = {}, lang) {
     const notfall = setTimeout(ende, warte + 4000);
     if (!text || !an || !('speechSynthesis' in window)) { clearTimeout(notfall); setTimeout(ende, warte); return; }
     try {
-      speechSynthesis.cancel(); const l = lang || document.documentElement.lang || 'de';
+      sprechenStart(text); speechSynthesis.cancel(); const l = lang || document.documentElement.lang || 'de';
       const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(l); u.lang = v?.lang || { de: 'de-DE', en: 'en-US', ar: 'ar-SA' }[l] || 'de-DE'; if (v) u.voice = v;
       u.pitch = pitch; u.rate = rate * (l === 'ar' ? 0.95 : 1); u.onend = () => { clearTimeout(notfall); setTimeout(ende, 250); }; u.onerror = () => { clearTimeout(notfall); setTimeout(ende, warte); };
       setTimeout(() => speechSynthesis.speak(u), 60);
