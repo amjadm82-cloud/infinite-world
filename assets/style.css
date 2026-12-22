@@ -289,3 +289,28 @@ body.im-bau #lern-chip, body.im-bau #block-chip, body.im-bau #strasse-chip, body
 .live-knopf { font-size: 22px; padding: 14px 26px; }
 .live-knopf.hoert { background: #e74c3c; box-shadow: 0 4px 0 #922b21; animation: pulsieren 1.2s infinite; }
 @keyframes pulsieren { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+/* Bauauftrag 7 Teil C */
+.admin-knopf { background: linear-gradient(#ff4d4d, #c0392b) !important; box-shadow: 0 5px 0 #7b1e1e !important; color: #fff; }
+.beruf-chip { position: absolute; left: 14px; top: 330px; background: rgba(30,41,59,.85); color: #fff; border: 2px solid #fbbf24; border-radius: 18px; padding: 6px 14px; font: 800 17px system-ui; pointer-events: auto; z-index: 5; }
+.auftrag-zeile { position: absolute; left: 14px; top: 372px; background: rgba(183,121,31,.92); color: #fff; border-radius: 14px; padding: 5px 12px; font: 700 15px system-ui; max-width: 46vw; z-index: 5; }
+body.im-all .beruf-chip, body.im-all .auftrag-zeile, body.im-bau .beruf-chip, body.im-bau .auftrag-zeile { display: none; }
+.beruf-liste { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
+.beruf-liste .p-knopf { font-size: 19px; min-width: 150px; }
+.pc-schirm { font-size: 64px; text-align: center; background: linear-gradient(#1e3a8a, #7c3aed); border-radius: 16px; padding: 10px; margin: 6px auto; max-width: 260px; }
+.pc-karte { display: flex; gap: 14px; align-items: center; justify-content: center; margin: 8px 0; } .pc-ding { font-size: 56px; }
+.p-knopf.aus { opacity: .45; }
+.auto-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+.auto-karte { background: #f1f5f9; border-radius: 14px; padding: 10px; text-align: center; } .auto-farbe { height: 26px; border-radius: 8px; margin-bottom: 6px; }
+.ansicht-hud { position: fixed; left: 0; right: 0; bottom: 20px; text-align: center; z-index: 50; } .ansicht-titel, .tanz-titel { display: inline-block; background: rgba(0,0,0,.6); color: #fff; font: 800 24px system-ui; padding: 8px 18px; border-radius: 14px; margin-bottom: 8px; }
+.tanz-hud { position: fixed; left: 0; right: 0; top: 18px; text-align: center; z-index: 50; } .tanz-punkte { color: #fff; font: 700 19px system-ui; text-shadow: 0 2px 4px #000; margin-top: 6px; } .tanz-hud .knopf-reihe { justify-content: center; margin-top: 14px; }
+.nacht-blende { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); background: rgba(10,15,40,.85); color: #dbeafe; font: 800 24px system-ui; padding: 12px 22px; border-radius: 16px; z-index: 45; }
+.aufzug-knoepfe { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-height: 52vh; overflow-y: auto; margin-top: 8px; }
+.aufzug-knopf { font: 800 16px system-ui; border: none; border-radius: 10px; padding: 6px 0; background: #e2e8f0; display: flex; flex-direction: column; align-items: center; } .aufzug-knopf small { font-size: 14px; }
+.sbau-leiste { position: fixed; top: 96px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 4px; max-width: 70vw; justify-content: center; z-index: 30; background: rgba(0,0,0,.35); padding: 6px; border-radius: 12px; }
+.sbau-block { width: 44px; height: 44px; border: 3px solid transparent; border-radius: 8px; background-size: cover; image-rendering: pixelated; } .sbau-block.an { border-color: #ffd23f; transform: scale(1.12); }
+.sbau-knoepfe { position: fixed; right: 18px; bottom: 210px; display: flex; flex-direction: column; gap: 8px; z-index: 30; }
+.preis-zahl { font: 900 30px system-ui; text-align: center; } #preis-regler { width: 100%; }
+.aktion-knopf.blau { background: linear-gradient(#4aa3ff, #1e6fd9); box-shadow: 0 6px 0 #144a91; } .aktion-knopf.rot { background: linear-gradient(#ff6b6b, #c0392b); box-shadow: 0 6px 0 #7b1e1e; }
+.pc-schirm.hack { font-size: 80px; }
+.plus-muenzen { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font: 900 44px system-ui; color: #ffe14d; text-shadow: 0 0 12px #ffb300, 0 3px 0 #7a4a00; pointer-events: none; animation: plusHoch 1.5s ease-out forwards; z-index: 40; }
+@keyframes plusHoch { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -80px) scale(1); } }

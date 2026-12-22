@@ -108,7 +108,7 @@ export class Bloecke {
     if (this.g.zielOrt?.id === 'block') { this.g.navi.stop(); $('ziel-anzeige').hidden = true; this.g.zielOrt = null; }
     const d = await this.L.daten(R.lang); const bi = d?.stufen[0].items.find(x => normal(x.t) === normal(k.b) || x.t === k.b);
     const laut = bi ? this.L.wieText(bi, R.lang) : k.b;
-    const betrag = this.B.blockBuchstabe || 5; this.g.stand.geld += betrag; SFX.muenze(); this.g.hudAktualisieren();
+    const betrag = this.B.blockBuchstabe || 5; this.g.stand.geld += betrag; SFX.muenze(); window.__plus?.(betrag);  this.g.hudAktualisieren();
     toast(`🧱 ${R.lang === 'ar' ? k.b : k.b.toUpperCase()} – ${laut} ${bi?.bild || ''} · 🪙 +${geld(betrag)}`, 2600);
     sprichIn(laut, R.lang, STIMME[R.lang]);
     if (R.laute && bi) this.L.merken(bi, true);
@@ -174,7 +174,7 @@ export class Bloecke {
   async zusatzAufheben(k) {
     const d = await this.L.daten(k.lang); const bi = d?.stufen[0].items.find(x => gleicherBuchstabe(x.t, k.b, k.lang));
     const laut = bi ? this.L.wieText(bi, k.lang) : k.b, betrag = this.B.blockBuchstabe || 5;
-    this.g.stand.geld += betrag; SFX.muenze(); this.g.hudAktualisieren(); sprichIn(laut, k.lang, STIMME[k.lang]);
+    this.g.stand.geld += betrag; SFX.muenze(); this.g.hudAktualisieren(); sprichIn(laut, k.lang, STIMME[k.lang]); window.__plus?.(betrag); 
     toast(`🧱 ${k.lang === 'ar' ? k.b : k.b.toUpperCase()} – ${laut} ${bi?.bild || ''} · 🪙 +${geld(betrag)}`, 2400);
     if (k.art === 'einzel') { setTimeout(() => this.einzelSetzen(1), 6000); return; }
     const X = this.extra[k.rid]; if (!X) return; X.ges[k.i] = true;

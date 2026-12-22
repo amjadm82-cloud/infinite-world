@@ -96,3 +96,20 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw
 ```
 Lizenzen: three.js (MIT), PeerJS (MIT), siehe `vendor/`.
+
+### Bauauftrag 7 – Teil C (Wünsche von Ryan und Adam)
+- 🛡️ Roter **Admin**-Knopf (nur /ryan/ und /adam/): sprechen oder tippen → das Ding erscheint sofort.
+- 💻 **Computer** im Haus (nur Ryan/Adam): Wunsch sagen → Knopf «🪙 1'000 bezahlen». Bei Adam gibt es die **Bauklotz-Rakete** (5'000).
+- 🚀 Bauklotz-Rakete auf die Polizeiwache – nur wenn niemand drin ist. Die Wache fällt wie Bauklötze zusammen und wird nach ein paar Minuten wieder aufgebaut. Solange ist der «echte Admin» schwer zu finden.
+- 💼 **Berufe** beim Start: Polizei, Helfer, Hacker, Autoverkäufer, Pizza-Fahrer (⋯ → «Beruf wechseln»). Ryan und Adam haben alle Berufe. Lohn: kleine Aufgaben 10–15, grosse 100.
+- 💻 Hacker: stört die Polizei-Computer lustig (Katzen-Musik), die Polizei findet ihn nicht.
+- 🚘 Autoverkäufer: 8 edle Fantasie-Autos, anschauen, Probefahrt, Ja/Nein, Preis bis 1000 → Kunden kaufen, das Geld bekommt der Verkäufer.
+- 💎 Berühmte, grössere Villen für Ryan und Adam mit Diamanten, Teppich und Regenbogen-Gold-Stuhl. Perfekte Dorf-Möbel in allen Häusern.
+- 🧱 Bauen und Graben in der Stadt (⋯ → «Bauen in der Stadt»): unendlich Blöcke, keine Herzen, keine Monster. Fällt jemand in ein Loch → Polizei wird gerufen → nach Hause → Klopfen an der Tür → Gespräch.
+- 🔒 Einbruchschutz in der Nacht: Fallen, Laser (Diebe hüpfen weg), Sicherheitsglas, grüner «Fertig»-Knopf. Wächter nur bei Ryan und Adam. Gestohlenes kann man zurückholen.
+- 💃 Tanz-Wettbewerb: 100 Eintritt, der Sieger bekommt 1000. Teure beste Tänze, für Ryan und Adam alles gratis.
+- 🏢 Shop-Hochhaus mit 100 Stockwerken und Aufzug.
+- 🔤 Jeder Buchstabe zeigt sichtbar **+5**, es liegen 24 Buchstaben gleichzeitig herum, die Lernstufen sind kleiner.
+- 🧽 Ryan reibt ein «Gesucht»-Plakat ab → alle Plakate sind für immer weg.
+- 📺 Klick-TV: 6 neue Kinder-Sendungen (Tiere, Weltall, Basteln, Lach-Clips, Lieder, Natur), kein YouTube.
+- Test: `tests/bauauftrag7c.cjs` (iPad + Galaxy grün).

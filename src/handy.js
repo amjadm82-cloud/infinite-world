@@ -3,6 +3,7 @@
 import { t, getLang } from './i18n.js';
 import { el, panel, schliessePanel, toast } from './ui.js';
 import { SFX, sprichRolle } from './sound.js';
+import { KLICK_SENDUNGEN } from './texte7c.js';
 
 const KEY = id => 'iw-handy-' + id;
 const MAX_FOTOS = 12, MAX_VIDEOS = 3, VIDEO_BILDER = 10, VIDEO_ABSTAND = 300;
@@ -59,6 +60,10 @@ export class Handy {
     const text = el('div', { class: 'info-zeile', style: 'min-height:3em' });
     const sendung = async () => { const bilder = ['👮‍♂️ ➡️ 🧒📱', '🗑️👮‍♂️ 🤫', '🚿👮‍♂️ 🫧✨', '🌙🏪💰👮‍♂️ 📹']; const zeilen = (S?.p2_news || []).map(x => x[lang] || x.de);
       for (let i = 0; i < zeilen.length && schirm.isConnected; i++) { schirm.querySelector('.bild').textContent = bilder[i]; text.textContent = zeilen[i]; await sprichRolle(zeilen[i], this.CFG.streit.personen.sprecher.stimme, lang); } };
-    panel('📺 ' + this.app, this.rahmen(schirm, text, el('div', { class: 'knopf-reihe' }, el('button', { class: 'p-knopf gruen', onclick: sendung }, '▶️ ' + (S?.news_titel?.[lang] || 'News')))));
+    // Bauauftrag 7: mehr kindgerechte Sendungen (kein YouTube)
+    const zeige = async (k) => { schirm.querySelector('.news').textContent = '🔴 ' + (k.titel[lang] || k.titel.de); const z = k.zeilen[lang] || k.zeilen.de; this.letzteSendung = k.id;
+      for (let i = 0; i < z.length && schirm.isConnected; i++) { schirm.querySelector('.bild').textContent = k.bilder[i]; text.textContent = z[i]; await sprichRolle(z[i], this.CFG.streit?.personen?.sprecher?.stimme || {}, lang); } };
+    panel('📺 ' + this.app, this.rahmen(schirm, text, el('div', { class: 'knopf-reihe klick-sendungen' }, el('button', { class: 'p-knopf gruen', onclick: sendung }, '▶️ ' + (S?.news_titel?.[lang] || 'News')),
+      ...KLICK_SENDUNGEN.map(k => el('button', { class: 'p-knopf', id: 'klick-' + k.id, onclick: () => zeige(k) }, `${k.icon} ${k.titel[lang] || k.titel.de}`)))));
   }
 }

@@ -454,3 +454,4 @@ export class BauWelt {
     g.renderer.render(this.szene, k);
   }
 }
+export { blockMaterial, pixTex };

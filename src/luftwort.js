@@ -78,7 +78,7 @@ export class LuftWort {
       const u = s.userData;
       if (gleicherBuchstabe(u.b, R.letters[R.pos], R.lang)) { // richtiger Buchstabe (bei doppelten Buchstaben zählt jeder)
         s.visible = false; R.pos++; this.funkenBei(s.position, 14);
-        this.g.stand.geld += this.B.luftBuchstabe ?? 5; SFX.muenze(); this.g.hudAktualisieren();
+        this.g.stand.geld += this.B.luftBuchstabe ?? 5; SFX.muenze(); window.__plus?.(this.B.luftBuchstabe ?? 5);  this.g.hudAktualisieren();
         this.lautVon(u.b); this.banner();
         if (R.pos >= R.letters.length) { R.fertig = true; this.banner(); setTimeout(() => this.sagen(), 700); }
         return;
