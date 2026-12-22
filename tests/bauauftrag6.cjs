@@ -86,9 +86,12 @@ const fps = G => G(() => new Promise(r => { let n = 0; const t0 = performance.no
   ok('Wort gesagt → Geld und Funken', g1 > g0, `+${g1 - g0}`);
   await warte(1500); await zu(); await G(() => { window.__iw.rakete.R.tempo = 70; });
   // ---------- Wunsch gratis mit Stern ----------
+  // Sterne kurz wegräumen: seit Bauauftrag 7 fängt der grössere Magnet sonst während des Schritts einen Stern (+1 Wunsch, +100)
+  await G(() => { const r = window.__iw.rakete; r.__sterne = r.sterneListe; r.sterneListe = []; });
   await G(() => window.__iw.wunsch()); await warte(400);
   const wg = await G(async () => { const g = window.__iw, v = g.stand.geld, fw = g.stand.freiWuensche; document.querySelector('.bild-knopf')?.click(); await new Promise(r => setTimeout(r, 300));
     const b = [...document.querySelectorAll('#panel-inhalt button')].find(x => /⭐/.test(x.textContent)); const text = b?.textContent; b?.click(); await new Promise(r => setTimeout(r, 300)); return { text, geldGleich: g.stand.geld === v, fw0: fw, fw1: g.stand.freiWuensche }; });
+  await G(() => { const r = window.__iw.rakete; r.sterneListe = r.__sterne; });
   ok('Wunsch mit Stern ist gratis', wg.text && wg.geldGleich && wg.fw1 === wg.fw0 - 1, JSON.stringify(wg));
   await zu();
   // ---------- Landen beim Haus ----------

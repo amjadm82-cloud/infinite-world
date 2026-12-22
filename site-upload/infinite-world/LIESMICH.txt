@@ -1,0 +1,2 @@
+Diese zwei Seiten gehören auf mynalingua.com in den Ordner /infinite-world/ (der Release-Workflow macht das mit MYNA_SITE_TOKEN automatisch).
+Adressen: https://mynalingua.com/infinite-world/datenschutz.html und https://mynalingua.com/infinite-world/en-datenschutz.html

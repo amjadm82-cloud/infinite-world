@@ -113,3 +113,11 @@ Lizenzen: three.js (MIT), PeerJS (MIT), siehe `vendor/`.
 - 🧽 Ryan reibt ein «Gesucht»-Plakat ab → alle Plakate sind für immer weg.
 - 📺 Klick-TV: 6 neue Kinder-Sendungen (Tiere, Weltall, Basteln, Lach-Clips, Lieder, Natur), kein YouTube.
 - Test: `tests/bauauftrag7c.cjs` (iPad + Galaxy grün).
+
+### Bauauftrag 7 – Teil D (App Store und Google Play)
+- `app/` = Capacitor-App wie MynaLingua: **com.medisonia.infiniteworld**, Icon und Startbild, offline, Querformat auf Tablets, Mikrofon und Sprachausgabe über das Gerät.
+- Store-Modus (nur in der App): Kinder-Profile ohne Ryan/Adam, Gerätesprache, kein Dauer-Mikrofon, Zusammen-Spielen aus (eigener Familien-Raum), KI und Internet-Bilder nur mit Eltern-Schalter, KI-Stufe «bezahlt».
+- Workflows: `Android` und `iOS` (Test-Builds), `Release` (1 Knopf → TestFlight + Google Play «Interner Test» + Datenschutz-Seite).
+- Store-Texte DE/EN mit Datenschutz-Angaben: `store/store-texte.md`; Anleitung: `store/RELEASE.md`.
+- Datenschutz: `site-upload/infinite-world/` (für mynalingua.com/infinite-world/), schon jetzt online unter https://amjadm82-cloud.github.io/infinite-world/datenschutz.html
+- Test: `cd app && npm run www`, dann `tests/store-app.cjs` (iPad + Galaxy grün).

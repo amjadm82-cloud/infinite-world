@@ -4,9 +4,19 @@
   "live": true,
   "vermittler": "https://rayan.mmchad99.workers.dev",
   "liveModelle": {
-    "gratis": ["gemini-2.5-flash-native-audio-preview-09-2025", "gemini-live-2.5-flash-preview", "gemini-2.0-flash-live-001"],
-    "bezahlt": ["gemini-2.5-flash-native-audio-preview-09-2025", "gemini-live-2.5-flash-preview", "gemini-2.0-flash-live-001"]
+    "gratis": [
+      "gemini-2.5-flash-native-audio-preview-09-2025",
+      "gemini-live-2.5-flash-preview",
+      "gemini-2.0-flash-live-001"
+    ],
+    "bezahlt": [
+      "gemini-2.5-flash-native-audio-preview-09-2025",
+      "gemini-live-2.5-flash-preview",
+      "gemini-2.0-flash-live-001"
+    ]
   },
   "elternStandard": false,
-  "maxMinuten": 5
+  "maxMinuten": 5,
+  "storeStufe": "bezahlt",
+  "_store": "storeStufe: diese Stufe setzt app/scripts/build-www.mjs automatisch in der Store-App (die Web-Links behalten «stufe»). Fehlt GEMINI_KEY_BEZAHLT im Vermittler, nimmt er GEMINI_KEY."
 }

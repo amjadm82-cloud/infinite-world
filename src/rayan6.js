@@ -7,7 +7,7 @@
 import { t, getLang } from './i18n.js';
 import { el, knopf, panelOffen, toast, sprechblase } from './ui.js';
 import { sprich, SPRECHEN } from './sound.js';
-import { kiErlauben } from './ki.js';
+import { kiErlauben, kiErlaubt } from './ki.js';
 import { kannHoeren, MIKRO, ERKENNUNG } from './ki.js';
 import { speichereEinstellungen } from './save.js';
 
@@ -98,7 +98,7 @@ export function rayanEinbauen(Spiel, CFG, E) {
     if (MONSTER.test(norm(text))) { bildEl.append(schleimMonster()); sag(tx('monster')); return true; }
     if (!BILD_WORT.test(' ' + norm(text) + ' ')) return false;
     if (navigator.onLine === false) { sag(tx('kein_wlan')); return true; }
-    if (E.bilderAus) { sag(tx('bilder_aus')); return true; }
+    if (E.bilderAus || (window.IW_STORE && !kiErlaubt())) { sag(tx('bilder_aus')); return true; } // Store-App: Internet-Bilder nur mit Eltern-Schalter
     if (gesperrt(text)) { sag(tx('bild_nein')); return true; }
     const roh = norm(text).replace(/[^\p{L}\p{N} ]/gu, ' ');
     let wort = roh.split(/\s+/).filter(w => w && !FUELL.has(w)).join(' ').trim();

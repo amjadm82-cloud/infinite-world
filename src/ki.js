@@ -15,6 +15,7 @@ export function kiEinrichten(c, orte) { if (c) cfg = { ...cfg, ...c }; orteText 
 export const kiGeraeteSchluessel = (neu) => { try { if (neu !== undefined) { neu ? localStorage.setItem(KEY, neu.trim()) : localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 export const kiSchluessel = () => kiGeraeteSchluessel();
 export const kiVermittler = () => (cfg.vermittler || '').replace(/\/$/, '');
+let stufe = 'gratis'; export const kiStufe = (s) => { stufe = s || 'gratis'; }; // Bauauftrag 7: gratis (Test) / bezahlt (Store)
 // Bauauftrag 7: Eltern-Schalter – die KI antwortet nur, wenn ein Elternteil sie in den Einstellungen erlaubt hat
 let erlaubt = true; export const kiErlauben = (v) => { erlaubt = !!v; }; export const kiErlaubt = () => erlaubt;
 export const kiBereit = () => erlaubt && !!(kiVermittler() || kiSchluessel()) && navigator.onLine !== false;
@@ -33,7 +34,7 @@ async function rufe(modelle, body) {
       const v = kiVermittler(), eigen = kiSchluessel(), ueber = v && !eigen;
       // nach 15 s aufgeben (schwaches WLAN auf dem Tablet) – dann antwortet Rayan mit festen Sätzen
       const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 15000);
-      const r = await fetch(ueber ? `${v}/modell/${m}` : HOST + m + ':generateContent', { method: 'POST', signal: ab.signal, headers: ueber ? { 'content-type': 'application/json' } : { 'content-type': 'application/json', 'x-goog-api-key': eigen }, body: JSON.stringify(body) }).finally(() => clearTimeout(uhr));
+      const r = await fetch(ueber ? `${v}/modell/${m}?stufe=${encodeURIComponent(stufe)}` : HOST + m + ':generateContent', { method: 'POST', signal: ab.signal, headers: ueber ? { 'content-type': 'application/json' } : { 'content-type': 'application/json', 'x-goog-api-key': eigen }, body: JSON.stringify(body) }).finally(() => clearTimeout(uhr));
       if (r.ok) return await r.json();
       fehler = new Error('HTTP ' + r.status); if (r.status === 401 || r.status === 403) break; // 400/404/429/5xx: nächstes Modell probieren
     } catch (e) { fehler = e; }

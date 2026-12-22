@@ -2,3 +2,12 @@ node_modules/
 precache.json
 tools/osm/raw/*.json
 !tools/osm/raw/*.meta.json
+app/node_modules/
+app/www/
+app/android/app/build/
+app/android/.gradle/
+app/ios/App/Pods/
+*.keystore
+*.jks
+*.p8
+*.mobileprovision

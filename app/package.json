@@ -1,0 +1,26 @@
+{
+  "name": "infinite-world-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Infinite World – App für iOS und Android (Capacitor), gleiche Code-Basis wie die Web-Version",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "icons": "node scripts/make-icons.mjs && npx capacitor-assets generate --iconBackgroundColor '#1b2a41' --splashBackgroundColor '#1b2a41'",
+    "sync": "npm run www && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/ios": "^8.6.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capgo/capacitor-speech-recognition": "^8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.0"
+  }
+}

@@ -4,7 +4,7 @@ import { T, t, tn, geld, setLang, getLang, defaultLang } from './i18n.js';
 import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf, setzeKnopf } from './ui.js';
 import { Strassen } from './strassen.js';
 import { Ampeln, Polizei } from './polizei.js';
-import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiBereit, kiVermittler, kannHoeren, kiFrage, kiSprich, hoere, kiErlauben } from './ki.js';
+import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiBereit, kiVermittler, kannHoeren, kiFrage, kiSprich, hoere, kiErlauben, kiStufe } from './ki.js';
 import { LiveGespraech, liveMoeglich } from './live.js';
 import { istGesperrt } from './kifilter.js';
 import { ladeStand, speichereStand, loescheStand, ladeEinstellungen, speichereEinstellungen, letzterSpieler } from './save.js';
@@ -45,10 +45,12 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const winkelDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 // ---------- Start ----------
-const E = ladeEinstellungen({ sprache: defaultLang(), ton: true, zusammen: true, grafik: (navigator.hardwareConcurrency || 4) >= 6 ? 'schoen' : 'schnell' });
-if (!E.arabisch) { E.sprache = 'ar'; E.arabisch = true; speichereEinstellungen(E); } // Wunsch der Familie: Spiel und Rayan auf Arabisch (umstellbar in den Einstellungen)
+// Store-App (app/www/store.js setzt window.IW_STORE): kindersichere Voreinstellungen
+const STORE = !!window.IW_STORE;
+const E = ladeEinstellungen({ ...(STORE ? { rayanRufen: false } : {}), sprache: defaultLang(), ton: true, zusammen: !STORE, grafik: (navigator.hardwareConcurrency || 4) >= 6 ? 'schoen' : 'schnell' });
+if (!E.arabisch && !STORE) { E.sprache = 'ar'; E.arabisch = true; speichereEinstellungen(E); } // Wunsch der Familie: Spiel und Rayan auf Arabisch (umstellbar in den Einstellungen)
 setLang(E.sprache); tonAn(E.ton);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !STORE) {
   // Updates: beim Start und bei jedem Zurückkehren ins Spiel nachsehen; neue Version → einmal neu laden
   const hatteAlten = !!navigator.serviceWorker.controller; let neuGeladen = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatteAlten && !neuGeladen) { neuGeladen = true; location.reload(); } });
@@ -67,12 +69,19 @@ async function laden() {
   setzeLernAudio(await ladeJSON('audio/lernen/index.json', true));
   CFG.audio = await ladeJSON('audio/index.json', true);
   kiEinrichten(CFG.rayan.ki, []);
-  kiErlauben(E.kiErlaubt ?? CFG.ki?.elternStandard ?? false);
+  kiErlauben(E.kiErlaubt ?? CFG.ki?.elternStandard ?? false); kiStufe(CFG.ki?.stufe);
   setzeRayan(CFG.audio, CFG.rayan.saetze);
   fortschritt(0.2);
   const wahl = await ladeJSON('config/stadt.json', true) || {};
   CFG.stadt = (wahl.stadt && await ladeJSON(`data/staedte/${wahl.stadt}.json`, true)) || await ladeJSON(`data/staedte/${wahl.ersatz || 'basel-innenstadt'}.json`);
   fortschritt(0.5);
+}
+function storeVorbereiten() {
+  // Store-App: nur die Kinder-Profile (keine Familien-Profile mit Admin und Billion), eigener Familien-Raum pro Gerät
+  if (!STORE) return;
+  CFG.spieler.spieler = CFG.spieler.spieler.filter(s => !['ryan', 'adam'].includes(s.id));
+  let code = ''; try { code = localStorage.getItem('iw-familie') || ''; if (!code) { code = Math.random().toString(36).slice(2, 10); localStorage.setItem('iw-familie', code); } } catch {}
+  CFG.spieler.raum = 'iw-app-' + (code || Math.random().toString(36).slice(2, 10));
 }
 function waehleSpieler() {
   const p = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
@@ -85,7 +94,7 @@ function waehleSpieler() {
 let G = null; // Spielzustand
 (async () => {
   try { await laden(); } catch (e) { $('laden-text').textContent = '⚠️ ' + e.message; return; }
-  let id = waehleSpieler();
+  storeVorbereiten(); let id = waehleSpieler();
   if (!id) {
     $('laden-text').textContent = t('wer_bist_du'); const w = $('spieler-wahl'); w.hidden = false;
     id = await new Promise(res => { for (const s of CFG.spieler.spieler) w.append(el('button', { class: 'spieler-karte', style: `background:${s.farbe}`, onclick: () => res(s.id) }, s.name)); });

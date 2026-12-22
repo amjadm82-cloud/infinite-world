@@ -5,11 +5,11 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 // Ohne eigenen Server: Anfragen an https://iw.test/ werden direkt aus dem Repo beantwortet.
-async function bedienen(ctx) {
+async function bedienen(ctx, wurzel = ROOT) {
   await ctx.route(/^https?:\/\/iw\.test\//, async route => {
     let f = decodeURIComponent(new URL(route.request().url()).pathname); if (f.endsWith('/')) f += 'index.html';
-    const fp = path.join(ROOT, f);
-    if (!fp.startsWith(ROOT) || !fs.existsSync(fp)) return route.fulfill({ status: 404, body: 'nicht da' });
+    const fp = path.join(wurzel, f);
+    if (!fp.startsWith(wurzel) || !fs.existsSync(fp)) return route.fulfill({ status: 404, body: 'nicht da' });
     route.fulfill({ status: 200, body: fs.readFileSync(fp), headers: { 'content-type': TYP[path.extname(fp)] || 'application/octet-stream' } });
   });
 }

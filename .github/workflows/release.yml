@@ -1,0 +1,253 @@
+# Infinite World – 1-Knopf-Release (wie bei MynaLingua): GitHub → Actions → «Release» → Run workflow
+# Setzt die Version überall, baut iPhone (→ TestFlight) und Android (→ Google Play «Interner Test»),
+# legt die Datenschutz-Seite auf mynalingua.com/infinite-world/ (falls site-upload/ geändert), setzt Tag vX.Y.Z und erstellt ein GitHub-Release.
+# Fehlt ein Secret, läuft alles trotzdem durch (Test-Build) – mit klarer Warnung. Anleitung: store/RELEASE.md
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsnummer, z. B. 1.0.1 (leer = automatisch +0.0.1)"
+        required: false
+        default: ""
+      play_status:
+        description: "Google Play: draft (bis die App einmal manuell freigegeben ist) oder completed"
+        type: choice
+        options: [draft, completed]
+        default: draft
+permissions:
+  contents: write
+concurrency: { group: release, cancel-in-progress: false }
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ github.run_number }}
+      last_tag: ${{ steps.v.outputs.last_tag }}
+      site_changed: ${{ steps.v.outputs.site_changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: v
+        name: Version bestimmen
+        env: { WANT: "${{ inputs.version }}" }
+        run: |
+          LAST=$(git tag -l 'v*' --sort=-v:refname | head -1)
+          if [ -n "$WANT" ]; then V="${WANT#v}"
+          elif [ -n "$LAST" ]; then IFS=. read MA MI PA <<< "${LAST#v}"; V="$MA.$MI.$((PA+1))"
+          else V=$(node -p "require('./app/package.json').version"); fi
+          if ! echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then echo "::error::Version «$V» ungültig (Beispiel 1.0.1)"; exit 1; fi
+          if git rev-parse "v$V" >/dev/null 2>&1; then echo "::error::Tag v$V gibt es schon – bitte eine höhere Version angeben"; exit 1; fi
+          echo "version=$V" >> $GITHUB_OUTPUT; echo "last_tag=$LAST" >> $GITHUB_OUTPUT
+          if [ -z "$LAST" ] || ! git diff --quiet "$LAST" HEAD -- site-upload; then echo "site_changed=true" >> $GITHUB_OUTPUT; else echo "site_changed=false" >> $GITHUB_OUTPUT; fi
+          echo "Version $V · Build ${{ github.run_number }} · letzter Tag: ${LAST:-keiner}"
+
+  ios:
+    needs: prepare
+    runs-on: macos-latest
+    outputs:
+      status: ${{ steps.up.outputs.status }}
+    env:
+      HAS_ASC: ${{ secrets.ASC_API_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: node app/scripts/set-version.mjs "$VERSION" "$BUILD"
+      - run: npm ci
+        working-directory: app
+      - name: Web-Teil bauen (Store-Modus, offline)
+        working-directory: app
+        run: npm run www
+      - run: npx cap sync ios
+        working-directory: app
+      - name: Ohne App-Store-Schlüssel nur Prüf-Build
+        if: env.HAS_ASC != 'true'
+        working-directory: app/ios/App
+        run: |
+          echo "::warning title=iOS::ASC_API_KEY_P8 / ASC_KEY_ID / ASC_ISSUER_ID fehlen – kein TestFlight-Upload, nur Prüf-Build"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -20
+      - name: Archivieren und signieren
+        if: env.HAS_ASC == 'true'
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID || 'XBTG48D5VW' }}
+        working-directory: app/ios/App
+        run: |
+          # Schlüssel robust einlesen: echte Zeilenumbrüche, «\n» als Text, eine lange Zeile oder nur Base64 ohne Kopfzeile
+          node -e '
+            let k=(process.env.ASC_KEY||"").trim().replace(/\\n/g,"\n").replace(/\r/g,"");
+            if(!/BEGIN PRIVATE KEY/.test(k)){ try{ const d=Buffer.from(k.replace(/\s+/g,""),"base64").toString("utf8"); if(/BEGIN PRIVATE KEY/.test(d)) k=d.trim(); }catch(e){} }
+            let body=k.replace(/-----(BEGIN|END) PRIVATE KEY-----/g,"").replace(/\s+/g,"");
+            const pem="-----BEGIN PRIVATE KEY-----\n"+body.match(/.{1,64}/g).join("\n")+"\n-----END PRIVATE KEY-----\n";
+            require("fs").writeFileSync(process.env.RUNNER_TEMP+"/asc.p8",pem); console.log("ASC-Schlüssel: "+pem.split("\n").length+" Zeilen");'
+          openssl pkey -in $RUNNER_TEMP/asc.p8 -noout && echo "ASC-Schlüssel gültig" || { echo "::error title=iOS::ASC_API_KEY_P8 ist kein gültiger .p8-Schlüssel. Bitte den ganzen Inhalt der .p8-Datei (inkl. BEGIN/END-Zeilen) als Secret einfügen."; exit 1; }
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=$TEAM_ID MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$BUILD $AUTH archive | tail -30
+          cat > $RUNNER_TEMP/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>export</string><key>teamID</key><string>$TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out $AUTH | tail -20
+          ls $RUNNER_TEMP/out
+      - id: up
+        name: Upload zu TestFlight (mit «Was ist neu»)
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          if [ "$HAS_ASC" != "true" ]; then echo "status=übersprungen (Secrets fehlen)" >> $GITHUB_OUTPUT; exit 0; fi
+          node -e 'const fs=require("fs");fs.writeFileSync(process.env.RUNNER_TEMP+"/asc.json",JSON.stringify({key_id:process.env.ASC_KEY_ID,issuer_id:process.env.ASC_ISSUER,key:fs.readFileSync(process.env.RUNNER_TEMP+"/asc.p8","utf8"),in_house:false}))'
+          mkdir -p $RUNNER_TEMP/fl/fastlane && cat > $RUNNER_TEMP/fl/fastlane/Fastfile <<'RUBY'
+          lane :tf do
+            upload_to_testflight(
+              api_key_path: ENV["RUNNER_TEMP"] + "/asc.json",
+              ipa: Dir[ENV["RUNNER_TEMP"] + "/out/*.ipa"].first,
+              localized_build_info: {
+                "de-DE" => { whats_new: File.read(ENV["GITHUB_WORKSPACE"] + "/store/whats-new-de.txt") },
+                "en-US" => { whats_new: File.read(ENV["GITHUB_WORKSPACE"] + "/store/whats-new-en.txt") }
+              },
+              skip_waiting_for_build_processing: false,
+              distribute_external: false
+            )
+          end
+          RUBY
+          cd $RUNNER_TEMP/fl && if fastlane tf; then echo "status=ok – Build $BUILD in TestFlight" >> $GITHUB_OUTPUT; else echo "status=FEHLER" >> $GITHUB_OUTPUT; exit 1; fi
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.st.outputs.status }}
+    env:
+      HAS_KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: node app/scripts/set-version.mjs "$VERSION" "$BUILD"
+      - run: npm ci
+        working-directory: app
+      - name: Web-Teil bauen (Store-Modus, offline)
+        working-directory: app
+        run: npm run www
+      - run: npx cap sync android
+        working-directory: app
+      - name: Signiertes AAB (sonst Test-APK)
+        working-directory: app/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ "$HAS_KS" != "true" ]; then echo "::warning title=Android::ANDROID_KEYSTORE_* fehlen – nur Test-APK, kein Upload"; ./gradlew assembleDebug --no-daemon -PversionCode=$BUILD; exit 0; fi
+          echo "$KS" | base64 -d > release.keystore
+          ./gradlew bundleRelease --no-daemon -PversionCode=$BUILD -Pandroid.injected.signing.store.file=$PWD/release.keystore -Pandroid.injected.signing.store.password="$KS_PASS" -Pandroid.injected.signing.key.alias="$KEY_ALIAS" -Pandroid.injected.signing.key.password="$KEY_PASS"
+          rm -f release.keystore
+      - name: «Was ist neu» für Google Play
+        run: |
+          mkdir -p whatsnew
+          head -c 500 store/whats-new-de.txt > whatsnew/whatsnew-de-DE
+          head -c 500 store/whats-new-en.txt > whatsnew/whatsnew-en-US
+      - uses: actions/upload-artifact@v4
+        with: { name: "InfiniteWorld-android-${{ env.VERSION }}", path: "app/android/app/build/outputs/**/*.a*" }
+      - id: up
+        name: Upload zu Google Play (Interner Test)
+        if: env.HAS_KS == 'true' && env.HAS_PLAY == 'true'
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.medisonia.infiniteworld
+          releaseFiles: app/android/app/build/outputs/bundle/release/*.aab
+          track: internal
+          status: ${{ inputs.play_status }}
+          releaseName: "${{ env.VERSION }} (${{ env.BUILD }})"
+          whatsNewDirectory: whatsnew
+      - name: Play-Status
+        id: st
+        run: |
+          if [ "$HAS_KS" != "true" ] || [ "$HAS_PLAY" != "true" ]; then echo "::warning title=Android::PLAY_SERVICE_ACCOUNT_JSON oder Keystore fehlt – kein Upload zu Google Play"; echo "status=übersprungen (Secrets fehlen)" >> $GITHUB_OUTPUT
+          elif [ "${{ steps.up.outcome }}" = "success" ]; then echo "status=ok – Interner Test (${{ inputs.play_status }})" >> $GITHUB_OUTPUT
+          else echo "::error title=Android::Upload zu Google Play fehlgeschlagen (erster Upload? Dann AAB einmal manuell in der Play Console hochladen)"; echo "status=FEHLER" >> $GITHUB_OUTPUT; fi
+
+  website:
+    needs: prepare
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.w.outputs.status }}
+    env:
+      HAS_TOKEN: ${{ secrets.MYNA_SITE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: w
+        name: Datenschutz-Seite auf mynalingua.com (Repository amjadm82-cloud/mynalingua, Ordner infinite-world/)
+        env:
+          TOKEN: ${{ secrets.MYNA_SITE_TOKEN }}
+          CHANGED: ${{ needs.prepare.outputs.site_changed }}
+        run: |
+          if [ "$CHANGED" != "true" ]; then echo "status=keine Änderung" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ "$HAS_TOKEN" != "true" ]; then echo "::warning title=Webseite::MYNA_SITE_TOKEN fehlt – Datenschutz-Seite nicht hochgeladen (site-upload/infinite-world von Hand hochladen)"; echo "status=übersprungen (Secret fehlt)" >> $GITHUB_OUTPUT; exit 0; fi
+          git clone -q "https://x-access-token:${TOKEN}@github.com/amjadm82-cloud/mynalingua.git" $RUNNER_TEMP/site
+          mkdir -p $RUNNER_TEMP/site/infinite-world && rsync -a site-upload/infinite-world/ $RUNNER_TEMP/site/infinite-world/
+          cd $RUNNER_TEMP/site && git config user.name "Infinite World Release" && git config user.email "release@mynalingua.com"
+          git add -A && if git diff --cached --quiet; then echo "status=keine Änderung" >> $GITHUB_OUTPUT; else git commit -qm "Infinite World: Datenschutz aus Release v${{ needs.prepare.outputs.version }}" && git push -q && echo "status=ok – aktualisiert" >> $GITHUB_OUTPUT; fi
+
+  finish:
+    needs: [prepare, ios, android, website]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+      LAST: ${{ needs.prepare.outputs.last_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Version im Repository festhalten, Tag setzen
+        if: needs.ios.result == 'success' && needs.android.result == 'success'
+        run: |
+          node app/scripts/set-version.mjs "$VERSION" "$BUILD"
+          git config user.name "Infinite World Release"; git config user.email "release@mynalingua.com"
+          git add app/package.json app/ios/App/App.xcodeproj/project.pbxproj app/android/app/build.gradle
+          git diff --cached --quiet || git commit -qm "Release v$VERSION (Build $BUILD)"
+          git tag -a "v$VERSION" -m "Infinite World $VERSION (Build $BUILD)"
+          git pull -q --rebase origin main || true
+          git push -q origin HEAD:main --follow-tags
+      - name: Änderungsliste (DE) und GitHub-Release
+        if: needs.ios.result == 'success' && needs.android.result == 'success'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          RANGE=${LAST:+$LAST..}HEAD
+          { echo "## Infinite World $VERSION (Build $BUILD)"; echo; echo "### Was ist neu"; cat store/whats-new-de.txt; echo; echo; echo "### Änderungen"; git log $RANGE --no-merges --pretty='- %s' | grep -v -E '^- (Erzeugt:|Release v)' | head -60; } > notes.md
+          gh release create "v$VERSION" --title "Infinite World $VERSION" --notes-file notes.md
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            echo "## Infinite World Release $VERSION"
+            echo "| | |"; echo "|---|---|"
+            echo "| Version | $VERSION |"
+            echo "| Build-Nummer | $BUILD |"
+            echo "| TestFlight | ${{ needs.ios.outputs.status || needs.ios.result }} |"
+            echo "| Google Play | ${{ needs.android.outputs.status || needs.android.result }} |"
+            echo "| Webseite | ${{ needs.website.outputs.status || needs.website.result }} |"
+            echo "| Tag | $( [ '${{ needs.ios.result }}' = success ] && [ '${{ needs.android.result }}' = success ] && echo "v$VERSION" || echo 'nicht gesetzt (Build fehlgeschlagen)') |"
+            echo
+            echo "Danach: App Store Connect → Version $VERSION → Build $BUILD wählen → «Zur Prüfung einreichen». Play Console → Interner Test → «Release überprüfen» (bei draft) → Produktion. Siehe store/RELEASE.md."
+          } | tee -a $GITHUB_STEP_SUMMARY

@@ -1,0 +1,11 @@
+{
+  "appId": "com.medisonia.infiniteworld",
+  "appName": "Infinite World",
+  "webDir": "www",
+  "backgroundColor": "#1b2a41",
+  "ios": { "contentInset": "never", "backgroundColor": "#1b2a41", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "backgroundColor": "#1b2a41", "allowMixedContent": false, "captureInput": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1500, "backgroundColor": "#1b2a41", "showSpinner": false }
+  }
+}

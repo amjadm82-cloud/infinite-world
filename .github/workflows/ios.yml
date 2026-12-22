@@ -1,0 +1,21 @@
+# Infinite World – iOS Test-Build bei Änderungen (ohne Upload). Veröffentlichen: Workflow «Release».
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ["index.html", "src/**", "config/**", "assets/**", "vendor/**", "app/**", ".github/workflows/ios.yml"]
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: npm run www
+      - run: npx cap sync ios
+      - name: Prüf-Build (Simulator, ohne Signatur)
+        working-directory: app/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40

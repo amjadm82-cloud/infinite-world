@@ -60,6 +60,7 @@ jobs:
           for f in index.html 404.html sw.js precache.json manifest.webmanifest src vendor config data assets audio ryan adam gast1 gast2 kurzlinks; do
             [ -e "$f" ] && cp -r "$f" _site/ || echo "fehlt: $f"
           done
+          cp site-upload/infinite-world/*.html _site/   # Datenschutz-Seiten (auch unter mynalingua.com/infinite-world/)
           touch _site/.nojekyll
 
       - name: Auf gh-pages veröffentlichen
