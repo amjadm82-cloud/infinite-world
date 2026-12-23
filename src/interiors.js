@@ -44,7 +44,7 @@ export class Innenraum {
     const name = tn(def.name); const titel = this.schild(name, def.icon || '🏠', def.farbe || '#1e6fd9', Math.min(W * 0.6, 10), Math.min(W * 0.6, 10) / 4);
     titel.position.set(0, 3.9, -D / 2 + 0.2); scene.add(titel);
     this.start = new THREE.Vector3(0, 0, D / 2 - 4.5); this.startRot = Math.PI;
-    if (def.id === 'bank') this.bank(); else if (def.id === 'polizei') this.polizei(); else if (def.id === 'doppelgaenger') this.doppel(); else if (ctx.haus) this.haus(); else this.laden();
+    if (def.id === 'bank') this.bank(); else if (def.id === 'polizei') this.polizei(); else if (def.id === 'doppelgaenger') this.doppel(); else if (def.welt8) {} else if (ctx.haus) this.haus(); else this.laden();
     if (def.job === 'pizza') this.punkte.push({ x: 4, z: -D / 2 + 3.4, r: 2.2, pizzaJob: true });
     return this;
   }
@@ -109,11 +109,13 @@ export class Innenraum {
   haus() {
     const D = this.D, W = this.W, st = this.ctx.stand;
     // Sofa-Ecke und Teppich als Grundausstattung
-    const tep = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), mat(this.ctx.farbe || '#2f80ed')); tep.rotation.x = -Math.PI / 2; tep.position.set(0, 0.02, -1); this.scene.add(tep);
+    const real8 = !!this.ctx.real8 && (this.ctx.eigenes || this.ctx.freund); // Bauauftrag 8: echte Möbel kommen aus moebel8.js
+    if (!real8) { const tep = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), mat(this.ctx.farbe || '#2f80ed')); tep.rotation.x = -Math.PI / 2; tep.position.set(0, 0.02, -1); this.scene.add(tep); }
     const plaetze = []; for (let x = -W / 2 + 2; x <= W / 2 - 2; x += 3) plaetze.push([x, -D / 2 + 1.6, 0]);
     for (let z = -D / 2 + 4.5; z < D / 2 - 3; z += 3) { plaetze.push([-W / 2 + 1.6, z, Math.PI / 2]); plaetze.push([W / 2 - 1.6, z, -Math.PI / 2]); }
     // Grundmöbel stehen immer schon da (nicht kaufen); gekaufte Möbel kommen dazu
-    const moebel = this.ctx.eigenes || this.ctx.freund ? [...GRUND_MOEBEL, ...(this.ctx.moebel || st.moebel)] : GRUND_MOEBEL.slice(1, 5);
+    if (real8) { plaetze.length = 0; for (let x = -W / 2 + 5.5; x <= W / 2 - 5.5; x += 2.4) { if (Math.abs(x) > 1.6) plaetze.push([x, D / 2 - 1.5, Math.PI]); } for (let x = -W / 2 + 6; x <= W / 2 - 6; x += 2.6) if (Math.abs(x) > 2.2) plaetze.push([x, 0.2, 0]); }
+    const moebel = real8 ? [...(this.ctx.moebel || st.moebel)] : this.ctx.eigenes || this.ctx.freund ? [...GRUND_MOEBEL, ...(this.ctx.moebel || st.moebel)] : GRUND_MOEBEL.slice(1, 5);
     moebel.slice(0, plaetze.length).forEach((m, i) => { const [x, z, r] = plaetze[i]; const o = artikel(m); o.position.set(x, 0, z); o.rotation.y = r; this.scene.add(o); this.block(x, z, 1.6, 1.6);
       if (m.art === 'bett' && this.ctx.eigenes) this.punkte.push({ x: x + Math.sin(r) * 1.6, z: z + Math.cos(r) * 1.6, r: 1.7, schlafen: true }); });
     if (this.ctx.eigenes) {

@@ -205,10 +205,10 @@ export function wuensche7Einbauen(Spiel, CFG, E) {
   P.w7InnenBau = function (innen, o) {
     if (!innen || !(o.eigen || o.freund)) return; const sc = innen.scene, W = innen.W, D = innen.D;
     const edel = this.w7Edel(o);
-    perfekteMoebel(innen, edel);
+    if (this.ba8Moebel && CFG.ba8?.echteMoebel !== false) this.ba8Moebel(innen, o); else perfekteMoebel(innen, edel); // Bauauftrag 8: echte Möbel
     if (edel) edlesHaus(innen);
     // Computer (nur bei Ryan und Adam)
-    if (edel) { const pc = computerModell(); pc.position.set(-W / 2 + 2.2, 0, D / 2 - 4.5); pc.rotation.y = Math.PI / 2; sc.add(pc); innen.block(-W / 2 + 2.2, D / 2 - 4.5, 1.6, 1.2); innen.punkte.push({ x: -W / 2 + 3.4, z: D / 2 - 4.5, r: 1.6, w7: 'computer' }); }
+    if (edel && !innen.moebel8) { const pc = computerModell(); pc.position.set(-W / 2 + 2.2, 0, D / 2 - 4.5); pc.rotation.y = Math.PI / 2; sc.add(pc); innen.block(-W / 2 + 2.2, D / 2 - 4.5, 1.6, 1.2); innen.punkte.push({ x: -W / 2 + 3.4, z: D / 2 - 4.5, r: 1.6, w7: 'computer' }); }
     // Einbruchschutz: Fallen-Tafel im eigenen Haus
     if (o.eigen) { innen.punkte.push({ x: W / 2 - 2, z: D / 2 - 6.5, r: 1.6, w7: 'fallen' }); const tafel = innen.schild('🛡️ ' + tx('fallen'), '', '#c0392b', 3.2, 0.8); tafel.position.set(W / 2 - 0.3, 2.4, D / 2 - 6.5); tafel.rotation.y = -Math.PI / 2; sc.add(tafel);
       if (this.stand.w7?.fallen) fallenZeigen(innen, this.stand.w7.fallen); }
@@ -277,7 +277,7 @@ export function wuensche7Einbauen(Spiel, CFG, E) {
     const m = tx('wache_kaputt'); sprechblase('🧱 ' + m, 8000); sprich(null, m);
   };
   P.w7WacheUpdate = function (dt) {
-    const f = this.wacheFlug; if (f) { f.t += dt / 2; const p = f.start.clone().lerp(f.end, Math.min(1, f.t)); p.y += Math.sin(Math.min(1, f.t) * Math.PI) * 18; f.r.lookAt(p); f.r.position.copy(p); if (f.t >= 1) this.w7Einsturz(); return; }
+    const f = this.wacheFlug; if (f) { f.t += dt / (f.dauer || 2); const p = f.start.clone().lerp(f.end, Math.min(1, f.t)); p.y += Math.sin(Math.min(1, f.t) * Math.PI) * 18; f.r.lookAt(p); f.r.position.copy(p); if (f.t >= 1) this.w7Einsturz(); return; }
     const k = this.wacheKaputt; if (!k) return; k.t += dt;
     const faktor = k.phase === 'fallen' ? Math.max(0.04, 1 - k.t / 1.6) : Math.min(1, k.auf);
     for (const e of k.ecken) { for (let j = 0; j < e.idx.length; j++) e.pa.setY(e.idx[j], e.y0[j] * faktor); e.pa.needsUpdate = true; }
@@ -310,11 +310,11 @@ function edlesHaus(innen) {
   const sc = innen.scene, W = innen.W, D = innen.D;
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#7b1e3a'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#d4af37'; x.lineWidth = 10; x.strokeRect(12, 12, 232, 232); x.lineWidth = 4; x.strokeRect(36, 36, 184, 184);
   for (let i = 0; i < 8; i++) { x.save(); x.translate(128, 128); x.rotate(i * Math.PI / 4); x.fillStyle = '#e7c66a'; x.beginPath(); x.ellipse(0, 50, 12, 34, 0, 0, 6.3); x.fill(); x.restore(); } x.fillStyle = '#1d3557'; x.beginPath(); x.arc(128, 128, 22, 0, 6.3); x.fill();
-  const tep = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 1 })); tep.rotation.x = -Math.PI / 2; tep.position.set(0, 0.03, -D / 2 + 6); sc.add(tep);
+  const tep = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 1 })); tep.rotation.x = -Math.PI / 2; tep.position.set(0, 0.03, -D / 2 + 6); if (!innen.moebel8) sc.add(tep); // Bauauftrag 8: kein pinker Teppich mehr
   // Diamanten auf Sockeln (leuchten)
   const dm = new THREE.MeshStandardMaterial({ color: '#bde9ff', emissive: '#4fc3f7', emissiveIntensity: 0.5, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.9 });
   innen.diamanten = [];
-  for (const [dx, dz] of [[-W / 2 + 1.4, -D / 2 + 1.4], [W / 2 - 1.4, -D / 2 + 1.4], [-W / 2 + 1.4, D / 2 - 8], [W / 2 - 1.4, D / 2 - 9]]) {
+  for (const [dx, dz] of (innen.moebel8 ? [[-W / 2 + 4.6, D / 2 - 1.0], [W / 2 - 0.8, -D / 2 + 4.3], [W / 2 - 0.8, D / 2 - 5], [-W / 2 + 0.8, -D / 2 + 6.8]] : [[-W / 2 + 1.4, -D / 2 + 1.4], [W / 2 - 1.4, -D / 2 + 1.4], [-W / 2 + 1.4, D / 2 - 8], [W / 2 - 1.4, D / 2 - 9]])) {
     const so = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 1, 16), mat('#f5f0e1')); so.position.set(dx, 0.5, dz); sc.add(so);
     const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.4), dm); d.position.set(dx, 1.5, dz); d.scale.y = 1.4; sc.add(d); innen.diamanten.push(d); }
   // Kronleuchter
@@ -330,6 +330,7 @@ function edlesHaus(innen) {
   for (const [x2, z2] of [[-0.45, -0.4], [0.45, -0.4], [-0.45, 0.4], [0.45, 0.4]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.6, 8), gold); b.position.set(x2, 0.3, z2); st.add(b); }
   for (const sx of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.9), gold); arm.position.set(sx * 0.55, 0.95, 0); st.add(arm); }
   st.position.set(0, 0, -D / 2 + 3.5); sc.add(st); innen.block(0, -D / 2 + 3.5, 1.3, 1.2); innen.regenbogenStuhl = st;
+  if (innen.moebel8) innen.punkte.push({ x: 0, z: -D / 2 + 4.7, r: 1.0, sitz: 'sitzen', px: 0, pz: -D / 2 + 3.55, rot: 0, h: 0.69 }); // Bauauftrag 8: man kann sich draufsetzen
   // Gold-Bilderrahmen
   for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 2.2), gold); r.position.set(sx * (W / 2 - 0.2), 2.6, -D / 2 + 6); sc.add(r);
     const bild = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.3), new THREE.MeshBasicMaterial({ map: schildTextur('', sx < 0 ? '🏆' : '💎', sx < 0 ? '#1d3557' : '#7b1e3a') })); bild.position.set(sx * (W / 2 - 0.26), 2.6, -D / 2 + 6); bild.rotation.y = -sx * Math.PI / 2; sc.add(bild); }
@@ -449,7 +450,7 @@ function teil3(P, CFG, E) {
   P.tanzPanel = function () {
     const st = this.stand, ra = this.istRA(), hat = st.w7.taenze ||= ['wackeln']; let wahl = st.w7.tanz || 'wackeln';
     const reihe = el('div', { class: 'beruf-liste' });
-    const zeichnen = () => reihe.replaceChildren(...TAENZE.map(d => { const frei = ra || hat.includes(d.id) || d.preis === 0; const b = knopf(`${d.icon} ${tx('tanz_' + d.id)}${frei ? '' : ' · 🪙 ' + geld(d.preis)}`, () => {
+    const zeichnen = () => reihe.replaceChildren(...TAENZE.map(d => { const frei = ra || hat.includes(d.id) || d.preis === 0; const b = knopf(`${d.icon} ${(d.name || tx('tanz_' + d.id))}${frei ? '' : ' · 🪙 ' + geld(d.preis)}`, () => {
       if (!frei) { if (st.geld < d.preis) { toast(tx('zu_wenig')); return; } st.geld -= d.preis; hat.push(d.id); SFX.muenze(); this.hudAktualisieren(); }
       wahl = d.id; st.w7.tanz = d.id; zeichnen(); }, wahl === d.id ? 'blau' : ''); b.id = 'tanz-' + d.id; return b; }));
     zeichnen();
@@ -473,7 +474,7 @@ function teil3(P, CFG, E) {
     const T = this.tanz; T.t += dt; const a = T.alle[T.dran];
     T.lichter.forEach((l, k) => { l.target.position.set(Math.sin(T.t * 1.3 + k) * 4, 0, Math.cos(T.t + k) * 2); });
     for (const b of T.alle) if (b !== a) { b.fig.update(dt, 0, false); b.fig.group.rotation.set(0, 0, 0); b.fig.group.position.y = 0; }
-    if (a) { tanzBewegung(a, T.t, dt); $('tanz-titel').textContent = `${a.ich ? '⭐ ' : ''}${a.n}: ${TAENZE.find(d => d.id === a.tanz).icon} ${tx('tanz_' + a.tanz)}`;
+    if (a) { tanzBewegung(a, T.t, dt); $('tanz-titel').textContent = `${a.ich ? '⭐ ' : ''}${a.n}: ${TAENZE.find(d => d.id === a.tanz).icon} ${TAENZE.find(d => d.id === a.tanz).name || tx('tanz_' + a.tanz)}`;
       if (T.t > (CFG.w7?.tanzSek ?? 5)) { const d = TAENZE.find(x => x.id === a.tanz); const p = Math.min(10, d.punkte + Math.round(Math.random() * (a.ich ? 2 : 1)) - (a.ich ? 0 : 1)); T.punkte.push({ n: a.n, p, ich: a.ich }); $('tanz-punkte').textContent = T.punkte.map(x => `${x.n} ${'⭐'.repeat(Math.max(1, Math.round(x.p / 2)))} ${x.p}`).join(' · ');
         a.fig.group.rotation.set(0, 0, 0); a.fig.group.position.y = 0; a.fig.sitzen?.(false); T.dran++; T.t = 0; } }
     else if (!T.ende) { T.ende = true; const best = T.punkte.slice().sort((x, y) => y.p - x.p || (y.ich ? 1 : -1))[0]; const st = this.stand;
@@ -600,7 +601,8 @@ function teil3(P, CFG, E) {
 }
 const MC = {}; const matCache = art => MC[art] ||= blockMaterial(art);
 const BB = {}; function blockBild(art) { if (BB[art]) return BB[art]; const m = matCache(art); const tex = (Array.isArray(m) ? m[2] : m).map; try { BB[art] = tex.image.toDataURL(); } catch { BB[art] = ''; } return BB[art]; }
-function tanzBewegung(a, t, dt) {
+export const EIGEN = {}; // Bauauftrag 8: eigene Tänze per Name
+export function tanzBewegung(a, t, dt) {
   const g = a.fig.group, f = a.fig; g.rotation.set(0, 0, 0); g.position.y = 0;
   switch (a.tanz) {
     case 'wackeln': f.update(dt, 2.5, false); g.rotation.z = Math.sin(t * 8) * 0.2; break;
@@ -610,6 +612,7 @@ function tanzBewegung(a, t, dt) {
     case 'sitzdreh': f.sitzen?.(true); g.position.y = -0.45; g.rotation.y = t * 9; break; // Sitzen und Drehen
     case 'propeller': f.update(dt, 0, false); f.winken?.(t); g.rotation.y = t * 12; break;
     case 'salto': { const p = (t % 1.6) / 1.6; g.position.y = Math.sin(p * Math.PI) * 2.2; g.rotation.x = -p * Math.PI * 2; f.update(dt, 0, true); break; } // Salto-Tanz
+    default: EIGEN.tanz?.(a, t, dt); break;
     case 'sternsprung': { g.position.y = Math.abs(Math.sin(t * 3)) * 1.6; g.rotation.y = t * 6; g.scale.setScalar(1 + Math.abs(Math.sin(t * 3)) * 0.12); f.update(dt, 0, true); break; }
   }
 }

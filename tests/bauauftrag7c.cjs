@@ -39,7 +39,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     await G(() => document.getElementById('panel-zu').click());
     // Computer nur bei Ryan/Adam
     await G(() => { const g = window.__iw, h = g.meinHaus(); g.betreten({ id: 'zuhause', eigen: true, ...h, def: { name: {}, icon: '⭐' } }); }); await warte(800);
-    ok('Gast: kein Computer im Haus, aber perfekte Dorf-Möbel', await G(() => !window.__iw.innen.punkte.some(x => x.w7 === 'computer') && window.__iw.innen.dorfMoebel === 8));
+    ok('Gast: kein Computer im Haus, aber perfekte Dorf-Möbel', await G(() => !window.__iw.innen.punkte.some(x => x.w7 === 'computer') && (window.__iw.innen.dorfMoebel === 8 || !!window.__iw.innen.moebel8)));
     ok('Gast: keine Fehler', errs.length === 0, errs.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // ---------- Ryan ----------
@@ -57,8 +57,8 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.screenshot({ path: `${out}/b7c-admin.png` }); await zu(); await G(() => { window.__hoeren = ''; });
   // C10 Computer
   await G(() => { const g = window.__iw, h = g.meinHaus(); g.betreten({ id: 'zuhause', eigen: true, ...h, def: { name: {}, icon: '⭐' } }); }); await warte(900);
-  const haus = await G(() => { const i = window.__iw.innen; return { pc: i.punkte.some(x => x.w7 === 'computer'), dia: i.diamanten?.length, stuhl: !!i.regenbogenStuhl, dorf: i.dorfMoebel, W: i.W }; });
-  ok('Ryans Haus: Computer, Diamanten, Regenbogen-Gold-Stuhl, perfekte Möbel, grösser', haus.pc && haus.dia === 4 && haus.stuhl && haus.dorf === 8, JSON.stringify(haus));
+  const haus = await G(() => { const i = window.__iw.innen; return { pc: i.punkte.some(x => x.w7 === 'computer'), dia: i.diamanten?.length, stuhl: !!i.regenbogenStuhl, dorf: i.dorfMoebel, m8: !!i.moebel8, W: i.W }; });
+  ok('Ryans Haus: Computer, Diamanten, Regenbogen-Gold-Stuhl, perfekte Möbel, grösser', haus.pc && haus.dia === 4 && haus.stuhl && (haus.dorf === 8 || haus.m8), JSON.stringify(haus));
   await G(() => { const g = window.__iw, i = g.innen; g.p.x = 0; g.p.z = -i.D / 2 + 7.5; g.p.rot = Math.PI; g.kam.yaw = Math.PI; }); await warte(1500); await p.screenshot({ path: `${out}/b7c-edles-haus.png` });
   await G(() => window.__iw.computerPanel()); await warte(200);
   await G(() => { const f = document.getElementById('pc-feld'); f.value = 'Krone'; f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); }); await warte(200);
@@ -124,7 +124,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < 5; i++) { await zu(); await warte(600); } await G(() => { const g = window.__iw; g.freilassen(); if (g.wo === 'innen') g.raus(); g.schutzBis = Date.now() + 1e7; }); await warte(500); await zu();
   console.log('Zustand nach Tür:', await G(() => JSON.stringify({ wo: window.__iw.wo, ort: window.__iw.innenOrt?.id, gf: !!window.__iw.stand.gefaengnis, panel: !document.getElementById('panel').hidden })));
   // C11 Bauklotz-Rakete auf die Wache
-  await G(() => { const g = window.__iw; g.CFG.w7 = { wacheAufbauMin: 0.4 }; g.stand.w7.wachenRaketen = 1; const o = g.polizeiOrt(); g.p.x = o.x + 20; g.p.z = o.z + 20; g.aktionBestimmen(); });
+  await G(() => { const g = window.__iw; g.CFG.w7 = { wacheAufbauMin: 0.4 }; g.CFG.ba8 = { ...(g.CFG.ba8 || {}), polizeiNachRakete: false }; g.stand.w7.wachenRaketen = 1; const o = g.polizeiOrt(); g.p.x = o.x + 20; g.p.z = o.z + 20; g.aktionBestimmen(); });
   const nichtLeer = await G(() => { const g = window.__iw; window.__gesagt = []; g.freunde.set('test', { daten: { io: 'polizei' }, name: 'Test' }); g.wachenRakete(); g.freunde.delete('test'); return { n: g.stand.w7.wachenRaketen, flug: !!g.wacheFlug, wo: g.wo }; }); await warte(400);
   ok('Rakete nur wenn die Wache leer ist', nichtLeer.n === 1 && !nichtLeer.flug && /noch jemand/.test(await G(() => document.getElementById('sprechtext').textContent + window.__gesagt.join(' '))), JSON.stringify(nichtLeer));
   await G(() => { const g = window.__iw; g.aktionBestimmen(); });

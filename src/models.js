@@ -174,7 +174,7 @@ export function figur({ haut = '#c98e68', haare = '#2b1d14', shirt = '#5a3620', 
     g.traverse(o => { if (o.userData.shirt && k.shirt) o.material = jackeMat(k.shirt); if (o.userData.hose && k.hose) o.material = jeansMat(k.hose); });
     extras.clear();
     if (k.hut === 'kappe') { S(mat(k.hutFarbe || '#e67e22'), 0.4, 0.2, 0.38, 0, 0.36, -0.01, extras); B(mat(k.hutFarbe || '#e67e22'), 0.3, 0.03, 0.18, 0, 0.35, 0.2, extras); }
-    if (k.hut === 'krone') { const kr = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.14, 8, 1, true), mat('#f5c542', { m: 0.7, r: 0.3 })); kr.position.y = 0.47; extras.add(kr); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; K(mat('#f5c542', { m: 0.7, r: 0.3 }), 0.06, 0.1, 0.06, Math.cos(a) * 0.16, 0.58, Math.sin(a) * 0.16, extras); } }
+    if (k.hut === 'krone') { const kr = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.14, 8, 1, true), mat(k.hutFarbe || '#f5c542', { m: 0.7, r: 0.3 })); kr.position.y = 0.47; extras.add(kr); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; K(mat(k.hutFarbe || '#f5c542', { m: 0.7, r: 0.3 }), 0.06, 0.1, 0.06, Math.cos(a) * 0.16, 0.58, Math.sin(a) * 0.16, extras); } }
     if (k.brille) { B(mat('#111', { r: 0.2 }), 0.32, 0.07, 0.03, 0, 0.22, 0.19, extras); }
   };
   let zeit = 0;
@@ -436,7 +436,7 @@ export function artikel(a) {
     case 'shirt': B(mat(farbe), 0.45, 0.5, 0.08, 0, 0.3, 0, g); for (const s of [-1, 1]) B(mat(farbe), 0.2, 0.15, 0.08, s * 0.3, 0.47, 0, g); break;
     case 'hose': for (const s of [-1, 1]) B(mat(farbe), 0.16, 0.6, 0.12, s * 0.1, 0.3, 0, g); B(mat(farbe), 0.38, 0.12, 0.12, 0, 0.6, 0, g); break;
     case 'kappe': S(mat(farbe), 0.35, 0.2, 0.35, 0, 0.1, 0, g); B(mat(farbe), 0.26, 0.03, 0.16, 0, 0.02, 0.2, g); break;
-    case 'krone': { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.16, 8, 1, true), mat('#f5c542', { m: 0.8, r: 0.25 })); k.position.y = 0.1; g.add(k); for (let i = 0; i < 8; i++) { const an = i / 8 * 6.28; K(mat('#f5c542', { m: 0.8, r: 0.25 }), 0.07, 0.12, 0.07, Math.sin(an) * 0.19, 0.24, Math.cos(an) * 0.19, g); } break; }
+    case 'krone': { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.16, 8, 1, true), mat(a.farbe || '#f5c542', { m: 0.8, r: 0.25 })); k.position.y = 0.1; g.add(k); for (let i = 0; i < 8; i++) { const an = i / 8 * 6.28; K(mat(a.farbe || '#f5c542', { m: 0.8, r: 0.25 }), 0.07, 0.12, 0.07, Math.sin(an) * 0.19, 0.24, Math.cos(an) * 0.19, g); } break; }
     case 'brille': for (const s of [-1, 1]) C(mat('#111'), 0.14, 0.03, 0.14, s * 0.1, 0.1, 0, g).rotation.x = Math.PI / 2; B(mat('#111'), 0.06, 0.02, 0.02, 0, 0.11, 0, g); break;
     case 'ball': { const b = S(mat(farbe), 0.35, 0.35, 0.35, 0, 0.18, 0, g); S(mat('#fff'), 0.36, 0.1, 0.36, 0, 0.18, 0, g); break; }
     case 'teddy': S(mat(farbe), 0.36, 0.42, 0.3, 0, 0.22, 0, g); S(mat(farbe), 0.3, 0.3, 0.28, 0, 0.55, 0, g); for (const s of [-1, 1]) { S(mat(farbe), 0.12, 0.12, 0.08, s * 0.13, 0.7, 0, g); S(mat(farbe), 0.12, 0.22, 0.12, s * 0.2, 0.28, 0.05, g); S(mat('#111'), 0.04, 0.04, 0.04, s * 0.06, 0.58, 0.13, g); } S(mat('#e8c9a0'), 0.12, 0.09, 0.08, 0, 0.5, 0.13, g); break;
