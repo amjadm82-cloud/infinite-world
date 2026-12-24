@@ -173,7 +173,7 @@ export function bauauftrag8Einbauen(Spiel, CFG, E) {
     const kind = figur({ shirt: this.sp.jacke || this.sp.farbe, haare: this.sp.haare, haut: this.sp.haut, maedchen: this.istMaedchen?.() });
     for (const [f, z, rot] of [[pol, -1.0, 0], [kind, 1.0, Math.PI]]) { f.update(0.01, 0, false); f.sitzen(true); f.group.position.set(0, 0.5 + SITZ_Y, z); f.group.rotation.y = rot; sc.add(f.group); }
     const k = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 60); k.position.set(3.4, 2.3, 2.9); k.lookAt(0, 0.9, 0);
-    this.gz = { sc, k, pol, kind, t: 0 }; this.gesprZimmerZahl = (this.gesprZimmerZahl || 0) + 1;
+    this.gz = { sc, k, pol, kind, t: 0 }; document.body.classList.add('ba8-vollbild'); this.gesprZimmerZahl = (this.gesprZimmerZahl || 0) + 1;
     this.gzGespraech();
   };
   P.gzFrame = function (dt) {
@@ -212,7 +212,7 @@ export function bauauftrag8Einbauen(Spiel, CFG, E) {
     ablauf().catch(e => { console.error('Gesprächszimmer', e); this.gzErgebnis = 'frei'; });
   };
   P.gzEnde = function () {
-    if (!this.gz) return; this.gz = null; this.raketeGespraechBis = 0; this.stand.gefaengnis = null; this.stand.gesucht = null; this.schutzBis = Date.now() + 60000;
+    if (!this.gz) return; this.gz = null; document.body.classList.remove('ba8-vollbild'); this.raketeGespraechBis = 0; this.stand.gefaengnis = null; this.stand.gesucht = null; this.schutzBis = Date.now() + 60000;
     if (panelOffen()) schliessePanel(); this.speichern(); this.hudAktualisieren(); SFX.tuer?.();
   };
 

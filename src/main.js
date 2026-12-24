@@ -23,6 +23,7 @@ import { rayanEinbauen } from './rayan6.js';
 import { tuerEinbauen } from './tuer.js';
 import { wuensche7Einbauen } from './wuensche7.js';
 import { bauauftrag8Einbauen } from './bauauftrag8.js';
+import { ba8bEinbauen } from './ba8b.js';
 import { BauWelt } from './bauwelt.js';
 import { pizzaEinbauen } from './pizza.js';
 import './texte2.js';
@@ -881,7 +882,7 @@ class Spiel {
       else if (pkt?.doppel && this.geschichte) a = this.geschichte.doppelAktion?.() || null;
       else if (pkt?.doppel) a = null;
       else if (pkt?.sitz) a = this.sitzAktion?.(pkt) || null; // Bauauftrag 8: Sitzen / Hinlegen
-      else if (pkt?.w7) a = this.w7InnenAktion(pkt);
+      else if (pkt?.w7 || pkt?.welt8) a = this.w7InnenAktion(pkt);
       else if (pkt?.umbau) { const n = CFG.laeden.eigenesHaus.stufen[st.hausStufe + 1]; a = n ? { text: `🔨 ${t('umbauen', { x: tn(n.name) })} · ${geld(n.preis)}`, f: () => this.umbauen() } : { text: '🏰 ' + t('schon_schloss'), f: () => {} }; }
     }
     if (this.wo === 'innen' && this.innen && this.geschichte) { const ga = this.geschichte.innenAktion(this.innen.naechsterPunkt(this.p.x, this.p.z)); if (ga) a = ga; }
@@ -1089,4 +1090,4 @@ class Spiel {
   }
 }
 
-regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E);
+regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E);

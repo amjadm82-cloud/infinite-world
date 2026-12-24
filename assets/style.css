@@ -323,3 +323,15 @@ body.im-all .beruf-chip, body.im-all .auftrag-zeile, body.im-bau .beruf-chip, bo
 body.im-stadtbau #luft-banner, body.im-stadtbau #ziel-anzeige, body.im-stadtbau .beruf-chip, body.im-stadtbau .auftrag-zeile { display: none !important; }
 /* Bauauftrag 8: Aufstehen-Knopf unten rechts über «Springen» */
 .aufstehen-knopf { position: fixed; right: calc(20px + env(safe-area-inset-right)); bottom: calc(200px + env(safe-area-inset-bottom)); z-index: 30; padding: 16px 26px; font-size: 24px; font-weight: 800; border-radius: 22px; border: 0; color: #fff; background: linear-gradient(#2ecc71, #1e9e57); box-shadow: 0 6px 0 #157a42; }
+/* Bauauftrag 8: Kräfte, Duelle, Wolken-Haus */
+.kraft-leiste { position: fixed; right: calc(20px + env(safe-area-inset-right)); bottom: calc(300px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; z-index: 30; align-items: center; }
+.kraft-knopf { width: 74px; height: 74px; border-radius: 50%; border: 0; font-size: 34px; background: linear-gradient(#a06cff, #6a3dd6); color: #fff; box-shadow: 0 5px 0 #4a2a9e; }
+.kraft-titel { font-size: 30px; }
+.kraft-chip { margin-top: 6px; display: inline-block; padding: 6px 12px; border-radius: 14px; background: rgba(106,61,214,.85); color: #fff; font-size: 22px; }
+.nach-hause-knopf { bottom: calc(110px + env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); background: linear-gradient(#4aa3ff, #1f6fd6); box-shadow: 0 6px 0 #1550a0; }
+.wolken-anzeige { position: fixed; top: 18%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.92); color: #234; font-size: 26px; font-weight: 800; padding: 14px 24px; border-radius: 24px; z-index: 30; max-width: 80vw; text-align: center; }
+.applaus { display: flex; flex-direction: column; gap: 6px; width: min(60vw, 520px); margin: 8px auto; }
+.applaus-balken { height: 18px; width: 0; border-radius: 9px; background: linear-gradient(90deg, #ffd23f, #ff7b00); transition: width .6s; }
+.applaus-balken.gegner { background: linear-gradient(90deg, #7cd5ff, #2f80ed); }
+.duell-hud .knopf-reihe { justify-content: center; }
+body.ba8-vollbild #hud > *:not(#sprechblase):not(#toast), body.ba8-vollbild #luft-banner, body.ba8-vollbild .kraft-leiste, body.ba8-vollbild #minikarte, body.ba8-vollbild #steuer, body.ba8-vollbild .aufstehen-knopf { display: none !important; }
