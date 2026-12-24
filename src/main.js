@@ -24,7 +24,10 @@ import { tuerEinbauen } from './tuer.js';
 import { wuensche7Einbauen } from './wuensche7.js';
 import { bauauftrag8Einbauen } from './bauauftrag8.js';
 import { ba8bEinbauen } from './ba8b.js';
-import './raum8.js'; // Bauauftrag 8: im All schweben, Mond mit Boden
+import './raum8.js';
+import { wache8Einbauen } from './wache8.js'; // Bauauftrag 8: realistische Polizeiwache
+import { telefon8Einbauen } from './telefon8.js';
+import { malen8Einbauen } from './malen8.js'; // Bauauftrag 8: Mal-Wettbewerb + Galerie // Bauauftrag 8: Telefon mit Kontakten, freihändig // Bauauftrag 8: im All schweben, Mond mit Boden
 import { BauWelt } from './bauwelt.js';
 import { pizzaEinbauen } from './pizza.js';
 import './texte2.js';
@@ -1056,7 +1059,7 @@ class Spiel {
       if (!this.imAuto) motorTon(false, 0);
       if (this.wo !== 'welt') { this.kameraUpdate(echt); this.renderer.render(this.innen.scene, this.kamera); e.endFrame(); return; }
       if (this.auto && !this.imAuto) { this.auto.obj.position.set(this.auto.x, 0, this.auto.z); }
-      this.naviUpdate(); this.adminDingeUpdate?.(echt); this.verkehrsRegeln(echt); this.gesuchtUpdate(echt); this.pizzaUpdate(echt); this.geschichte?.update?.(echt); this.bloecke?.update(echt); this.ballone?.update(echt); this.leben?.update(echt); this.w7Welt?.(echt);
+      this.naviUpdate(); this.adminDingeUpdate?.(echt); this.wacheDraussenUpdate?.(echt); this.verkehrsRegeln(echt); this.gesuchtUpdate(echt); this.pizzaUpdate(echt); this.geschichte?.update?.(echt); this.bloecke?.update(echt); this.ballone?.update(echt); this.leben?.update(echt); this.w7Welt?.(echt);
       if ((this.sichtT = (this.sichtT || 0) + echt) > 0.5) { this.sichtT = 0; const k = this.kamera.position; this.stadt.sicht(k.x, k.z, this.welt.fog.far + 20); }
       $('gesucht-chip').hidden = !this.stand.gesucht;
       // Münzen
@@ -1091,4 +1094,4 @@ class Spiel {
   }
 }
 
-regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E);
+regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E); wache8Einbauen(Spiel); telefon8Einbauen(Spiel, CFG, E); malen8Einbauen(Spiel, CFG);
