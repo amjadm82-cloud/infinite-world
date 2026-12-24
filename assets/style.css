@@ -404,3 +404,15 @@ body.ba8-vollbild #hud > *:not(#sprechblase):not(#toast), body.ba8-vollbild #luf
 .spiel-pfeile { display: flex; gap: 10px; }
 .spiel-pfeil { font-size: 30px; width: 64px; height: 56px; border-radius: 14px; border: none; background: rgba(255,255,255,.18); touch-action: none; }
 .spiel-ende { position: absolute; background: #fff; border-radius: 20px; padding: 22px 28px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: pop .3s; }
+/* Bauauftrag 8: Wunsch-Helfer */
+.wunsch-helfer { display: flex; flex-direction: column; gap: 10px; }
+.wunsch-karte { background: #fffbe6; border: 3px dashed #f5c542; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; animation: pop .3s; }
+.wunsch-zettel { font-size: 20px; font-weight: 700; }
+.wunsch-code b { font-size: 24px; letter-spacing: 2px; background: #fff; padding: 2px 10px; border-radius: 8px; }
+.wunsch-info { font-weight: 700; color: #1e8449; }
+.wunsch-liste { display: flex; flex-direction: column; gap: 6px; }
+.wunsch-zeile { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.05); border-radius: 12px; padding: 6px 8px; }
+.wunsch-zeile-text { flex: 1; }
+.wunsch-st { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #eee; white-space: nowrap; }
+.wunsch-st.geschickt { background: #fdebd0; } .wunsch-st.freigegeben { background: #d6f5df; } .wunsch-st.gebaut { background: #cfe3ff; } .wunsch-st.wartet { background: #f2f2f2; }
+#wunsch-mikro.an { animation: pop .6s infinite alternate; }
