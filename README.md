@@ -91,6 +91,15 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 - **Live-Gespräch mit Rayan** (`src/live.js`, `config/ki.json`, `tools/rayan-vermittler/`): Knopf «Mit Rayan reden» – natürliches Gespräch über Gemini Live, nur über den Vermittler (Schlüssel nie im Spiel). Fester Kinder-Text, strengste Filter, eigener Wortfilter (`src/kifilter.js`) im Vermittler und im Spiel. **Eltern-Schalter** in den Einstellungen (Rechenfrage; Standard aus). `stufe`: `gratis` zum Testen, `bezahlt` für den Store. Ohne Internet: freundlicher Hinweis + feste Sätze.
 - Tests: `tests/bauauftrag7a.cjs` (A), `tests/bauauftrag7b.cjs` (B), `node tests/vermittler.mjs` (Vermittler).
 
+## Bauauftrag 8 (23.12.2026) – Ryans Liste mit Nachträgen 1–12 (ohne Bank-Coup)
+- Admin: jeder Wunsch wird wahr (breite Erkennung DE/EN/AR, sonst das Nächstpassende), Hacker-Rakete trifft die leere Wache und sie baut sich wieder auf, danach Gesprächszimmer statt Gefängnis.
+- Echte Möbel mit Sitzen und Liegen, realistische Polizeiwache mit sprechenden Polizisten, Handy mit Kontakten Adam/Ryan/Polizei (555-POLIZEI), freihändig.
+- Tanz per Name, Tanz-Duell (1000 Startgeld, 1 Mio Preis), Liegestütz-Duell mit Gewichten, Mal-Wettbewerb mit Galerie.
+- Im All frei schweben mit Jetpack, Boden nur auf dem Mond. Magische Portale (Gold Ryan, Blau Adam, Weiss, Regenbogen), Wolken-Wunsch-Haus.
+- Kaufhaus mit Lift und Rolltreppen, Riesenhaus mit Stockwerken und Garage, Streiche mit Blöcken und freundlicher Polizeibesuch.
+- Nur Ryan/Adam: Kleider-Atelier (`src/atelier8.js`), Spiele-Macher-Computer (`src/spiele8.js`), Wunsch-Helfer mit Wunschliste für Papa (`src/wunsch8.js`, Einrichtung in `tools/rayan-vermittler/LIESMICH.md`).
+- Tests: `tests/bauauftrag8*.cjs`, `tests/wunsch-vermittler.mjs`.
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw
