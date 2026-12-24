@@ -115,12 +115,14 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.screenshot({ path: `${out}/b7c-stadt-bauen.png` });
   await G(() => { const g = window.__iw; g.p.rot += 1.5; g.stadtGraben(); g.stadtGraben(); });
   ok('Graben: Loch im Boden', await G(() => Object.keys(window.__iw.stand.w7.loecher).length === 1));
-  await G(() => { const g = window.__iw; const k = Object.keys(g.stand.w7.loecher)[0].split(',').map(Number); const n = g.npc.find(x => !x.auto); n.obj.visible = true; n.obj.position.set(k[0] * 1.5, 0, k[1] * 1.5); g.lochT = 1; g.w7LochCheck(0.1); });
-  for (let i = 0; i < 25 && !(await G(() => window.__iw.lochPolizei === true && /Polizei wurde gerufen/.test(window.__gesagt.join(' ')))); i++) await warte(400);
-  ok('Jemand fällt ins Loch → Polizei gerufen, nach Hause', await G(() => window.__iw.lochPolizei === true && /Polizei wurde gerufen/.test(window.__gesagt.join(' '))));
+  await G(() => { const g = window.__iw; const k = Object.keys(g.stand.w7.loecher)[0].split(',').map(Number); const n = g.npc.find(x => !x.auto); n.obj.visible = true; n.obj.position.set(k[0] * 1.5, 0, k[1] * 1.5); g.CFG.ba8.streicheBisPolizei = 1; g.lochT = 1; g.w7LochCheck(0.1); });
+  // Bauauftrag 8 (Nachtrag 8 D): Polizei erst nach Streichen (hier 1), später freundlicher Besuch zu Hause
+  for (let i = 0; i < 25 && !(await G(() => window.__iw.streichPolizei === true && /Polizei angerufen/.test(window.__gesagt.join(' ')))); i++) await warte(400);
+  ok('Jemand fällt ins Loch → Polizei gerufen', await G(() => window.__iw.streichPolizei === true && /Polizei angerufen/.test(window.__gesagt.join(' '))));
   await G(() => window.__iw.stadtBauEnde());
   await G(() => { const g = window.__iw, h = g.meinHaus(); g.betreten({ id: 'zuhause', eigen: true, ...h, def: { name: {}, icon: '⭐' } }); }); await warte(4500);
-  ok('Polizei klopft wegen dem Loch → Gespräch an der Tür', await G(() => /Polizei an der Tür/.test(document.getElementById('panel-titel').textContent) && /Loch/.test(document.getElementById('tuer-pol')?.textContent || '')));
+  for (let i = 0; i < 40 && !(await G(() => /Löcher/.test(document.getElementById('besuch-pol')?.textContent || ''))); i++) await warte(500);
+  ok('Polizei klopft wegen dem Loch → Gespräch an der Tür', await G(() => /Polizei an der Tür/.test(document.getElementById('panel-titel').textContent) && /Löcher/.test(document.getElementById('besuch-pol')?.textContent || '')));
   for (let i = 0; i < 5; i++) { await zu(); await warte(600); } await G(() => { const g = window.__iw; g.freilassen(); if (g.wo === 'innen') g.raus(); g.schutzBis = Date.now() + 1e7; }); await warte(500); await zu();
   console.log('Zustand nach Tür:', await G(() => JSON.stringify({ wo: window.__iw.wo, ort: window.__iw.innenOrt?.id, gf: !!window.__iw.stand.gefaengnis, panel: !document.getElementById('panel').hidden })));
   // C11 Bauklotz-Rakete auf die Wache
