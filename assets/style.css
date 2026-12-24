@@ -444,3 +444,24 @@ body.ba8-vollbild #wort-jagd { display: none; }
 @keyframes mund-rund { from { transform: scale(0.85, 1); } to { transform: scale(0.65, 1.2); } }
 @keyframes loch-offen { from { ry: 10px; } to { ry: 30px; } }
 @keyframes loch-zu { from { ry: 1px; } to { ry: 14px; } }
+/* Bauauftrag 9 */
+.ba9-leiste { position: fixed; right: max(10px, env(safe-area-inset-right)); top: 42%; z-index: 13; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 8px; pointer-events: auto; }
+.ba9-haupt { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; font-size: 30px; box-shadow: 0 0 18px #fff8; cursor: pointer; }
+.ba9-mehr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #1b1b3ae6; padding: 8px; border-radius: 16px; max-width: 300px; }
+.ba9-mehr[hidden] { display: none; }
+.ba9-k { background: #ffffff1f; color: #fff; border: 1px solid #ffffff44; border-radius: 12px; padding: 8px 6px; font-size: 14px; cursor: pointer; }
+.ba9-blitz { position: fixed; inset: 0; z-index: 40; pointer-events: none; background: radial-gradient(circle, #fff 0%, var(--f) 35%, transparent 75%); animation: ba9blitz 1.4s ease-out forwards; }
+@keyframes ba9blitz { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+.ba9-reset { position: fixed; top: 18%; left: 50%; transform: translateX(-50%); z-index: 41; background: #b71c1ce6; color: #fff; font-size: 22px; font-weight: 800; padding: 12px 20px; border-radius: 18px; text-align: center; max-width: 90vw; pointer-events: none; }
+body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
+@keyframes ba9zeit { 0% { filter: none; transform: none; } 50% { filter: sepia(1) hue-rotate(180deg) blur(3px); transform: rotate(-8deg) scale(1.08); } 100% { filter: none; transform: none; } }
+.ba9-kamera { width: 100%; max-width: 320px; border-radius: 10px; border: 3px solid #333; display: block; margin: 6px auto; }
+.ba9-drei .p-knopf { min-width: 120px; }
+.sr-handy { background: #000; color: #fff; border-radius: 18px; padding: 10px; }
+.sr-icon { background: #000 !important; color: #fff !important; font-weight: 900; font-family: system-ui; }
+.sr-chat { max-height: 38vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.sr-chat .sr-msg { padding: 6px 10px; border-radius: 12px; max-width: 85%; }
+.sr-chat .sr-er { background: #222; align-self: flex-start; } .sr-chat .sr-du { background: #ffd23f; color: #000; align-self: flex-end; }
+.sr-buehne { font-size: 46px; text-align: center; min-height: 70px; transition: transform .5s; }
+.wc-schirm { background: #0b1d2e; color: #9ff; font-family: monospace; border-radius: 12px; padding: 10px; margin: 8px 0; border: 3px solid #234; }
+.wc-balken { height: 12px; background: #123; border-radius: 6px; overflow: hidden; margin-top: 6px; } .wc-balken b { display: block; height: 100%; width: 0; background: #3ec300; transition: width .3s linear; }

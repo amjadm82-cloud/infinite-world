@@ -32,6 +32,7 @@ import { haus8Einbauen } from './haus8.js';
 import { atelier8Einbauen } from './atelier8.js';
 import { spiele8Einbauen } from './spiele8.js';
 import { wunsch8Einbauen } from './wunsch8.js';
+import { ba9Einbauen } from './ba9.js'; import { ba9bEinbauen } from './ba9b.js'; // Bauauftrag 9
 import { lernwelt8Einbauen } from './lernwelt8.js'; // Papa 24.12.: Lernen im Zentrum
 import { kamera8Einbauen } from './kamera8.js'; // Fehler 24.12.: Kamera im Haus // Bauauftrag 8: Wunsch-Helfer // Bauauftrag 8: Spiele-Macher-Computer // Bauauftrag 8: Kleider-Atelier // Bauauftrag 8: Kaufhaus, Riesenhaus, Streiche mit Blöcken // Bauauftrag 8: Mal-Wettbewerb + Galerie // Bauauftrag 8: Telefon mit Kontakten, freihändig // Bauauftrag 8: im All schweben, Mond mit Boden
 import { BauWelt } from './bauwelt.js';
@@ -1100,4 +1101,4 @@ class Spiel {
   }
 }
 
-regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E); wache8Einbauen(Spiel); telefon8Einbauen(Spiel, CFG, E); malen8Einbauen(Spiel, CFG); haus8Einbauen(Spiel, CFG); atelier8Einbauen(Spiel, CFG); spiele8Einbauen(Spiel, CFG); wunsch8Einbauen(Spiel, CFG); kamera8Einbauen(Spiel); lernwelt8Einbauen(Spiel, CFG);
+regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E); wache8Einbauen(Spiel); telefon8Einbauen(Spiel, CFG, E); malen8Einbauen(Spiel, CFG); haus8Einbauen(Spiel, CFG); atelier8Einbauen(Spiel, CFG); spiele8Einbauen(Spiel, CFG); wunsch8Einbauen(Spiel, CFG); kamera8Einbauen(Spiel); lernwelt8Einbauen(Spiel, CFG); ba9Einbauen(Spiel, CFG); ba9bEinbauen(Spiel, CFG);

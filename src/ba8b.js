@@ -25,7 +25,9 @@ const PORTAL_FARBE = { gold: '#f5c542', blau: '#2f80ed', weiss: '#f4f8ff', regen
 const AR_VOR = /^(?:[وفبلك]?(?:ال)?|لل)/;
 export function verbotenWort(text) { const n = norm(text), tok = n.trim().split(' ');
   return VERBOTEN8.find(w => /[؀-ۿ]/.test(w) ? (w.includes(' ') ? n.includes(w) : tok.some(t => t === w || (t.endsWith(w) && AR_VOR.test(t.slice(0, -w.length)) && t.slice(0, -w.length).match(AR_VOR)[0] === t.slice(0, -w.length)))) : n.includes(' ' + w)) || null; }
-export function verboten(text) { return !!verbotenWort(text); }
+const NETT = /(lustig|freundlich|nett|s(ü|ue)ss|lieb|witzig|funny|friendly|cute|silly|kind|لطيف|مضحك)/;
+export function verboten(text) { const w = verbotenWort(text); if (!w) return false; // Papa (BA9): ein lustiges/freundliches Monster ist erlaubt
+  if ((w === 'monster' || w === 'وحش') && NETT.test(norm(text))) { const ohne = norm(text).replace(/monster|وحش/g, ' '); return !!verbotenWort(ohne); } return true; }
 // Fähigkeiten (fliegen, schnell, springen, unsichtbar, riesig, klein, Superkraft) – immer erlaubt, gehen vor allem anderen
 const FAEHIG = [['fliegen', /\b(fliegen|fliege|flug(?!zeug|hafen)|fly|flying|flight|fly away)\b|طير|أطير|اطير|طيران/],
   ['unsichtbar', /\b(unsichtbar|invisible|unsichtbarkeit|invisibility)\b|مخفي|غير مرئي|اختفي|أختفي/],

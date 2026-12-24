@@ -1,7 +1,7 @@
 // Bauauftrag 8 (Nachträge): Texte DE/EN/AR, breite Wunsch-Wörterliste und Kinderfilter.
-export const VERBOTEN8 = ['waffe', 'waffen', 'pistole', 'gewehr', 'bombe', 'messer', 'panzer', 'granate', 'töten', 'toeten', 'blut', 'kanone', 'munition', 'sprengstoff', 'zombie', 'monster', 'gespenst', 'explosion', 'explodier', 'sprengen', 'anzünden', 'anzuenden', 'verbrennen', 'feuer auf', 'abfackeln', 'horror', 'tot ',
-  'gun', 'pistol', 'rifle', 'bomb', 'knife', 'weapon', 'kill', 'blood', 'grenade', 'cannon', 'explosive', 'explode', 'set on fire', 'burn them', 'burn the', 'dead', 'ghost', 'scary',
-  'سلاح', 'مسدس', 'بندقية', 'قنبلة', 'سكين', 'دبابة', 'دم', 'قتل', 'وحش', 'شبح', 'رعب', 'انفجار', 'تفجير', 'أحرق', 'احرق'];
+export const VERBOTEN8 = ['waffe', 'waffen', 'pistole', 'gewehr', 'bombe', 'messer', 'panzer', 'granate', 'töten', 'toeten', 'blut', 'kanone', 'munition', 'sprengstoff', 'zombie', 'monster', 'gespenst', 'explosion', 'explodier', 'sprengen', 'anzünden', 'anzuenden', 'verbrennen', 'feuer auf', 'abfackeln', 'horror', 'tot ', 'schwert', 'schwerter', 'pfeil', 'pfeile', 'armbrust', 'fesseln', 'gefesselt', 'handschellen',
+  'gun', 'pistol', 'rifle', 'bomb', 'knife', 'weapon', 'kill', 'blood', 'grenade', 'cannon', 'explosive', 'explode', 'set on fire', 'burn them', 'burn the', 'dead', 'ghost', 'scary', 'sword', 'arrow', 'crossbow', 'tie up', 'tied up', 'handcuff',
+  'سلاح', 'مسدس', 'بندقية', 'قنبلة', 'سكين', 'دبابة', 'دم', 'قتل', 'وحش', 'شبح', 'رعب', 'انفجار', 'تفجير', 'أحرق', 'احرق', 'سيف', 'سهم', 'قيد'];
 
 // typ: objekt | gebaeude | fahrzeug | tier | portal | kraft | geld. w: alle Wörter (de, en, ar) klein geschrieben.
 const D = (id, icon, typ, de, en, ar, w, extra = {}) => ({ id, icon, typ, name: { de, en, ar }, w, ...extra });
@@ -18,6 +18,7 @@ export const DINGE8 = [
   D('schnell', '⚡', 'kraft', 'Superschnell', 'Super fast', 'سرعة', ['schnell', 'schneller', 'rennen', 'fast', 'speed', 'سريع', 'سرعة'], { kraft: 'schnell' }),
   D('sprung', '🦘', 'kraft', 'Supersprung', 'Super jump', 'قفزة', ['springen', 'sprung', 'hochspringen', 'jump', 'قفز', 'قفزة'], { kraft: 'sprung' }),
   D('riese', '🗿', 'kraft', 'Riesengross', 'Giant', 'عملاق', ['riese', 'gross werden', 'groß werden', 'giant', 'big', 'عملاق', 'كبير'], { kraft: 'gross' }),
+  D('monster', '👾', 'fabel', 'Lustiges Monster', 'Funny monster', 'وحش مضحك', ['lustiges monster', 'lustige monster', 'freundliches monster', 'funny monster', 'friendly monster', 'cute monster', 'وحش مضحك', 'وحش لطيف']),
   D('unsichtbar', '👻', 'kraft', 'Unsichtbar', 'Invisible', 'الاختفاء', ['unsichtbar', 'invisible', 'مخفي'], { kraft: 'unsichtbar' }),
   D('klein', '🐜', 'kraft', 'Ganz klein', 'Tiny', 'صغير', ['klein werden', 'winzig', 'tiny', 'small', 'صغير'], { kraft: 'klein' }),
   D('geld', '💰', 'geld', 'Eine Million Spielgeld', 'One million play money', 'مليون', ['geld', 'million', 'millionen', 'reich', 'money', 'rich', 'coins', 'فلوس', 'مال', 'مليون'], { betrag: 1000000 }),

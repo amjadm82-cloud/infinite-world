@@ -73,7 +73,7 @@ const bis = async (G, f, ms = 15000, a) => { const t0 = Date.now(); while (Date.
 
   if (!nur || nur.includes('rakete')) {
     // ---------- 2) Hacker an der Tür → Polizei glaubt nicht → Rakete → Wache fällt → baut sich auf ----------
-    await G(() => { const g = window.__iw; g.CFG.regeln.tuerGlaubt = 0; g.CFG.w7 = { wacheAufbauMin: 0.35 }; g.CFG.ba8 = { ...(g.CFG.ba8 || {}), polizeiKommtSek: 3, einsturzSek: 5 }; g.stand.gefaengnis = null; g.stand.w7.wachenRaketen = 0; g.hackerTuerBald = true;
+    await G(() => { const g = window.__iw; g.CFG.regeln.tuerGlaubt = 0; g.CFG.w7 = { wacheAufbauMin: 0.35 }; g.CFG.ba8 = { ...(g.CFG.ba8 || {}), polizeiKommtSek: 3, einsturzSek: 5 }; g.CFG.ba9.hackerNeu = false; g.stand.gefaengnis = null; g.stand.w7.wachenRaketen = 0; g.hackerTuerBald = true;
       const h = g.meinHaus(); g.betreten({ id: 'zuhause', eigen: true, ...h, def: { name: {}, icon: '⭐' } }); });
     ok('Hacker: Polizei klingelt an der Tür', await bis(G, () => !!document.getElementById('tuer-pol'), 12000));
     await bis(G, () => !!document.getElementById('tuer-nein'), 8000); await G(() => document.getElementById('tuer-nein').click());

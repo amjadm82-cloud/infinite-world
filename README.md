@@ -108,6 +108,20 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 - **Mundbild:** etwa alle 12 Minuten und nach wiederholt falscher Aussprache. Clips kommen später nach `assets/mundbild/` (siehe dortiges LIESMICH.md); bis dahin animierter Mund + Stimme, das Kind spricht nach.
 - Tests: `tests/fehler24.cjs`, `tests/lern24.cjs`.
 
+## Bauauftrag 9 (24.12.2026) – Ryans Wünsche, von Papa freigegeben
+Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9.js`, Test `tests/bauauftrag9.cjs`.
+1. **Aura**: Ryan gold + weiss, Adam blau + weiss (glänzender Schein + Glitzer), Power-Kleidung (glänzende Jacke mit Streifen, weisse Hose), Zauberbrille. Fliegen wie bisher (Portale/Wunsch).
+2. **Superkräfte** (Knopf ⚡ rechts): ✨ Super-Licht (goldener Glitzer-Blitz, Leute staunen/lachen), 🧊 Einfrieren (Figur kurz im Eis, taut lachend auf), 🪄 Zauberhände (nur Gegenstände: gebaute Blöcke, Wunsch-Dinge – nie Menschen), ⏪ Welt-Reset.
+3. **Zwei Bodyguards** (Ryan gelb + weiss, Adam blau + weiss, glänzend) laufen überall mit; Befehle per Knopf oder Stimme: folgen, tanzen, jubeln, tragen, warten.
+4. **Boss der Welt**: Leute in der Nähe tanzen/jubeln auf Befehl, Rakete steuern. Nach dem Hacken: Auswahl mit 3 Knöpfen 🎤 / Nein / Ja – Rakete trifft die LEERE Wache (Polizei beim Eis-Essen).
+5. **Polizei klopft**: fragt nach dem Hacker; sagt Ryan «ich weiss nichts», findet die Polizei selbst ein Kamera-Bild und die Wahrheit. Niemand anderes wird beschuldigt.
+6. **Rathaus** (gross, dunkel, Goldkante): «Ich bin der Boss» → Wette 100 → Superkraft-Show (Fliegen, Sprung, Super-Licht), Publikum jubelt; nach dem Super-Licht «Okay, okay, du bist der Boss» und 1000 Spielgeld. Kein Gefängnis.
+7. **Boden abbauen** direkt in der Welt (⛏️). Bug behoben: «Abbauen» auf leerem Boden tat nichts, jetzt gräbt es. Polizei: «Warum?» – «Nur zum Spass» – Verwarnung; beim zweiten Mal freundliches Necken → schwarzes Haus (Gespräch, kein Seil), Ryan friert den Polizisten ein und geht raus. 🔄 Boden zurücksetzen.
+8. **Möbel** im Erdgeschoss verteilt: Küche (Herd, Spüle, Kühlschrank), Wohnzimmer mit Fernseher, Schlafecke mit Raumteiler, Arbeitszimmer, Essbereich – mit Schildern.
+9. **Welt-Reset**: Nachricht an alle Mitspieler, 10 s Countdown, Welt zerfällt in Blöcke (Kamera aus der Rakete), Zeit-Reset, Welt baut sich neu auf; alle landen in Ryans Haus. Niemand verliert Geld oder Sachen. Danach überall «Warum hast du das gemacht, Ryan?», Ryans Antwort (Mikrofon) geht an alle. Nur Nachrichten von Ryan/Adam werden angenommen.
+10. **Handy-App «Super Ryan»** (schwarzes Icon, weisses R): offline Helfer zum Reden + Geschichte (Boss für einen Tag … «ich feuere alle» … Ryan ist wieder Boss, Glitzer-Blitz, dreht sich und lacht).
+11. **Wunsch-Computer**: sichere Wünsche, die das Spiel kann (fliegen, lustiges Monster, Tanzwettbewerb) sofort mit Bildschirm «ca. 10 Sekunden»; grosse Listen «ca. 2 Stunden» und seltsame Wünsche → grüner Knopf «An Papa schicken» (Papa-Seite des Vermittlers, Ja/Nein kommt zurück). Filter neu: Schwert, Pfeil, Fesseln verboten; «lustiges Monster» erlaubt.
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw

@@ -94,7 +94,7 @@ export function bauauftrag8Einbauen(Spiel, CFG, E) {
   P.hackerRakete = async function () {
     const sag = async (text, ms = 6000) => { sprechblase('👮 ' + text, ms); await sprichRolle(text, POLIZEI_STIMME, getLang()); };
     this.hackerRaketeLaeuft = true;
-    await sag(tx('hacker_glaubt_nicht'));
+    if (this.ba9OhneSatz) { this.ba9OhneSatz = false; await sag(this.ba9LeerText || tx('hacker_glaubt_nicht')); } else await sag(tx('hacker_glaubt_nicht')); // BA9: nach der Auswahl «Ja»
     // Alle Polizisten gehen Eis essen → Wache ganz leer (niemand drin, niemand verletzt)
     this.polizei?.aufgeben?.(); sirene(false); this.stand.gesucht = null; this.plakateWeg?.();
     if (this.wo === 'innen') this.raus();

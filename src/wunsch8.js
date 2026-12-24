@@ -59,6 +59,7 @@ export function wunsch8Einbauen(Spiel, CFG) {
       text = String(text || '').trim(); if (!text) return;
       if (verboten(' ' + text.toLowerCase() + ' ')) { toast('🚫 ' + tx('nicht_erlaubt'), 3000); sprich(null, tx('nicht_erlaubt')); this.wunschVerboten = (this.wunschVerboten || 0) + 1; return; }
       if (text.length < 3) { toast(tx('kurz'), 2000); return; }
+      if (this.wunschSofort?.(text)) return; // BA9: sichere Wünsche, die das Spiel kann, sofort (ca. 10 s)
       const l = this.wunschListe(); let code; do code = neuerCode(); while (l.some(w => w.code === code));
       l.unshift({ code, text: text.slice(0, 300), status: 'neu', zeit: Date.now() }); this.wunschListeSpeichern(l); SFX.klick?.(); this.wunschHelferPanel(code);
     };
@@ -68,6 +69,7 @@ export function wunsch8Einbauen(Spiel, CFG) {
     const l = this.wunschListe(), w = karte && l.find(x => x.code === karte);
     const kartenEl = w ? el('div', { class: 'wunsch-karte', id: 'wunsch-karte' }, el('div', { class: 'wunsch-zettel' }, '📝 «' + w.text + '»'),
       el('div', { class: 'wunsch-code' }, tx('code') + ': ', el('b', { id: 'wunsch-code' }, w.code)),
+      this.wunschZeit ? el('div', { class: 'wc-schirm', id: 'wunsch-zeit' }, '⏱️ ' + this.wunschZeit(w.text) + ' · ' + (this.wunschGross?.(w.text) ? this.wunschGrossText() : this.wunschPapaText())) : null,
       w.status === 'neu' || w.status === 'wartet' ? Object.assign(knopf('📨 ' + tx('schicken'), async e => { e.target.disabled = true; const ok = await this.wunschSchicken(w.code); const m = ok ? tx('geschickt_info') : tx('wartet_info'); sprechblase('🧞 ' + m, 6000); sprich(null, m); this.wunschHelferPanel(w.code); }, 'gruen bank-gross'), { id: 'wunsch-schicken' })
         : el('div', { class: 'wunsch-info', id: 'wunsch-info' }, '✅ ' + tx('geschickt_info'))) : null;
     const liste = el('div', { class: 'wunsch-liste', id: 'meine-wuensche' }, ...(l.length ? l.map(x => el('div', { class: 'wunsch-zeile', 'data-code': x.code }, el('span', { class: 'wunsch-st ' + x.status }, STATUS_ICON[x.status] + ' ' + tx('s_' + x.status)), el('b', {}, x.code), el('span', { class: 'wunsch-zeile-text' }, x.text),
