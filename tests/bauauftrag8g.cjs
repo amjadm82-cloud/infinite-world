@@ -1,0 +1,45 @@
+// Test Bauauftrag 8, Ergänzung 9 B: Kleider-Atelier nur in Ryans/Adams Haus – entwerfen, anziehen (Figur trägt es), Garderobe.
+// Aufruf: NODE_PATH=$(npm root -g) node tests/bauauftrag8g.cjs "iPad Pro 11 landscape" <ordner>
+const { chromium, devices } = require('playwright');
+const { bedienen } = require('./smoke.cjs');
+const geraet = process.argv[2] || 'iPad Pro 11 landscape', out = process.argv[3] || '.';
+const ergebnisse = []; let fehler = 0;
+const ok = (name, bed, info = '') => { ergebnisse.push(`${bed ? '✅' : '❌'} ${name}${info ? ' – ' + info : ''}`); if (!bed) fehler++; console.log(ergebnisse.at(-1)); };
+const warte = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  process.on('unhandledRejection', e => { console.log(ergebnisse.join('\n')); console.log('ABBRUCH', e.message.split('\n')[0]); process.exit(1); });
+  const b = await chromium.launch();
+  const seite = async wer => { const ctx = await b.newContext({ ...devices[geraet] }); await bedienen(ctx); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(() => { localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: false, sprache: 'de', arabisch: true, grafik: 'schoen', rayanRufen: false })); speechSynthesis.speak = u => setTimeout(() => u.onend?.(), 30); });
+    await p.goto('https://iw.test/?p=' + wer); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 }); await p.tap('#start-knopf'); await warte(3500);
+    const G = (f, a) => p.evaluate(f, a); await G(() => { if (document.getElementById('panel')?.hidden === false) document.getElementById('panel-zu')?.click(); });
+    await G(() => { const g = window.__iw, h = g.meinHaus(); g.betreten({ id: 'zuhause', eigen: true, ...h, def: { name: {}, icon: '⭐' } }); }); await warte(1500); return { p, G, errs, ctx }; };
+  const { p, G, errs } = await seite('ryan');
+  ok('Atelier mit Schaufensterpuppe in Ryans Haus', await G(() => !!window.__iw.atelierPuppe && window.__iw.innen.punkte.some(p => p.w7 === 'atelier8')));
+  await G(() => { const g = window.__iw, pk = g.innen.punkte.find(p => p.w7 === 'atelier8'); g.p.x = pk.x; g.p.z = pk.z; }); await warte(900);
+  ok('Knopf «Kleider-Atelier»', /Kleider-Atelier/.test(await G(() => document.getElementById('k-aktion').textContent)));
+  await G(() => document.getElementById('k-aktion').click()); await warte(400);
+  ok('Atelier: Farben, Muster, Aufdruck, Hose, Schuhe, Hut, Brille, Garderobe', await G(() => ['atelier-shirt', 'atelier-muster', 'atelier-druck', 'atelier-hose', 'atelier-schuhe', 'atelier-hut', 'atelier-brille', 'atelier-garderobe', 'atelier-vorschau'].every(id => document.getElementById(id))));
+  for (const id of ['af-shirt-0', 'aw-muster-punkte', 'af-musterfarbe-2', 'aw-druck-🚀', 'af-hose-5', 'af-schuhe-3', 'aw-hut-zylinder', 'af-hutfarbe-10', 'aw-brille-sonne']) await G(i => document.getElementById(i).click(), id);
+  await p.screenshot({ path: `${out}/b8g-atelier.png` });
+  ok('Vorschau-Puppe trägt den Entwurf', await G(() => window.__iw.atelierPuppe.outfit?.hut === 'zylinder' && window.__iw.atelierPuppe.outfit?.muster === 'punkte'));
+  await G(() => document.getElementById('atelier-anziehen').click()); await warte(300);
+  const f = await G(() => { const fg = window.__iw.fig; let musterJacke = false, schuh = null, hose = null; fg.group.traverse(o => { if (!o.isMesh) return; if (o.userData.shirt && o.material.map) musterJacke = true; if (o.userData.hose) hose = '#' + o.material.color.getHexString(); if (Math.abs(o.position.y + 0.48) < 0.01) schuh = '#' + o.material.color.getHexString(); });
+    return { o: fg.outfit, musterJacke, schuh, hose, extras: fg.atelierExtras?.children.length, druck: !!fg.atelierDruck, gespeichert: window.__iw.stand.kleider.atelier?.hut }; });
+  ok('Figur trägt das Kleid: Muster-Jacke, Hose, Schuhe, Zylinder, Sonnenbrille, Aufdruck', f.o?.hut === 'zylinder' && f.musterJacke && f.hose === '#3498db' && f.schuh === '#2ecc71' && f.extras >= 6 && f.druck && f.gespeichert === 'zylinder', JSON.stringify(f));
+  await G(() => document.getElementById('atelier-speichern').click());
+  ok('Outfit in der Garderobe gespeichert', await G(() => window.__iw.garderobe8().length === 1 && !!document.getElementById('outfit-0')));
+  await G(() => { document.getElementById('aw-hut-krone').click(); document.getElementById('atelier-anziehen').click(); });
+  ok('Neues Outfit: Krone', await G(() => window.__iw.fig.outfit.hut === 'krone'));
+  await G(() => document.querySelector('#outfit-0 .p-knopf.gruen').click());
+  ok('Aus der Garderobe wieder anziehen (Zylinder)', await G(() => window.__iw.fig.outfit.hut === 'zylinder'));
+  await G(() => document.getElementById('panel-zu').click());
+  await G(() => { const g = window.__iw; g.p.x = 0; g.p.z = 0; g.p.rot = 0; g.kam.yaw = Math.PI; g.kam.dist = 3.5; g.kam.pitch = 0.15; }); await warte(2500);
+  await p.screenshot({ path: `${out}/b8g-outfit.png` });
+  await G(() => { window.__iw.raus(); window.__iw.kleiderAnwenden(); }); 
+  ok('Outfit bleibt nach dem Rausgehen', await G(() => window.__iw.fig.outfit?.hut === 'zylinder'));
+  const Gast = await seite('gast1');
+  ok('Gast hat kein Atelier', await Gast.G(() => !window.__iw.atelierPuppe && !window.__iw.innen.punkte.some(p => p.w7 === 'atelier8')));
+  ok('Keine JS-Fehler', errs.length === 0 && Gast.errs.length === 0, [...errs, ...Gast.errs].slice(0, 3).join(' | '));
+  console.log('\n' + ergebnisse.join('\n')); console.log(fehler ? `❌ ${fehler} Fehler` : '✅ alles gut'); await b.close(); process.exit(fehler ? 1 : 0);
+})();

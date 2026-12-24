@@ -372,3 +372,16 @@ body.ba8-vollbild #hud > *:not(#sprechblase):not(#toast), body.ba8-vollbild #luf
 .mal-stimme { background: #fff; border-radius: 12px; padding: 4px 10px; animation: pop .4s; }
 .mal-schluss { align-items: center; }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* Bauauftrag 8: Kleider-Atelier */
+.atelier { display: flex; gap: 14px; flex-wrap: wrap; }
+.atelier-links { flex: 0 0 220px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.atelier-vorschau { border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.atelier-rechts { flex: 1; min-width: 300px; }
+.atelier-zeile { margin-bottom: 6px; }
+.atelier-farben { display: flex; flex-wrap: wrap; gap: 5px; }
+.atelier-farben .mal-farbe { width: 34px; height: 34px; }
+.atelier-wahl .p-knopf { padding: 6px 12px; font-size: 16px; }
+.atelier-garderobe { display: flex; flex-wrap: wrap; gap: 8px; }
+.outfit-karte { display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,.05); border-radius: 12px; padding: 4px; }
+.outfit-karte > span { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.outfit-karte .p-knopf { padding: 4px 8px; }
