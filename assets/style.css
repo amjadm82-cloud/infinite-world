@@ -385,3 +385,22 @@ body.ba8-vollbild #hud > *:not(#sprechblase):not(#toast), body.ba8-vollbild #luf
 .outfit-karte { display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,.05); border-radius: 12px; padding: 4px; }
 .outfit-karte > span { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
 .outfit-karte .p-knopf { padding: 4px 8px; }
+/* Bauauftrag 8: Spiele-Macher */
+.spiel-eingabe { font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 2px solid #c9d3e6; width: 100%; box-sizing: border-box; }
+.spiel-sag { display: flex; gap: 6px; align-items: center; }
+.spiel-sag .p-knopf { flex: none; }
+#spiel-mikro.an { animation: pop .6s infinite alternate; }
+.spiel-figuren { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; }
+.spiel-fig { font-size: 28px; background: rgba(0,0,0,.05); border: none; border-radius: 10px; padding: 2px 6px; }
+.spiele-liste { display: flex; flex-direction: column; gap: 6px; }
+.spiel-karte { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.05); border-radius: 12px; padding: 5px; }
+.spiel-karte-bild { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex: none; }
+.spiel-karte-name { flex: 1; font-weight: 700; }
+.spiel-karte .p-knopf { padding: 6px 10px; }
+.spiel-ansicht { position: fixed; inset: 0; z-index: 60; background: #1d2238; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 8px 8px; }
+.spiel-kopf { display: flex; align-items: center; gap: 14px; color: #fff; font-size: 20px; width: min(96vw, 960px); }
+.spiel-kopf .spiel-info { flex: 1; text-align: center; font-weight: 700; }
+#spiel-feld { width: min(96vw, calc((100vh - 170px) * 1.6)); aspect-ratio: 960 / 600; border-radius: 16px; touch-action: none; background: #8fd16a; }
+.spiel-pfeile { display: flex; gap: 10px; }
+.spiel-pfeil { font-size: 30px; width: 64px; height: 56px; border-radius: 14px; border: none; background: rgba(255,255,255,.18); touch-action: none; }
+.spiel-ende { position: absolute; background: #fff; border-radius: 20px; padding: 22px 28px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: pop .3s; }
