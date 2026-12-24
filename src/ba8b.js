@@ -15,11 +15,30 @@ import { TAENZE, EIGEN, tanzBewegung } from './wuensche7.js';
 import { TXB, DINGE8, VERBOTEN8 } from './texte8b.js';
 
 const tx = (k, v) => { const L = TXB[getLang()] || TXB.de; let s = L[k] ?? TXB.de[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replaceAll('{' + a + '}', b); return s; };
-const norm = s => ' ' + (s || '').toLowerCase().replace(/[.,!?;:«»"'()\-–]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+// Fehler 24.12.: typische Hörfehler der Spracherkennung («fliegen» → «flee gun», «fly away» → «away») werden vor dem Filter korrigiert
+const HOERFEHLER = [[/\b(flee|flea|fly|flie|flee?|free|fli|flye?)[ -]?guns?\b/g, 'fliegen'], [/\bflieg(e|en)?n?\b/g, 'fliegen'], [/^ ?(fly )?away ?$/g, 'fliegen'], [/\bflyaway\b/g, 'fly away']];
+const norm = s => { let x = (s || '').toLowerCase().replace(/[.,!?;:«»"'()\-–]/g, ' ').replace(/\s+/g, ' ').trim(); for (const [re, n] of HOERFEHLER) x = x.replace(re, n); return ' ' + x + ' '; };
 const PORTAL_FARBE = { gold: '#f5c542', blau: '#2f80ed', weiss: '#f4f8ff', regenbogen: '#ff5fa2' };
 
 // ---------- Erkennung ----------
-export function verboten(text) { const n = norm(text); return VERBOTEN8.some(w => /[؀-ۿ]/.test(w) ? n.includes(w) : n.includes(' ' + w)); }
+// Arabisch: ganzes Wort mit Vorsilben (و ف ب ل ك ال), damit z. B. «قدم» (Fuss) nicht als «دم» gilt
+const AR_VOR = /^(?:[وفبلك]?(?:ال)?|لل)/;
+export function verbotenWort(text) { const n = norm(text), tok = n.trim().split(' ');
+  return VERBOTEN8.find(w => /[؀-ۿ]/.test(w) ? (w.includes(' ') ? n.includes(w) : tok.some(t => t === w || (t.endsWith(w) && AR_VOR.test(t.slice(0, -w.length)) && t.slice(0, -w.length).match(AR_VOR)[0] === t.slice(0, -w.length)))) : n.includes(' ' + w)) || null; }
+export function verboten(text) { return !!verbotenWort(text); }
+// Fähigkeiten (fliegen, schnell, springen, unsichtbar, riesig, klein, Superkraft) – immer erlaubt, gehen vor allem anderen
+const FAEHIG = [['fliegen', /\b(fliegen|fliege|flug(?!zeug|hafen)|fly|flying|flight|fly away)\b|طير|أطير|اطير|طيران/],
+  ['unsichtbar', /\b(unsichtbar|invisible|unsichtbarkeit|invisibility)\b|مخفي|غير مرئي|اختفي|أختفي/],
+  ['superkraft', /\b(superkraft|superkräfte|superkraefte|superheld|superpower|superpowers|superhero|super kraft|super power)\b|قوة خارقة|قوى خارقة|بطل خارق/],
+  ['schnell', /\b(super ?schnell|schnell (rennen|laufen|sein|werden)|rennen|run fast|super ?fast|super ?speed|very fast|really fast)\b|سريع جدا|أركض بسرعة/],
+  ['sprung', /\b(hoch springen|hochspringen|super ?sprung|super ?jump|jump high|high jump|weit springen)\b|أقفز عاليا|قفزة عالية/],
+  ['riese', /\b(riesig|riesengross|riese werden|ein riese|gross werden|groß werden|giant|huge|be big|get big)\b|عملاق/],
+  ['klein', /\b(klein werden|winzig|ganz klein|tiny|be small|get small|shrink)\b|صغير جدا/],
+  ['stark', /\b(super ?stark|superstärke|stark sein|stark werden|super strong|super strength|be strong)\b|قوي جدا/]];
+export function faehigkeit(text) { const n = norm(text); for (const [id, re] of FAEHIG) if (re.test(n)) return DINGE8.find(d => d.id === id) || null; return null; }
+// Aus mehreren Erkennungs-Varianten («a|b|c») die beste wählen: Fähigkeit > bekannter Wunsch ohne Verbotenes > ohne Verbotenes > erste
+export function besteVariante(roh, kennt) { const alt = [...new Set(String(roh || '').split('|').map(x => x.trim()).filter(Boolean))]; if (alt.length < 2) return alt[0] || '';
+  return alt.find(a => faehigkeit(a)) || alt.find(a => !verboten(a) && kennt?.(a)) || alt.find(a => !verboten(a)) || alt[0]; }
 export function erkenneBreit(text) {
   const n = norm(text); let best = null, bestL = 0;
   for (const d of DINGE8) for (const w of d.w) { const ok = /[؀-ۿ]/.test(w) ? n.includes(w) : n.includes(' ' + w); if (ok && w.length > bestL) { best = d; bestL = w.length; } }
@@ -78,7 +97,9 @@ export function ba8bEinbauen(Spiel, CFG, E) {
     text = (text || '').trim(); if (gehoert) gehoert.textContent = text ? '🗣️ ' + this.ba8tx('admin_gehoert', { x: text }) : '';
     const sag = (m) => { if (aus) aus.textContent = m; sprich(null, m.replace(/^\S+\s/, '')); };
     if (!text) { this.adminLogSchreiben({ quelle, gehoert: '', erkannt: null }); sag('🤔 ' + this.ba8tx('admin_nichts_gehoert')); return false; }
-    if (verboten(text)) { this.adminLogSchreiben({ quelle, gehoert: text, erkannt: 'verboten' }); sag('🙅 ' + tx('nicht_erlaubt')); return false; }
+    const fk = faehigkeit(text);
+    if (fk && !verboten(text)) { this.adminBreitErfuellen(fk, '', 1); this.adminLogSchreiben({ quelle, gehoert: text, erkannt: fk.id, typ: 'kraft', sichtbar: true }); this.adminZahl = (this.adminZahl || 0) + 1; this.adminErfuellt = (this.adminErfuellt || 0) + 1; sag(`✨ ${fk.icon} ${fk.name?.[getLang()] || fk.name?.de} – ${this.ba8tx7('erschienen')}`); return true; }
+    if (verboten(text)) { this.wunschAblehnen(text, quelle); this.adminLogSchreiben({ quelle, gehoert: text, erkannt: 'verboten', wort: verbotenWort(text) }); sag('🙅 ' + tx('nicht_erlaubt')); return false; }
     // 1) die normalen Wünsche (Hund, Krone, Auto, Schloss …)
     const r = this.w7Erkennen(text);
     if (r) { const { n, farbe } = this.adminVariante(r.d, r.farbe); const icon = this.wunschErfuellen(r.d, farbe); const gr = this.adminErscheinen(r.d, farbe, n);
@@ -125,12 +146,14 @@ export function ba8bEinbauen(Spiel, CFG, E) {
     if (k === 'maechtig') Object.assign(kr, { schnell: 1.6, sprung: 2, gross: 1.15, stark: true });
     else if (k === 'stark') Object.assign(kr, { stark: true, sprung: Math.max(kr.sprung || 1, 1.4) });
     else if (k === 'super') Object.assign(kr, { fliegen: true, stark: true, sprung: 2.5, schnell: Math.max(kr.schnell || 1, 1.8), titel: true, gross: 1.15 });
-    else if (k === 'fliegen') kr.fliegen = true; else if (k === 'schnell') kr.schnell = 1.8; else if (k === 'sprung') kr.sprung = 2.5; else if (k === 'gross') kr.gross = 1.4; else if (k === 'klein') kr.gross = 0.7;
+    else if (k === 'fliegen') kr.fliegen = true; else if (k === 'schnell') kr.schnell = 1.8; else if (k === 'sprung') kr.sprung = 2.5; else if (k === 'gross') kr.gross = 1.4; else if (k === 'klein') kr.gross = 0.7; else if (k === 'unsichtbar') kr.unsichtbarBis = Date.now() + 90000;
     this.kraftAnwenden(); this.speichern(); SFX.wunsch();
     const m = '⚡ ' + tx('kraft_' + k); sprechblase(m, 5000); sprich(null, tx('kraft_' + k));
   };
   P.kraftAnwenden = function () {
     const kr = this.stand.ba8Kraft || {}; this.fig.group.scale.setScalar(kr.gross || 1);
+    const unsicht = (kr.unsichtbarBis || 0) > Date.now(); if (unsicht !== !!this.figUnsichtbar) { this.figUnsichtbar = unsicht; this.fig.group.traverse(o => { if (o.isMesh && o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) { if (unsicht) { m.userData.altOp ??= m.opacity; m.userData.altTr ??= m.transparent; m.transparent = true; m.opacity = 0.22; } else if (m.userData.altOp != null) { m.opacity = m.userData.altOp; m.transparent = m.userData.altTr; } m.needsUpdate = true; } } });
+      clearTimeout(this.unsichtT); if (unsicht) this.unsichtT = setTimeout(() => this.kraftAnwenden(), kr.unsichtbarBis - Date.now() + 50); }
     if (kr.titel && !this.titelSchild) { this.titelSchild = this.namensSchild(this.fig.group, '👑 ' + tx('boss'), '#7b2cbf'); this.titelSchild.scale.set(2.6, 0.62, 1); this.titelSchild.position.y = 2.75; }
     let leiste = $('kraft-leiste'); const zeigen = kr.fliegen && this.wo === 'welt';
     if (zeigen && !leiste) { leiste = el('div', { class: 'kraft-leiste', id: 'kraft-leiste' });
@@ -139,7 +162,7 @@ export function ba8bEinbauen(Spiel, CFG, E) {
       halt(hoch, 1); halt(runter, -1); leiste.append(el('div', { class: 'kraft-titel' }, '🦸'), hoch, runter); document.body.append(leiste); }
     if (leiste) leiste.hidden = !zeigen;
     const chip = $('kraft-chip') || (() => { const c = el('div', { class: 'kraft-chip', id: 'kraft-chip' }); $('hud')?.append(c); return c; })();
-    const t2 = [kr.fliegen && '🦸', kr.stark && '💪', kr.sprung > 1 && '🦘', kr.schnell > 1 && '⚡', kr.gross > 1 && '⬆️'].filter(Boolean).join(' '); chip.textContent = t2; chip.hidden = !t2;
+    const t2 = [unsicht && '👻', kr.fliegen && '🦸', kr.stark && '💪', kr.sprung > 1 && '🦘', kr.schnell > 1 && '⚡', kr.gross > 1 && '⬆️'].filter(Boolean).join(' '); chip.textContent = t2; chip.hidden = !t2;
   };
   const altSpringen = P.springen;
   P.springen = function () { const vor = this.p.vy; altSpringen.call(this); const kr = this.stand.ba8Kraft; if (kr?.sprung > 1 && this.p.vy > vor) this.p.vy *= Math.sqrt(kr.sprung); if (kr?.fliegen && this.wo === 'welt' && !this.imAuto) { this.flugH = Math.max(this.flugH || 0, this.p.y + 2); } };
@@ -264,15 +287,19 @@ export function ba8bEinbauen(Spiel, CFG, E) {
     try {
       while (this.wo === 'innen' && this.innen?.welt8?.art === 'wolken') {
         anzeige().textContent = '👂 ' + tx('wolken_sprich');
-        const x = await hoere(z => { anzeige().textContent = '🗣️ ' + z; });
+        const x = await this.wunschHoerenBest(z => { anzeige().textContent = '🗣️ ' + z.split('|')[0]; });
         if (!(this.wo === 'innen' && this.innen?.welt8?.art === 'wolken')) break;
         if (x && x.trim()) this.wolkenWunsch(x.trim()); else await new Promise(r => setTimeout(r, 900)); // Pause bei Stille
       }
     } finally { this.wolkenHoertGerade = false; $('wolken-anzeige')?.remove(); }
   };
+  P.wunschAblehnen = function (text, quelle) { const e = { zeit: new Date().toISOString(), quelle, gehoert: text, wort: verbotenWort(text) }; (this.ablehnungen8 ||= []).push(e); if (this.ablehnungen8.length > 50) this.ablehnungen8.shift(); console.info('[Wunsch abgelehnt]', e); };
+  P.wunschHoerenBest = async function (onZ) { const roh = await hoere(onZ, undefined, 3); const t = besteVariante(roh, x => !!(this.w7Erkennen(x) || erkenneBreit(x)?.genau)); this.letzteVarianten = roh; return t; };
+  P.w7WunschHoeren = async function (ausgabe) { ausgabe.textContent = '👂 ' + this.ba8tx7('sprich_wunsch'); return kannHoeren() ? await this.wunschHoerenBest(z => { ausgabe.textContent = '🗣️ ' + z.split('|')[0]; }) : ''; };
   P.wolkenWunsch = function (text) {
-    const a = $('wolken-anzeige'); if (verboten(text)) { if (a) a.textContent = '🙅 ' + tx('nicht_erlaubt'); sprich(null, tx('nicht_erlaubt')); return false; }
-    const r = this.w7Erkennen(text); const b = r ? null : erkenneBreit(text);
+    const a = $('wolken-anzeige'); const fk = faehigkeit(text);
+    if (verboten(text)) { this.wunschAblehnen(text, 'wolken'); this.adminLogSchreiben?.({ quelle: 'wolken', gehoert: text, erkannt: 'verboten', wort: verbotenWort(text) }); if (a) a.textContent = '🙅 ' + tx('nicht_erlaubt'); sprich(null, tx('nicht_erlaubt')); return false; }
+    const r = fk ? null : this.w7Erkennen(text); const b = fk ? { d: fk, genau: true } : r ? null : erkenneBreit(text);
     const eintrag = r ? { normal: r } : { breit: b?.d || { id: 'geschenk', icon: '🎁', typ: 'objekt' }, name: b ? (b.d.name?.[getLang()] || b.d.name?.de) : text };
     this.wolkenWuensche.push(eintrag); this.adminLogSchreiben?.({ quelle: 'wolken', gehoert: text, erkannt: r?.d.id || eintrag.breit.id });
     const icon = r ? r.d.icon : eintrag.breit.icon; if (a) a.textContent = '✨ ' + icon + ' ' + tx('wolken_wird_wahr'); sprich(null, tx('wolken_wird_wahr')); SFX.wunsch();

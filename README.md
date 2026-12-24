@@ -100,6 +100,14 @@ Der Workflow erledigt das auch automatisch, wenn die Datei in `data/staedte/` fe
 - Nur Ryan/Adam: Kleider-Atelier (`src/atelier8.js`), Spiele-Macher-Computer (`src/spiele8.js`), Wunsch-Helfer mit Wunschliste für Papa (`src/wunsch8.js`, Einrichtung in `tools/rayan-vermittler/LIESMICH.md`).
 - Tests: `tests/bauauftrag8*.cjs`, `tests/wunsch-vermittler.mjs`.
 
+## 24.12.2026 – Fehler (Ryan) und «Lernen im Zentrum» (Papa)
+- **Wunsch-Portal / Admin:** Fähigkeiten sind erlaubt (fliegen, fly, super schnell, hoch springen, unsichtbar, riesig/klein, Superkraft). Hörfehler wie «flee gun»/«away» werden als «fliegen» verstanden (3 Erkennungs-Varianten). Nur echte Gefahren werden abgelehnt (Waffen, Gewalt, Gruseliges, Feuer/Explosion gegen Figuren); jede Ablehnung wird geloggt (`ablehnungen8`, Konsole «[Wunsch abgelehnt]»). `src/ba8b.js`, `src/texte8b.js`.
+- **Kamera im Haus** (`src/kamera8.js`): nah hinter der Figur, rückt vor Wänden vor, steigt oder dreht seitlich weg statt durch Wände zu gehen. Hacker-Computer: «Hacken»-Knopf erscheint, wenn man vor dem Schreibtisch steht.
+- **Buchstaben-Jagd** (`src/lernwelt8.js`): oben immer das aktuelle Wort (MynaLingua-Wortliste, Stufen je Kind). Viele leuchtende, bewegte Buchstaben beim Fahren (auf der Strasse), Laufen, Springen, über den Dächern, beim Fliegen, in Portal-Welten und im All (dort mit Ablenkern). Etwa 40 % sind der nächste richtige Buchstabe. Beim Einsammeln spricht die MynaLingua-Lautaufnahme den Laut («m», nicht «em»); Laut-Gruppen (sch, ei, au …) mit der Gerätestimme. Wort fertig → Kind sagt es laut (freihändig, mehrere Versuche, Hilfe mit Silben); ohne Mikrofon: Wort hören und unter drei antippen. Belohnung: Spielgeld + Stern.
+- **Automatisch schwerer:** 5 Stufen (ganz kurz → kurz → Laut-Gruppen → lang → Sätze). 8 von 10 richtig → nächste Stufe, 3 Fehler in den letzten 5 → sanft eine zurück. **Wiederholung** nach 1, 3, 7, 14, 30 Tagen. **Papa-Übersicht** (📊 im Wort-Banner): Stufe, heute gelernte Wörter, Liste aller gelernten Wörter mit nächster Wiederholung.
+- **Mundbild:** etwa alle 12 Minuten und nach wiederholt falscher Aussprache. Clips kommen später nach `assets/mundbild/` (siehe dortiges LIESMICH.md); bis dahin animierter Mund + Stimme, das Kind spricht nach.
+- Tests: `tests/fehler24.cjs`, `tests/lern24.cjs`.
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw

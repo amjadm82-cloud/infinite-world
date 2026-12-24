@@ -182,8 +182,9 @@ export function realeMoebel(innen, opt = {}) {
   // Hacker-Ecke hinten links
   const hx = L + 1.9, hz = H + 0.55; innen.moebel8.hacker = setz(hackerTisch(), hx, hz); innen.block(hx, hz, 2.7, 0.9);
   const gs = setz(gamingStuhl(opt.edel ? '#c9a227' : '#c0392b'), hx, H + 1.5, Math.PI); innen.block(hx, H + 1.5, 0.6, 0.6); innen.moebel8.gamingStuhl = gs;
-  sitzPunkt('hacker', hx + 0.9, H + 2.2, hx, H + 1.5, Math.PI, 0.53, 1.3);
-  if (opt.computer) innen.punkte.push({ x: hx - 0.9, z: H + 2.1, r: 0.9, w7: 'computer' }); // Computer-Wünsche (Bauauftrag 7) am selben Tisch
+  // Fehler 24.12.: «Hacken» erscheint, wenn man vor dem Tisch/Stuhl steht; Wunsch-Computer am linken Tischende (überlappt nicht)
+  sitzPunkt('hacker', hx, H + 2.25, hx, H + 1.5, Math.PI, 0.53, 1.6);
+  if (opt.computer) innen.punkte.push({ x: hx - 1.0, z: H + 1.2, r: 0.7, w7: 'computer' }); // Computer-Wünsche (Bauauftrag 7) am selben Tisch
   setz(stehlampe(true), L + 0.4, H + 1.7); innen.block(L + 0.4, H + 1.7, 0.4, 0.4);
   if (opt.schild) { const s = opt.schild; s.position.set(hx, 2.3, H + 0.08); sc.add(s); }
   // Bücherregal und Bild an der Rückwand

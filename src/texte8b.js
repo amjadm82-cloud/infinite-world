@@ -1,7 +1,7 @@
 // Bauauftrag 8 (Nachträge): Texte DE/EN/AR, breite Wunsch-Wörterliste und Kinderfilter.
-export const VERBOTEN8 = ['waffe', 'waffen', 'pistole', 'gewehr', 'bombe', 'messer', 'panzer', 'granate', 'töten', 'toeten', 'blut', 'kanone', 'munition', 'sprengstoff', 'zombie', 'monster', 'gespenst', 'horror', 'tot ',
-  'gun', 'pistol', 'rifle', 'bomb', 'knife', 'weapon', 'tank', 'kill', 'blood', 'grenade', 'cannon', 'explosive', 'dead', 'ghost', 'scary',
-  'سلاح', 'مسدس', 'بندقية', 'قنبلة', 'سكين', 'دبابة', 'دم', 'قتل', 'وحش', 'شبح', 'رعب'];
+export const VERBOTEN8 = ['waffe', 'waffen', 'pistole', 'gewehr', 'bombe', 'messer', 'panzer', 'granate', 'töten', 'toeten', 'blut', 'kanone', 'munition', 'sprengstoff', 'zombie', 'monster', 'gespenst', 'explosion', 'explodier', 'sprengen', 'anzünden', 'anzuenden', 'verbrennen', 'feuer auf', 'abfackeln', 'horror', 'tot ',
+  'gun', 'pistol', 'rifle', 'bomb', 'knife', 'weapon', 'kill', 'blood', 'grenade', 'cannon', 'explosive', 'explode', 'set on fire', 'burn them', 'burn the', 'dead', 'ghost', 'scary',
+  'سلاح', 'مسدس', 'بندقية', 'قنبلة', 'سكين', 'دبابة', 'دم', 'قتل', 'وحش', 'شبح', 'رعب', 'انفجار', 'تفجير', 'أحرق', 'احرق'];
 
 // typ: objekt | gebaeude | fahrzeug | tier | portal | kraft | geld. w: alle Wörter (de, en, ar) klein geschrieben.
 const D = (id, icon, typ, de, en, ar, w, extra = {}) => ({ id, icon, typ, name: { de, en, ar }, w, ...extra });
@@ -18,6 +18,7 @@ export const DINGE8 = [
   D('schnell', '⚡', 'kraft', 'Superschnell', 'Super fast', 'سرعة', ['schnell', 'schneller', 'rennen', 'fast', 'speed', 'سريع', 'سرعة'], { kraft: 'schnell' }),
   D('sprung', '🦘', 'kraft', 'Supersprung', 'Super jump', 'قفزة', ['springen', 'sprung', 'hochspringen', 'jump', 'قفز', 'قفزة'], { kraft: 'sprung' }),
   D('riese', '🗿', 'kraft', 'Riesengross', 'Giant', 'عملاق', ['riese', 'gross werden', 'groß werden', 'giant', 'big', 'عملاق', 'كبير'], { kraft: 'gross' }),
+  D('unsichtbar', '👻', 'kraft', 'Unsichtbar', 'Invisible', 'الاختفاء', ['unsichtbar', 'invisible', 'مخفي'], { kraft: 'unsichtbar' }),
   D('klein', '🐜', 'kraft', 'Ganz klein', 'Tiny', 'صغير', ['klein werden', 'winzig', 'tiny', 'small', 'صغير'], { kraft: 'klein' }),
   D('geld', '💰', 'geld', 'Eine Million Spielgeld', 'One million play money', 'مليون', ['geld', 'million', 'millionen', 'reich', 'money', 'rich', 'coins', 'فلوس', 'مال', 'مليون'], { betrag: 1000000 }),
   // Gebäude
@@ -110,7 +111,7 @@ export const TXB = {
   de: {
     nicht_erlaubt: 'Das ist nicht erlaubt. Wünsch dir lieber etwas Lustiges!',
     kraft_maechtig: 'Du bist jetzt sehr mächtig: stärker, schneller, höher springen!', kraft_stark: 'Du bist jetzt stark!', kraft_super: 'Superkräfte! Du kannst fliegen – du bist der Boss des Universums!',
-    kraft_fliegen: 'Du kannst jetzt fliegen! Benutze ⬆️ und ⬇️.', kraft_schnell: 'Du bist jetzt superschnell!', kraft_sprung: 'Supersprung!', kraft_gross: 'Du bist jetzt riesig!', kraft_klein: 'Du bist jetzt ganz klein!',
+    kraft_unsichtbar: 'Du bist jetzt unsichtbar – 90 Sekunden lang!', kraft_fliegen: 'Du kannst jetzt fliegen! Benutze ⬆️ und ⬇️.', kraft_schnell: 'Du bist jetzt superschnell!', kraft_sprung: 'Supersprung!', kraft_gross: 'Du bist jetzt riesig!', kraft_klein: 'Du bist jetzt ganz klein!',
     boss: 'Boss des Universums', superkraefte: 'Superkräfte holen', nach_hause: 'Nach Hause',
     portal_rein_gold: 'Durch das goldene Portal', portal_rein_blau: 'Durch das blaue Portal', portal_rein_weiss: 'Durch das weisse Portal', portal_rein_regenbogen: 'Durch das Regenbogen-Portal',
     welt_magie: 'Magische Welt', welt_wolken: 'Wolken-Haus', welt_regenbogen: 'Regenbogen-Welt',
@@ -130,7 +131,7 @@ export const TXB = {
   en: {
     nicht_erlaubt: 'That is not allowed. Wish for something fun instead!',
     kraft_maechtig: 'You are very powerful now: stronger, faster, higher jumps!', kraft_stark: 'You are strong now!', kraft_super: 'Superpowers! You can fly – you are the boss of the universe!',
-    kraft_fliegen: 'You can fly now! Use ⬆️ and ⬇️.', kraft_schnell: 'You are super fast now!', kraft_sprung: 'Super jump!', kraft_gross: 'You are giant now!', kraft_klein: 'You are tiny now!',
+    kraft_unsichtbar: 'You are invisible now – for 90 seconds!', kraft_fliegen: 'You can fly now! Use ⬆️ and ⬇️.', kraft_schnell: 'You are super fast now!', kraft_sprung: 'Super jump!', kraft_gross: 'You are giant now!', kraft_klein: 'You are tiny now!',
     boss: 'Boss of the universe', superkraefte: 'Get superpowers', nach_hause: 'Go home',
     portal_rein_gold: 'Through the golden portal', portal_rein_blau: 'Through the blue portal', portal_rein_weiss: 'Through the white portal', portal_rein_regenbogen: 'Through the rainbow portal',
     welt_magie: 'Magic world', welt_wolken: 'Cloud house', welt_regenbogen: 'Rainbow world',
@@ -150,7 +151,7 @@ export const TXB = {
   ar: {
     nicht_erlaubt: 'هذا غير مسموح. تمنَّ شيئاً مضحكاً بدلاً من ذلك!',
     kraft_maechtig: 'أنت الآن قوي جداً: أقوى وأسرع وتقفز أعلى!', kraft_stark: 'أنت الآن قوي!', kraft_super: 'قوى خارقة! تستطيع الطيران – أنت زعيم الكون!',
-    kraft_fliegen: 'تستطيع الطيران الآن! استخدم ⬆️ و ⬇️.', kraft_schnell: 'أنت الآن سريع جداً!', kraft_sprung: 'قفزة خارقة!', kraft_gross: 'أنت الآن عملاق!', kraft_klein: 'أنت الآن صغير جداً!',
+    kraft_unsichtbar: 'أنت الآن مخفي – لمدة 90 ثانية!', kraft_fliegen: 'تستطيع الطيران الآن! استخدم ⬆️ و ⬇️.', kraft_schnell: 'أنت الآن سريع جداً!', kraft_sprung: 'قفزة خارقة!', kraft_gross: 'أنت الآن عملاق!', kraft_klein: 'أنت الآن صغير جداً!',
     boss: 'زعيم الكون', superkraefte: 'خذ القوى الخارقة', nach_hause: 'إلى البيت',
     portal_rein_gold: 'ادخل البوابة الذهبية', portal_rein_blau: 'ادخل البوابة الزرقاء', portal_rein_weiss: 'ادخل البوابة البيضاء', portal_rein_regenbogen: 'ادخل بوابة قوس قزح',
     welt_magie: 'العالم السحري', welt_wolken: 'بيت الغيوم', welt_regenbogen: 'عالم قوس قزح',

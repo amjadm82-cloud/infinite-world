@@ -416,3 +416,31 @@ body.ba8-vollbild #hud > *:not(#sprechblase):not(#toast), body.ba8-vollbild #luf
 .wunsch-st { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #eee; white-space: nowrap; }
 .wunsch-st.geschickt { background: #fdebd0; } .wunsch-st.freigegeben { background: #d6f5df; } .wunsch-st.gebaut { background: #cfe3ff; } .wunsch-st.wartet { background: #f2f2f2; }
 #wunsch-mikro.an { animation: pop .6s infinite alternate; }
+/* Papa 24.12.: Buchstaben-Jagd – Wort-Ziel immer oben */
+#wort-jagd { position: fixed; top: max(58px, calc(env(safe-area-inset-top) + 50px)); left: 50%; transform: translateX(-50%); z-index: 12; display: flex; align-items: center; gap: 8px; background: #1b1b3ae6; border: 3px solid #ffd23f; border-radius: 22px; padding: 5px 12px; color: #fff; pointer-events: auto; box-shadow: 0 0 18px #ffd23f88; max-width: 94vw; }
+#wort-jagd .wj-bild { font-size: 32px; }
+#wort-jagd .wj-wort { display: flex; gap: 5px; }
+#wort-jagd .wj-wort b { min-width: 34px; height: 42px; padding: 0 4px; border-radius: 10px; background: #ffffff22; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+#wort-jagd .wj-wort b.ok { background: #3ec300; }
+#wort-jagd .wj-wort b.jetzt { background: #ffd23f; color: #1b1b3a; animation: wj-puls 0.9s infinite alternate; }
+#wort-jagd .wj-info { font-size: 12px; opacity: 0.85; white-space: nowrap; }
+#wort-jagd button { background: none; border: 0; font-size: 24px; color: #fff; cursor: pointer; padding: 2px; }
+@keyframes wj-puls { from { transform: scale(1); } to { transform: scale(1.15); } }
+body.ba8-vollbild #wort-jagd { display: none; }
+.papa-lernen .papa-liste { max-height: 40vh; overflow: auto; }
+.papa-lernen .papa-zeile { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid #0001; }
+.mund-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mund-clip, .mund-anim { width: min(320px, 70vw); aspect-ratio: 10 / 7; border-radius: 18px; background: #ffe9d6; }
+.mund-anim svg { width: 100%; height: 100%; }
+.mund-anim .lippen { transform-origin: 100px 70px; animation: mund-auf 0.8s ease-in-out infinite alternate; }
+.mund-anim .zaehne { opacity: 0; }
+.mund-offen .loch { animation: loch-offen 0.8s infinite alternate; }
+.mund-rund .lippen { animation-name: mund-rund; } .mund-rund .loch { rx: 18; ry: 18; }
+.mund-breit .loch { ry: 7; rx: 46; } .mund-breit .zaehne, .mund-zaehne .zaehne { opacity: 1; }
+.mund-zu .loch { animation: loch-zu 0.6s infinite alternate; }
+.mund-lippe .zaehne { opacity: 1; } .mund-lippe .loch { ry: 5; }
+.mund-zaehne .loch { ry: 6; }
+@keyframes mund-auf { from { transform: scaleY(0.85); } to { transform: scaleY(1.15); } }
+@keyframes mund-rund { from { transform: scale(0.85, 1); } to { transform: scale(0.65, 1.2); } }
+@keyframes loch-offen { from { ry: 10px; } to { ry: 30px; } }
+@keyframes loch-zu { from { ry: 1px; } to { ry: 14px; } }

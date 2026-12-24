@@ -90,6 +90,7 @@ if ('speechSynthesis' in window) speechSynthesis.getVoices();
 // genau = z. B. 'en-GB' (Englisch immer britisch), langsam = für Kinder etwas langsamer
 let lernIndex = {};
 export function setzeLernAudio(idx) { lernIndex = idx || {}; }
+export const hatLernAudio = (text, lang) => !!lernIndex[lang]?.[text];
 export function sprichIn(text, lang, genau, langsam = true) {
   stopSprechen(); if (!an || !text) return;
   const h = lernIndex[lang]?.[text];
