@@ -24,6 +24,7 @@ import { tuerEinbauen } from './tuer.js';
 import { wuensche7Einbauen } from './wuensche7.js';
 import { bauauftrag8Einbauen } from './bauauftrag8.js';
 import { ba8bEinbauen } from './ba8b.js';
+import './raum8.js'; // Bauauftrag 8: im All schweben, Mond mit Boden
 import { BauWelt } from './bauwelt.js';
 import { pizzaEinbauen } from './pizza.js';
 import './texte2.js';

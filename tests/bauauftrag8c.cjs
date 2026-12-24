@@ -1,0 +1,43 @@
+// Test Bauauftrag 8, Nachtrag 7: im All schweben (kein Boden), steuern, «Zur Rakete», einsteigen; Mond hat Boden.
+// Aufruf: NODE_PATH=$(npm root -g) node tests/bauauftrag8c.cjs "iPad Pro 11 landscape" <ordner>
+const { chromium, devices } = require('playwright');
+const { bedienen } = require('./smoke.cjs');
+const geraet = process.argv[2] || 'iPad Pro 11 landscape', out = process.argv[3] || '.';
+const ergebnisse = []; let fehler = 0;
+const ok = (name, bed, info = '') => { ergebnisse.push(`${bed ? '✅' : '❌'} ${name}${info ? ' – ' + info : ''}`); if (!bed) fehler++; console.log(ergebnisse.at(-1)); };
+const warte = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  process.on('unhandledRejection', e => { console.log(ergebnisse.join('\n')); console.log('ABBRUCH', e.message.split('\n')[0]); process.exit(1); });
+  const b = await chromium.launch(); const ctx = await b.newContext({ ...devices[geraet] }); await bedienen(ctx); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { localStorage.setItem('iw-einstellungen', JSON.stringify({ zusammen: false, sprache: 'de', arabisch: true, grafik: 'schoen', rayanRufen: false })); speechSynthesis.speak = u => setTimeout(() => u.onend?.(), 30); });
+  await p.goto('https://iw.test/?p=ryan'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 }); await p.tap('#start-knopf'); await warte(3500);
+  const G = (f, a) => p.evaluate(f, a); await G(() => { if (document.getElementById('panel')?.hidden === false) document.getElementById('panel-zu')?.click(); });
+  await G(() => { const g = window.__iw, r = g.rakete; g.p.x = r.ort.x + 3; g.p.z = r.ort.z; r.aktiv = true; r.hud(true); r.insAll(); clearTimeout(r.wortT); r.wort.weg?.(); }); await warte(1500);
+  await G(() => document.getElementById('rk-aus').click()); await warte(600);
+  const s = await G(() => { const r = window.__iw.rakete; return { phase: r.phase, schweben: r.schweben, boden: r.deckBoden.some(m => m.visible), y: r.astroP.y, jet: !document.getElementById('rk-jet').hidden }; });
+  ok('Aussteigen im All → frei schweben, keine Plattform, Jetpack-Knöpfe', s.phase === 'aussen' && s.schweben && !s.boden && s.jet, JSON.stringify(s));
+  const y0 = await G(() => window.__iw.rakete.astroP.y);
+  await p.dispatchEvent('#rk-runter', 'pointerdown'); await warte(3000); await p.dispatchEvent('#rk-runter', 'pointerup');
+  const y1 = await G(() => window.__iw.rakete.astroP.y);
+  ok('Kein unsichtbarer Boden: ⬇️ sinkt unter die Rakete (y < 0)', y1 < y0 - 1 && y1 < 0, `${y0.toFixed(2)} → ${y1.toFixed(2)}`);
+  await p.dispatchEvent('#rk-hoch', 'pointerdown'); await warte(4000); await p.dispatchEvent('#rk-hoch', 'pointerup');
+  ok('⬆️ steigt wieder', (await G(() => window.__iw.rakete.astroP.y)) > y1 + 0.5, JSON.stringify(await G(() => { const r = window.__iw.rakete; return { t: r.t, y: r.astroP.y, jetY: r.jetY, ph: r.phase, aktiv: r.aktiv, panel: document.getElementById('panel').hidden, zeit: window.__iw.zeit }; })));
+  const x0 = await G(() => ({ x: window.__iw.rakete.astroP.x, z: window.__iw.rakete.astroP.z }));
+  await p.keyboard.down('ArrowUp'); await warte(2500); await p.keyboard.up('ArrowUp');
+  const x1 = await G(() => ({ x: window.__iw.rakete.astroP.x, z: window.__iw.rakete.astroP.z, vx: window.__iw.rakete.astroP.vx }));
+  ok('Joystick steuert (treibt danach langsam weiter)', Math.hypot(x1.x - x0.x, x1.z - x0.z) > 1, JSON.stringify({ x0, x1 }));
+  await warte(800); await p.screenshot({ path: `${out}/b8c-schweben.png` });
+  ok('Weit weg: Knopf heisst «Zur Rakete»', /Zur Rakete/.test(await G(() => { const r = window.__iw.rakete; r.astroP.x += 25; r.aussenFrame(0.016); return document.getElementById('rk-aus').textContent; })));
+  await G(() => document.getElementById('rk-aus').click());
+  for (let i = 0; i < 60 && (await G(() => window.__iw.rakete.phase === 'aussen')); i++) await warte(300);
+  ok('«Zur Rakete» fliegt hin und steigt ein', await G(() => window.__iw.rakete.phase === 'all' && window.__iw.rakete.eingestiegen >= 1));
+  ok('Im All: Knopf «Auf dem Mond landen»', await G(() => { const b = document.getElementById('rk-mond'); return !!b && !b.hidden; }));
+  await G(() => document.getElementById('rk-mond').click()); await warte(600);
+  const m = await G(() => { const r = window.__iw.rakete, R = window.__iw.renderer, rr = R.render; R.render = () => {}; r.astroSprung = true; let maxY = 0; for (let i = 0; i < 80; i++) { r.aussenFrame(0.05); maxY = Math.max(maxY, r.astroP.y); } R.render = rr; return { mond: r.aufMond, schweben: r.schweben, boden: r.mondBoden.visible, maxY, y: r.astroP.y }; });
+  ok('Mond: Boden da, Sprung kommt wieder auf den Boden', m.mond && !m.schweben && m.boden && m.maxY > 1 && m.y === 0, JSON.stringify(m));
+  await warte(800); await p.screenshot({ path: `${out}/b8c-mond.png` });
+  await G(() => document.getElementById('rk-aus').click()); await warte(300);
+  ok('Vom Mond wieder einsteigen', await G(() => window.__iw.rakete.phase === 'all'));
+  ok('Keine JS-Fehler', errs.length === 0, errs.slice(0, 3).join(' | '));
+  console.log('\n' + ergebnisse.join('\n')); console.log(fehler ? `❌ ${fehler} Fehler` : '✅ alles gut'); await b.close(); process.exit(fehler ? 1 : 0);
+})();

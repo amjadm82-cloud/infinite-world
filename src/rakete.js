@@ -19,7 +19,7 @@ function weichTextur() {
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t;
 }
 // Planeten-Oberflächen: Streifen (Gasriese), Flecken (Felsplanet), Erde, Mond mit Kratern
-function planetTextur(art, rnd) {
+export function planetTextur(art, rnd) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
   const pal = { gas: ['#e8b07a', '#c97b4a', '#f3d9b1', '#a0603a'], eis: ['#bfe8ff', '#7cc6ff', '#e8f7ff', '#5aa0d8'], lila: ['#c39bff', '#8e5bd6', '#efe0ff', '#6a3fb0'], fels: ['#c96d4a', '#9a4a32', '#e39a72', '#6e3222'], gruen: ['#7ed6a0', '#3f9e6a', '#c8f2d8', '#2a6e4a'] }[art] || ['#ccc', '#999', '#eee', '#777'];
   if (art === 'erde') { x.fillStyle = '#1d5fbf'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#3f9e4a'; for (let i = 0; i < 14; i++) { x.beginPath(); x.ellipse(rnd() * 256, 20 + rnd() * 88, 12 + rnd() * 30, 8 + rnd() * 18, rnd() * 3, 0, 6.3); x.fill(); } x.fillStyle = 'rgba(255,255,255,0.75)'; for (let i = 0; i < 26; i++) { x.beginPath(); x.ellipse(rnd() * 256, rnd() * 128, 8 + rnd() * 24, 2 + rnd() * 5, 0, 0, 6.3); x.fill(); } x.fillStyle = '#f4f8ff'; x.fillRect(0, 0, 256, 7); x.fillRect(0, 121, 256, 7); }

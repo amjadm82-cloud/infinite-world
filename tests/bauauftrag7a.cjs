@@ -59,14 +59,14 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
 
   // ---------- A3 Aussteigen ----------
   ok('Grüner Knopf «Aussteigen» im All', await G(() => { const b = document.getElementById('rk-aus'); return !!b && !b.hidden && b.classList.contains('gruen') && /(Aussteigen|Get out|اخرج)/.test(b.textContent); }));
-  await G(() => document.getElementById('rk-aus').click()); await warte(400);
+  await G(() => { window.__iw.rakete.aufMond = true; document.getElementById('rk-aus').click(); }); await warte(400); // Bauauftrag 8: Boden gibt es nur noch auf dem Mond
   const aus = await G(() => { const g = window.__iw, r = g.rakete, R = g.renderer, rr = R.render; R.render = () => {}; const a0 = { ...r.astroP };
     g.eingabe.x = 0; g.eingabe.y = 1; for (let i = 0; i < 200; i++) { g.eingabe.y = 1; g.eingabe.x = 0; r.aussenFrame(0.05); }
     const weit = Math.hypot(r.astroP.x, r.astroP.z); r.astroSprung = true; let maxY = 0; for (let i = 0; i < 60; i++) { g.eingabe.y = 0; r.aussenFrame(0.05); maxY = Math.max(maxY, r.astroP.y); }
     for (let i = 0; i < 200; i++) r.aussenFrame(0.05);
     // zum Fernrohr laufen
     r.astroP.x = 6; r.astroP.z = -3.5; g.eingabe.y = 0; r.aussenFrame(0.05); R.render = rr;
-    return { phase: r.phase, bewegt: Math.hypot(r.astroP.x - a0.x, r.astroP.z - a0.z) > 1, weit: +weit.toFixed(2), R0: r.deckR, maxY: +maxY.toFixed(2), unten: r.astroP.y, gesehen: [...r.gesehen], knopf: document.getElementById('rk-aus').textContent }; });
+    return { phase: r.phase, bewegt: Math.hypot(r.astroP.x - a0.x, r.astroP.z - a0.z) > 1, weit: +weit.toFixed(2), R0: r.aufMond ? r.mondGrenze : r.deckR, maxY: +maxY.toFixed(2), unten: r.astroP.y, gesehen: [...r.gesehen], knopf: document.getElementById('rk-aus').textContent }; });
   ok('Aussteigen: draussen herumlaufen', aus.phase === 'aussen' && aus.bewegt, JSON.stringify(aus));
   ok('Nicht wegfliegen / festsitzen: Geländer hält, Sprung kommt zurück', aus.weit < aus.R0 && aus.maxY > 1 && aus.unten === 0, JSON.stringify(aus));
   ok('Dinge ansehen: Fernrohr erklärt', aus.gesehen.includes('fernrohr') && (await warte(300), /(Fernrohr|telescope|منظار)/.test(await gesagt())));
