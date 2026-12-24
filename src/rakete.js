@@ -254,9 +254,10 @@ export class Rakete {
   sternGefangen(m) {
     const st = this.g.stand; st.freiWuensche = (st.freiWuensche || 0) + 1; st.sterneGesamt = (st.sterneGesamt || 0) + 1;
     // Bauauftrag 7: deutlich sichtbare Belohnung – Wunsch UND Geld, grosse Anzeige, Funken
-    const gld = this.R.sternGeld ?? 100; st.geld += gld; this.g.hudAktualisieren?.();
+    // Bauauftrag 10 (B3): jeder Stern = 1 Gratis-Wunsch (kein Geld mehr statt Wunsch)
+    const gld = this.R.sternGeld ?? 0; st.geld += gld; this.g.hudAktualisieren?.();
     SFX.wunsch(); SFX.muenze?.(); toast('⭐ ' + t('rakete_stern', { n: st.freiWuensche }), 2200); this.wort.funkenBei(m.position.clone(), 60, this.all);
-    this.belohnung(`⭐ +1 ${t('wunsch')}   🪙 +${geld(gld)}`); this.sterneGefangen = (this.sterneGefangen || 0) + 1;
+    this.belohnung(`⭐ +1 ${t('wunsch')}` + (gld ? `   🪙 +${geld(gld)}` : '') + ` (${st.freiWuensche})`); this.sterneGefangen = (this.sterneGefangen || 0) + 1;
     if (st.sterneGesamt === 1) { sprechblase('⭐ ' + t('rakete_stern_erklaerung'), 5000); sprich(null, t('rakete_stern_erklaerung')); }
     this.sternSetzen(m); this.g.speichern(); this.info();
   }

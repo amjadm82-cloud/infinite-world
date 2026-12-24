@@ -34,6 +34,10 @@ import { spiele8Einbauen } from './spiele8.js';
 import { wunsch8Einbauen } from './wunsch8.js';
 import { ba9Einbauen } from './ba9.js'; import { ba9bEinbauen } from './ba9b.js'; // Bauauftrag 9
 import { lernwelt8Einbauen } from './lernwelt8.js'; // Papa 24.12.: Lernen im Zentrum
+import { ba10Einbauen } from './ba10.js';
+import { ba10bEinbauen } from './ba10b.js';
+import { t10 } from './texte10.js';
+import { VERSION, buildLaeuft, buildServer, versionText, hartNeuLaden } from './version.js';
 import { kamera8Einbauen } from './kamera8.js'; // Fehler 24.12.: Kamera im Haus // Bauauftrag 8: Wunsch-Helfer // Bauauftrag 8: Spiele-Macher-Computer // Bauauftrag 8: Kleider-Atelier // Bauauftrag 8: Kaufhaus, Riesenhaus, Streiche mit Blöcken // Bauauftrag 8: Mal-Wettbewerb + Galerie // Bauauftrag 8: Telefon mit Kontakten, freihändig // Bauauftrag 8: im All schweben, Mond mit Boden
 import { BauWelt } from './bauwelt.js';
 import { pizzaEinbauen } from './pizza.js';
@@ -63,15 +67,25 @@ const STORE = !!window.IW_STORE;
 const E = ladeEinstellungen({ ...(STORE ? { rayanRufen: false } : {}), sprache: defaultLang(), ton: true, zusammen: !STORE, grafik: (navigator.hardwareConcurrency || 4) >= 6 ? 'schoen' : 'schnell' });
 if (!E.arabisch && !STORE) { E.sprache = 'ar'; E.arabisch = true; speichereEinstellungen(E); } // Wunsch der Familie: Spiel und Rayan auf Arabisch (umstellbar in den Einstellungen)
 setLang(E.sprache); tonAn(E.ton);
+{ const vt = document.getElementById('version-text'); if (vt) vt.textContent = versionText(null); } // Bauauftrag 10: Versionsnummer sofort sichtbar
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !STORE) {
   // Updates: beim Start und bei jedem Zurückkehren ins Spiel nachsehen; neue Version → einmal neu laden
   const hatteAlten = !!navigator.serviceWorker.controller; let neuGeladen = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatteAlten && !neuGeladen) { neuGeladen = true; location.reload(); } });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg.update().catch(() => {}); updatePruefen(); } });
   }).catch(() => {});
-}
+  // Bauauftrag 10: läuft eine alte Version (iPad/Safari hält alte Dateien fest)? → Hinweis zeigen, auf die neue warten, notfalls hart neu laden
+  const updatePruefen = async () => {
+    const [lauf, server] = await Promise.all([buildLaeuft(), buildServer()]); window.__iwBuild = { lauf, server };
+    const vt = document.getElementById('version-text'); if (vt) vt.textContent = versionText(lauf || server);
+    if (!lauf || !server || lauf === server || !hatteAlten || document.getElementById('update-hinweis')) return;
+    const h = el('div', { class: 'update-hinweis', id: 'update-hinweis' }, '🔄 ' + ({ de: 'Neue Version wird geladen …', en: 'Loading the new version …', ar: 'يتم تحميل النسخة الجديدة …' }[E.sprache] || 'Update …'));
+    document.body.append(h); setTimeout(() => { if (!neuGeladen) { neuGeladen = true; hartNeuLaden(); } }, 25000);
+  };
+  setTimeout(updatePruefen, 3000);
+} else setTimeout(async () => { const vt = document.getElementById('version-text'); if (vt) vt.textContent = versionText(null); }, 0);
 
 const CFG = {};
 async function laden() {
@@ -119,6 +133,7 @@ let G = null; // Spielzustand
   G = new Spiel(sp);
   await G.bauen();
   fortschritt(1, '');
+  await G.ba10ElternStart?.(); // Bauauftrag 10: Eltern geben Name + Alter ein (einmal pro Gerät)
   const fw = $('figur-start'); const fwBauen = () => fw.replaceChildren(el('div', { class: 'figur-frage' }, t('figur_wahl')), G.figurKnoepfe(fwBauen)); fwBauen(); fw.hidden = false;
   const b = $('start-knopf'); b.textContent = '▶ ' + t('start'); b.hidden = false;
   b.onclick = () => { entsperren(); fw.replaceChildren(); $('laden-bildschirm').hidden = true; $('hud').hidden = false; G.los(); };
@@ -766,6 +781,9 @@ class Spiel {
       inhalt.append(el('div', { class: 'h2' }, '🧍 ' + t('figur_wahl')), this.figurKnoepfe(() => this.einstellungen()));
       if (this.lernen) this.lernen.einstellungen(inhalt);
       this.rayanEinstellungen?.(inhalt, render);
+      // Bauauftrag 10: sichtbare Versionsnummer + neueste Version laden + Eltern-Angaben (Name, Alter, Chat)
+      inhalt.append(el('div', { class: 'h2' }, 'ℹ️ ' + t10('version')), el('div', { class: 'info-zeile', id: 'einst-version' }, versionText(window.__iwBuild?.lauf || window.__iwBuild?.server)),
+        el('div', { class: 'knopf-reihe' }, knopf(t10('neu_laden'), () => hartNeuLaden(), 'blau'), knopf('👪 ' + t10('eltern_titel'), () => { schliessePanel(); this.ba10ElternStart(true); }, 'gruen')));
       { const f = el('input', { type: 'password', class: 'rayan-feld', placeholder: '••••••••', autocomplete: 'off' }); f.addEventListener('keydown', e => e.stopPropagation());
         inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_info')), el('div', { class: 'info-zeile' }, kiBereit() ? t('ki_ok') : t('ki_aus')),
           ...(kiVermittler() ? [] : [el('div', { class: 'knopf-reihe' }, f, knopf('💾 ' + t('ki_speichern'), () => { if (f.value.trim()) { kiGeraeteSchluessel(f.value); render(); } }, 'blau'), ...(kiGeraeteSchluessel() ? [knopf(t('ki_loeschen'), () => { kiGeraeteSchluessel(''); render(); }, 'rot')] : []))])); }
@@ -1101,4 +1119,4 @@ class Spiel {
   }
 }
 
-regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E); wache8Einbauen(Spiel); telefon8Einbauen(Spiel, CFG, E); malen8Einbauen(Spiel, CFG); haus8Einbauen(Spiel, CFG); atelier8Einbauen(Spiel, CFG); spiele8Einbauen(Spiel, CFG); wunsch8Einbauen(Spiel, CFG); kamera8Einbauen(Spiel); lernwelt8Einbauen(Spiel, CFG); ba9Einbauen(Spiel, CFG); ba9bEinbauen(Spiel, CFG);
+regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E); wache8Einbauen(Spiel); telefon8Einbauen(Spiel, CFG, E); malen8Einbauen(Spiel, CFG); haus8Einbauen(Spiel, CFG); atelier8Einbauen(Spiel, CFG); spiele8Einbauen(Spiel, CFG); wunsch8Einbauen(Spiel, CFG); kamera8Einbauen(Spiel); lernwelt8Einbauen(Spiel, CFG); ba9Einbauen(Spiel, CFG); ba9bEinbauen(Spiel, CFG); ba10Einbauen(Spiel, CFG); ba10bEinbauen(Spiel, CFG);

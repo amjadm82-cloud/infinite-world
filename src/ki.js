@@ -73,16 +73,43 @@ export async function kiSprich(text) {
 }
 
 // Zuhören (Spracherkennung des Geräts) → erkannter Text oder ''
-export function hoere(onZwischen, sprachCode, alternativen = 1) {
+// Bauauftrag 10 (B1): nur klare, nahe Sprache. HOER merkt sich Sicherheit (confidence), Lautstärke und ob es «zu leise/weit weg» war.
+// opts.halten = Knopf: nur solange er gedrückt ist, wird zugehört (Drücken-zum-Sprechen). opts.pegel: Lautstärke-Schwelle mit Rauschfilter.
+export const HOER = { sicher: null, pegel: null, leise: false, woerter: 0, schwelle: 0.035, pegelAn: !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && !('ontouchend' in document && /Mac/.test(navigator.platform)) };
+async function pegelStart() {
+  if (!HOER.pegelAn || !navigator.mediaDevices?.getUserMedia) return null;
+  try {
+    const gp = navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: false } });
+    const st = await Promise.race([gp, new Promise(r => setTimeout(() => r(null), 1500))]);
+    if (!st) { gp.then(x => x.getTracks().forEach(t => t.stop())).catch(() => {}); return null; }
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(st).connect(an);
+    const buf = new Float32Array(an.fftSize); let max = 0; const iv = setInterval(() => { an.getFloatTimeDomainData(buf); let q = 0; for (const v of buf) q += v * v; max = Math.max(max, Math.sqrt(q / buf.length)); }, 60);
+    return () => { clearInterval(iv); try { st.getTracks().forEach(t => t.stop()); ctx.close(); } catch {} return max; };
+  } catch { return null; }
+}
+export function hoere(onZwischen, sprachCode, alternativen = 1, opts = {}) {
   return new Promise(res => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return res('');
-    const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.maxAlternatives = alternativen; let fertig = '', ende = false;
-    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; if (alternativen > 1) fertig = [...e.results].map(x => [...x].map(a => a.transcript)).flat().join('|'); onZwischen?.(s); };
-    const schluss = () => { if (!ende) { ende = true; mikroFrei(); res(fertig.trim()); } };
+    const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.maxAlternatives = alternativen; let fertig = '', ende = false, sicher = null, pegelStop = null;
+    HOER.sicher = null; HOER.pegel = null; HOER.leise = false; HOER.woerter = 0;
+    r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; const c = [...e.results].map(x => x[0].confidence).filter(c => c > 0); if (c.length) sicher = Math.min(...c);
+      if (alternativen > 1) fertig = [...e.results].map(x => [...x].map(a => a.transcript)).flat().join('|'); onZwischen?.(s); };
+    const schluss = () => { if (ende) return; ende = true; mikroFrei(); const pg = pegelStop ? pegelStop() : null;
+      HOER.sicher = sicher; HOER.pegel = pg; HOER.woerter = (fertig.split('|')[0] || '').trim().split(/\s+/).filter(Boolean).length;
+      // Lautstärke-Schwelle: nur leise Hintergrund-Stimmen (weit weg) → nichts gehört
+      if (pg !== null && pg < HOER.schwelle && fertig) { HOER.leise = true; fertig = ''; }
+      res(fertig.trim()); };
     r.onerror = schluss; r.onend = schluss;
     const warten = mikroNehmen() ? 250 : 0;
-    setTimeout(() => { try { r.start(); } catch { schluss(); } setTimeout(() => { try { r.stop(); } catch {} }, 9000); }, warten);
+    if (opts.halten) { const los = () => { try { r.stop(); } catch {} }; for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) opts.halten.addEventListener(ev, los, { once: true }); }
+    setTimeout(async () => { if (opts.pegel !== false) pegelStop = await pegelStart(); try { r.start(); } catch { schluss(); } setTimeout(() => { try { r.stop(); } catch {} }, opts.halten ? 12000 : 9000); }, warten);
   });
+}
+// Mikrofon-Knopf mit «Drücken zum Sprechen»: gedrückt halten = zuhören, loslassen = fertig. Ein normaler Klick hört wie bisher bis zur Pause.
+export function haltenKnopf(knopfEl, start) {
+  let perPointer = false;
+  knopfEl.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== 0) return; perPointer = true; e.preventDefault(); start({ halten: knopfEl }); });
+  knopfEl.addEventListener('click', e => { if (perPointer) { perPointer = false; e.preventDefault(); e.stopImmediatePropagation(); return; } start({}); }, true);
 }
 
 // Eine Rolle spielen (z. B. Polizei-Chef im Film «Streit mit der Polizei»). Kurz, kindgerecht, in der Spielsprache.
@@ -97,4 +124,16 @@ Frage nach Beweisen und am Ende, welchen Plan das Kind zeigen will. Frage nie na
   const j = await rufe(cfg.modelle, { systemInstruction: { parts: [{ text: system }] }, contents: rollenVerlauf, generationConfig: { temperature: 0.8, maxOutputTokens: 160 } });
   const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim(); if (!text) throw new Error('leer');
   rollenVerlauf.push({ role: 'model', parts: [{ text }] }); return text;
+}
+
+// Bauauftrag 10: sprechende Leute in der Stadt – sichere Kinder-KI. Kurze Antworten, nur Spielthemen, nie persönliche Daten.
+export async function kiLeute(person, verlauf, frage, kind, merk) {
+  const lang = getLang();
+  const system = `Du bist ${person.name}, ${person.rolle}, eine freundliche Figur in einem Kinderspiel (Infinite World). Du sprichst mit ${kind}, einem Kind ab 6 Jahren.
+Antworte IMMER auf ${SPRACHE[lang]}. Höchstens 2 kurze, einfache Sätze. Fröhlich, lieb, lustig. Keine Gewalt, keine Waffen, nichts Gruseliges, keine echten Marken oder echten Personen.
+Frage NIE nach persönlichen Daten (Nachname, Adresse, Schule, Telefon, Passwort, Fotos) und sage dem Kind, dass man so etwas nie verrät, wenn es so etwas erzählt.
+Wenn das Kind etwas Gemeines oder Gefährliches will, lenke freundlich auf ein lustiges Spiel-Thema um. Nenne nie einen KI-Anbieter. Du weisst über das Kind: ${merk || 'noch nichts'}.`;
+  const inhalt = [...verlauf.slice(-8), { role: 'user', parts: [{ text: frage }] }];
+  const j = await rufe(cfg.modelle, { systemInstruction: { parts: [{ text: system }] }, contents: inhalt, generationConfig: { temperature: 0.8, maxOutputTokens: 120 } });
+  const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim(); if (!text) throw new Error('leer'); return text;
 }

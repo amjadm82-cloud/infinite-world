@@ -55,7 +55,7 @@ const gross = (x, lang) => lang === 'ar' ? x : (x === 'ß' ? 'ß' : x.toUpperCas
 const ALPHA = { de: [...'ABDEFGHIKLMNOPRSTUWZÄÖÜ'], en: [...'ABCDEFGHIKLMNOPRSTUVWY'] };
 const FARBEN = ['#ff5a5f', '#ffb400', '#3ec300', '#00a6ed', '#a259ff', '#ff7eb6', '#ff8c42', '#2ec4b6'];
 const TAGE = [1, 3, 7, 14, 30], TAG = 86400000;
-export const K = { pool: 44, anteil: 0.42, minVorne: 3, weit: 75, fang: 1.5, fangAuto: 2.6, fangFlug: 2.2, mundAlleMin: 12, belohnBasis: 100, belohnProTeil: 20 };
+export const K = { anteilStufe: [0.5, 0.42, 0.36, 0.3, 0.26], pool: 44, anteil: 0.42, minVorne: 3, weit: 75, fang: 1.5, fangAuto: 2.6, fangFlug: 2.2, mundAlleMin: 12, belohnBasis: 100, belohnProTeil: 20 };
 
 const TEX = new Map();
 function textur(b, farbe) {
@@ -156,7 +156,7 @@ export class WortJagd {
     const vorneRichtig = () => this.liste.filter(s => s.visible && gleich(s.userData.tok, soll, R.lang) && ((s.position.x - ich.x) * fx + (s.position.z - ich.z) * fz) > 2 && Math.hypot(s.position.x - ich.x, s.position.z - ich.z) < 45).length;
     const ziel = m === 'portal' ? 24 : K.pool; let n = 0;
     while (vorneRichtig() < K.minVorne && n++ < 6) { const p = this.platzFinden(m, ich, true); if (p) this.setzen(soll, p, sz); }
-    while (this.liste.length < ziel && n++ < 40) { const richtig = Math.random() < K.anteil, p = this.platzFinden(m, ich, Math.random() < 0.7); if (p) this.setzen(richtig ? soll : this.ablenker(), p, sz); }
+    while (this.liste.length < ziel && n++ < 40) { const richtig = Math.random() < (K.anteilStufe[R.lvl] ?? K.anteil), p = this.platzFinden(m, ich, Math.random() < 0.7); if (p) this.setzen(richtig ? soll : this.ablenker(), p, sz); }
   }
   // Nach dem Einsammeln: Buchstaben, die bisher «richtig» waren, bleiben – neue richtige kommen dazu (auffuellen sorgt dafür)
 
@@ -186,7 +186,7 @@ export class WortJagd {
         else this.banner();
         return;
       }
-      if (!u.weg) { u.weg = s.position.clone().sub(new THREE.Vector3(ich.x, s.position.y, ich.z)).normalize().multiplyScalar(m === 'auto' ? 10 : 4); SFX.bums?.();
+      if (!u.weg) { R.falsch = (R.falsch || 0) + 1; this.falschGesamt = (this.falschGesamt || 0) + 1; u.weg = s.position.clone().sub(new THREE.Vector3(ich.x, s.position.y, ich.z)).normalize().multiplyScalar(m === 'auto' ? 10 : 4); SFX.bums?.();
         if (Date.now() - this.letzteZuerst > 4500) { this.letzteZuerst = Date.now(); sprechblase('🙂 ' + tx('zuerst', { x: gross(R.teile[R.pos], R.lang) }), 2200); } }
     }
   }
@@ -232,7 +232,8 @@ export class WortJagd {
   ergebnis(ok, art) {
     const R = this.runde; if (!R || R.erledigt) return; R.erledigt = true; this.letzteTeile = R.teile; if (R.sagFehler >= 2) this.mundBald = true; const Z = this.zust(R.lang), st = this.g.stand;
     const richtig = ok && (art === 'ersatz' || R.sagFehler <= 1);
-    if (ok) { const b = this.preis(); st.geld += b; Z.sterne++; SFX.wunsch?.(); this.g.hudAktualisieren?.(); toast(`✨ ${R.item.t} · 🪙 +${geld(b)} · ⭐`, 3000); this.belohnt = (this.belohnt || 0) + 1;
+    if (ok) { const b = this.preis(); st.geld += b; Z.sterne++; st.freiWuensche = (st.freiWuensche || 0) + 1; st.sterneGesamt = (st.sterneGesamt || 0) + 1; // B3: Stern = 1 Gratis-Wunsch
+      SFX.wunsch?.(); this.g.hudAktualisieren?.(); toast(`✨ ${R.item.t} · 🪙 +${geld(b)} · ⭐ +1 🎁 (${st.freiWuensche})`, 3000); this.belohnt = (this.belohnt || 0) + 1;
       const h = this.heute(); if (!h.woerter.includes(R.item.t)) { h.woerter.push(R.item.t); h.n++; } this.L?.merken(R.item, true); }
     else this.L?.merken(R.item, false);
     // verteilte Wiederholung

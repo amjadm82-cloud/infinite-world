@@ -76,7 +76,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => window.__iw.ba9RathausRein()); await warte(800);
   const geld0 = await G(() => window.__iw.stand.geld);
   await G(() => window.__iw.ba9RathausPanel()); await G(() => document.getElementById('ba9-r-boss').click());
-  ok('6) «Ich bin der Boss» → Bürgermeister will eine Wette um 100', await bis(() => !!document.getElementById('ba9-r-wette'), 40000));
+  ok('6) «Ich bin der Boss» → Bürgermeister will eine Wette um 100', await bis(() => !!document.getElementById('ba9-r-wette'), 40000), await G(() => JSON.stringify({ st: document.getElementById('ba9-r-status')?.textContent, titel: document.getElementById('panel-titel')?.textContent, hid: document.getElementById('panel').hidden, wo: window.__iw.wo, innen: window.__iw.innen?.def?.id, ges: (window.__gesagt || []).slice(-4) })));
   await G(() => document.getElementById('ba9-r-wette').click());
   ok('6) Wette: 100 abgezogen, Show-Knöpfe Fliegen / Sprung / Super-Licht', await bis(() => !!document.getElementById('ba9-r-licht'), 8000) && (await G(() => window.__iw.stand.geld)) === geld0 - 100);
   await G(() => { document.getElementById('ba9-r-fliegen').click(); }); await warte(400); await G(() => document.getElementById('ba9-r-sprung').click());

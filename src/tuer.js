@@ -16,7 +16,7 @@ export function tuerEinbauen(Spiel, CFG) {
   const P = Spiel.prototype;
   // opts: { grund: 'anzeige'|'loch'|..., gut(), schlecht() }
   P.tuerGespraech = function (opts = {}) {
-    const g = this; kiRolleNeu(); const stimme = { pitch: 0.85, rate: 0.98 };
+    const g = this; kiRolleNeu(); const stimme = { pitch: 1.0, rate: 1.0 }; // BA10: freundliche, warme Stimme
     const inhalt = el('div', { class: 'tuer-gespraech' }); let fertig = false;
     const kopf = el('div', { class: 'polizei-kopf', id: 'tuer-kopf' }, '👮‍♂️🚪');
     const pol = el('div', { class: 'info-zeile tuer-pol', id: 'tuer-pol' }), du = el('div', { class: 'info-zeile tuer-du', id: 'tuer-du' });

@@ -16,7 +16,7 @@ import { Innenraum } from './interiors.js';
 import { t9 } from './texte9.js';
 
 const FARBE = { ryan: { a: '#ffd23f', b: '#ffffff', glanz: '#fff3b0' }, adam: { a: '#2f80ed', b: '#ffffff', glanz: '#cfe6ff' } };
-const POL = { pitch: 0.85, rate: 0.98 }, BM = { pitch: 0.75, rate: 0.95 };
+const POL = { pitch: 1.0, rate: 1.0 }, BM = { pitch: 0.75, rate: 0.95 };
 const wort = l => new RegExp(`(^|[^\\p{L}])(${l})`, 'iu');
 const W_JA = wort('ja|jaa|yes|yeah|okay|ok|klar|los|نعم|ايوه|أيوه'), W_NEIN = wort('nein|nee|no|nope|لا');
 const W_ICH = wort('ich war|ich wars|war ich|it was me|i did|أنا فعلت|انا فعلت|أنا'), W_NICHTS = wort('weiss nicht|weiß nicht|nichts|keine ahnung|don.t know|nothing|لا أعرف|ما بعرف');
@@ -49,7 +49,7 @@ export function ba9Einbauen(Spiel, CFG) {
   };
   P.ba9Power = function () {
     const F = this.ba9Farbe(); if (!F) return;
-    outfitAnwenden(this.fig, { shirt: F.a, muster: 'streifen', musterFarbe: F.b, druck: '⚡', hose: '#f4f6f8', schuhe: F.a, hut: 'kein', hutFarbe: F.b, brille: 'stern' });
+    outfitAnwenden(this.fig, { shirt: F.a, muster: 'streifen', musterFarbe: F.b, druck: '⚡', hose: '#f4f6f8', schuhe: F.a, hut: 'kein', hutFarbe: F.b, brille: 'stern', brilleFarbe: F.a });
     glaenzend(this.fig.group); this.ba9PowerAn = true;
   };
   P.ba9AuraUpdate = function (dt) {
@@ -196,7 +196,7 @@ export function ba9Einbauen(Spiel, CFG) {
   };
   P.ba9Befragung = function (opts) {
     const inhalt = el('div', { class: 'tuer-gespraech' }), pol = el('div', { class: 'info-zeile tuer-pol', id: 'tuer-pol' }), du = el('div', { class: 'info-zeile tuer-du', id: 'tuer-du' }), reihe = el('div', { class: 'knopf-reihe', id: 'tuer-knoepfe' }), bild = el('div', { id: 'ba9-kamerabild' });
-    inhalt.append(el('div', { class: 'polizei-kopf' }, '👮‍♂️🚪'), pol, bild, du, reihe); let fertig = false; this.ba9Verlauf = [];
+    inhalt.append(el('div', { class: 'polizei-kopf ba10-freundlich' }, '👮‍♂️😊🚪'), pol, bild, du, reihe); let fertig = false; this.ba9Verlauf = [];
     const sagt = async x => { pol.textContent = '👮 ' + x; this.ba9Verlauf.push({ wer: 'polizei', x }); await sprichRolle(x, POL, getLang()); };
     const antwort = schnell => new Promise(res => { const fm = x => { if (!x) return; du.textContent = '🗣️ ' + x; this.ba9Verlauf.push({ wer: 'kind', x }); reihe.replaceChildren(); res(x); };
       const mic = knopf('🎤', async () => { mic.classList.add('hoert'); const x = await hoere(z => { du.textContent = '🗣️ ' + z; }); mic.classList.remove('hoert'); fm(x); }, 'gruen gross-mic'); mic.id = 'tuer-mic';

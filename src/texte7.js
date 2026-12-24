@@ -22,21 +22,21 @@ Object.assign(T.en, { rakete_aussteigen: 'Get out', rakete_einsteigen_wieder: 'G
   rk_ding_fernrohr: 'A telescope! With it you can see very far – to distant planets.', rk_ding_fahne: 'Your star flag: you were here!', rk_ding_satellit: 'A satellite. It sends pictures and messages to Earth.', rk_ding_erde: 'Down there is the Earth – our home. From here it looks blue.' });
 Object.assign(T.ar, { rakete_aussteigen: 'اخرج', rakete_einsteigen_wieder: 'اركب', rakete_draussen: 'أنت في الخارج في الفضاء! تجوّل وانظر إلى كل شيء. «اركب» يعيدك إلى الصاروخ.',
   rk_ding_fernrohr: 'منظار! به ترى بعيداً جداً، حتى الكواكب البعيدة.', rk_ding_fahne: 'علم النجمة الخاص بك: لقد كنت هنا!', rk_ding_satellit: 'قمر صناعي. يرسل الصور والرسائل إلى الأرض.', rk_ding_erde: 'هناك في الأسفل الأرض، بيتنا. تبدو زرقاء من هنا.' });
-Object.assign(T.de, { tuer_titel: 'Polizei an der Tür', tuer_hallo: 'Guten Tag! Wir sind von der Polizei.',
+Object.assign(T.de, { tuer_titel: 'Polizei an der Tür', tuer_hallo: 'Hallo! 😊 Kurze Frage – wir sind von der Polizei.',
   tuer_grund_anzeige: 'Jemand hat gesagt, dass du etwas angestellt hast. Stimmt das?', tuer_grund_loch: 'Jemand ist in ein Loch gefallen, das du gegraben hast. Warst du das?', tuer_grund_hacker: 'Unsere Computer spielen verrückt. Weisst du etwas darüber?',
   tuer_nochmal: 'Ich habe dich nicht ganz verstanden. Warst du es – ja oder nein?', tuer_knopf_ja: 'Ja, es tut mir leid', tuer_knopf_nein: 'Nein, ich war es nicht',
   tuer_ehrlich_frage: 'Danke, dass du ehrlich bist. Versprichst du, dass es nicht wieder passiert?', tuer_knopf_versprechen: 'Ja, versprochen!',
   tuer_verwarnung: 'Super! Diesmal gibt es nur eine Verwarnung. Einen schönen Tag noch!', tuer_verwarnung_streng: 'Hm. Diesmal nur eine Verwarnung – aber pass gut auf! Tschüss!',
   tuer_wo_warst_du: 'Hmm. Und wo warst du, als es passiert ist?', tuer_knopf_zuhause: 'Ich war zuhause', tuer_knopf_draussen: 'Ich war draussen spielen',
   tuer_glaubt: 'Okay, ich glaube dir. Entschuldige die Störung. Tschüss!', tuer_glaubt_nicht: 'Das glaube ich dir nicht. Komm bitte mit auf die Wache.' });
-Object.assign(T.en, { tuer_titel: 'Police at the door', tuer_hallo: 'Hello! We are from the police.',
+Object.assign(T.en, { tuer_titel: 'Police at the door', tuer_hallo: 'Hello! 😊 Quick question – we are from the police.',
   tuer_grund_anzeige: 'Someone said that you did something naughty. Is that true?', tuer_grund_loch: 'Someone fell into a hole that you dug. Was that you?', tuer_grund_hacker: 'Our computers are going crazy. Do you know anything about it?',
   tuer_nochmal: "I didn't quite understand. Was it you – yes or no?", tuer_knopf_ja: "Yes, I'm sorry", tuer_knopf_nein: "No, it wasn't me",
   tuer_ehrlich_frage: 'Thank you for being honest. Do you promise it won\u2019t happen again?', tuer_knopf_versprechen: 'Yes, I promise!',
   tuer_verwarnung: 'Great! This time it is only a warning. Have a nice day!', tuer_verwarnung_streng: 'Hm. Only a warning this time – but be careful! Bye!',
   tuer_wo_warst_du: 'Hmm. And where were you when it happened?', tuer_knopf_zuhause: 'I was at home', tuer_knopf_draussen: 'I was playing outside',
   tuer_glaubt: 'Okay, I believe you. Sorry to bother you. Bye!', tuer_glaubt_nicht: "I don't believe you. Please come with us to the station." });
-Object.assign(T.ar, { tuer_titel: 'الشرطة عند الباب', tuer_hallo: 'مرحباً! نحن من الشرطة.',
+Object.assign(T.ar, { tuer_titel: 'الشرطة عند الباب', tuer_hallo: 'مرحباً! 😊 سؤال صغير – نحن من الشرطة.',
   tuer_grund_anzeige: 'قال أحدهم إنك فعلت شيئاً خاطئاً. هل هذا صحيح؟', tuer_grund_loch: 'سقط أحدهم في حفرة حفرتها أنت. هل كنت أنت؟', tuer_grund_hacker: 'حواسيبنا تتصرف بغرابة. هل تعرف شيئاً عن ذلك؟',
   tuer_nochmal: 'لم أفهمك جيداً. هل كنت أنت؟ نعم أم لا؟', tuer_knopf_ja: 'نعم، آسف', tuer_knopf_nein: 'لا، لم أكن أنا',
   tuer_ehrlich_frage: 'شكراً لأنك صادق. هل تعدني ألا يتكرر ذلك؟', tuer_knopf_versprechen: 'نعم، أعدك!',

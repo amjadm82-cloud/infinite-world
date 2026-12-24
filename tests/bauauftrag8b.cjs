@@ -64,7 +64,9 @@ const bis = async (G, f, ms = 15000, a) => { const t0 = Date.now(); while (Date.
   ok('Goldenes Portal: danach sehr mächtig (schneller, Supersprung, grösser)', await G(() => { const k = window.__iw.stand.ba8Kraft || {}; return k.schnell > 1 && k.sprung > 1 && k.gross > 1; }), JSON.stringify(await G(() => window.__iw.stand.ba8Kraft)));
   // Weisses Portal → Wolken-Haus → Wunsch (freihändig) → draussen
   await G(() => { window.__hoeren = 'ein Hund'; window.__hoerenEinmal = true; const g = window.__iw; g.adminDinge = []; g.portalRein('weiss'); });
-  ok('Wolken-Haus: freihändig gehört, Wunsch wird wahr', await bis(G, () => (window.__iw.wolkenWuensche || []).length >= 1, 8000));
+  // Bauauftrag 10 (B1): kein freihändiges Dauer-Zuhören mehr – grosser Knopf «gedrückt halten und sprechen»
+  await bis(G, () => !!document.getElementById('wolken-mic'), 8000); await G(() => { window.__hoeren = 'ein Hund'; window.__hoerenEinmal = true; document.getElementById('wolken-mic').click(); });
+  ok('Wolken-Haus: Knopf drücken und sprechen, Wunsch wird wahr', await bis(G, () => (window.__iw.wolkenWuensche || []).length >= 1, 8000));
   await p.screenshot({ path: `${out}/b8b-wolken-haus.png` });
   await G(() => window.__iw.raus());
   ok('Wolken-Wunsch steht draussen in der Welt', await bis(G, () => (window.__iw.wolkenDraussen || 0) >= 1 && window.__iw.adminDinge.some(a => a.sc === window.__iw.welt), 4000));

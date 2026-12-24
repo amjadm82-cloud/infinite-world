@@ -465,3 +465,42 @@ body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
 .sr-buehne { font-size: 46px; text-align: center; min-height: 70px; transition: transform .5s; }
 .wc-schirm { background: #0b1d2e; color: #9ff; font-family: monospace; border-radius: 12px; padding: 10px; margin: 8px 0; border: 3px solid #234; }
 .wc-balken { height: 12px; background: #123; border-radius: 6px; overflow: hidden; margin-top: 6px; } .wc-balken b { display: block; height: 100%; width: 0; background: #3ec300; transition: width .3s linear; }
+
+/* ===== Bauauftrag 10 ===== */
+.version-text { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); right: 12px; font-size: 13px; opacity: .75; color: #fff; }
+.update-hinweis { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; background: #1b5e20; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 18px; box-shadow: 0 4px 16px #0006; }
+.ba10-frage { position: fixed; left: 50%; bottom: 18%; transform: translateX(-50%); z-index: 45; background: #fffef5; color: #222; border: 3px solid #ffd23f; border-radius: 20px; padding: 14px 18px; max-width: min(92vw, 520px); box-shadow: 0 8px 30px #0007; text-align: center; }
+.ba10-frage-t { font-size: 22px; margin-bottom: 10px; }
+.ba10-mic-hinweis { text-align: center; font-size: 15px; opacity: .85; margin: 4px 0; }
+.ba10-gross-mic { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: 140px; height: 140px; border-radius: 50%; border: 5px solid #fff; background: radial-gradient(circle, #43a047, #1b5e20); color: #fff; font-size: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 24px #0008; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.ba10-gross-mic span { font-size: 12px; line-height: 1.1; padding: 0 10px; text-align: center; }
+.ba10-gross-mic.im-panel { position: static; transform: none; margin: 8px auto; width: 120px; height: 120px; font-size: 44px; }
+.ba10-gross-mic.hoert { background: radial-gradient(circle, #e53935, #8e0000); animation: ba10puls 0.8s infinite alternate; }
+@keyframes ba10puls { from { box-shadow: 0 0 10px #f008; } to { box-shadow: 0 0 40px #f00e; } }
+.ba9-haupt.ba10-haupt { width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: ba10glow 1.6s infinite alternate; }
+.ba10-ico { font-size: 40px; line-height: 1; }
+.ba10-lbl { font-size: 11px; font-weight: 800; color: #1b1b3a; letter-spacing: .5px; }
+@keyframes ba10glow { from { box-shadow: 0 0 12px #fff8; } to { box-shadow: 0 0 34px #fff, 0 0 60px #ffd23f; } }
+.ba10-k.aktiv { background: #ffd23f55; border-color: #ffd23f; }
+.ba10-orte { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+.ba10-glanz-blitz { position: fixed; inset: 0; z-index: 40; pointer-events: none; background: radial-gradient(circle at 50% 55%, #fff 0%, var(--f) 35%, transparent 75%); animation: ba10glanz 2.6s ease-out forwards; }
+@keyframes ba10glanz { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.ba10-lava-box { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); z-index: 35; background: #fff3e0; color: #bf360c; border: 3px solid #ff7043; border-radius: 18px; padding: 12px 20px; font-size: 22px; }
+.ba10-eltern { position: fixed; inset: 0; margin: auto; z-index: 80; width: min(92vw, 560px); height: fit-content; max-height: 92vh; overflow: auto; background: #fff; color: #222; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 40px #0009; text-align: left; }
+.ba10-eltern-info { font-size: 14px; background: #f1f8e9; border-radius: 12px; padding: 10px; line-height: 1.35; }
+.ba10-eltern label { font-weight: 700; margin-top: 4px; } .ba10-chk { font-weight: 400 !important; display: flex; gap: 8px; align-items: center; }
+.ba10-log { max-height: 34vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.ba10-blase { padding: 8px 12px; border-radius: 14px; max-width: 85%; font-size: 17px; }
+.ba10-blase.kind { align-self: flex-end; background: #c8e6c9; color: #111; } .ba10-blase.figur { align-self: flex-start; background: #e3f2fd; color: #111; }
+.ba10-reden-kopf { display: flex; align-items: center; gap: 10px; font-size: 18px; } .ba10-gesicht { font-size: 40px; }
+.ba10-hinweis { font-size: 13px; opacity: .8; text-align: center; }
+.ba10-meter { height: 14px; background: #ddd; border-radius: 7px; overflow: hidden; margin: 6px 0; } .ba10-meter-f { height: 100%; width: 50%; background: linear-gradient(90deg, #ffd23f, #ff4fa3); transition: width .4s; }
+.ba10-zug { font-size: 34px; min-width: 70px; }
+.ba10-rec { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50; background: #c62828; color: #fff; padding: 8px 16px; border-radius: 18px; font-weight: 700; }
+.ba10-vorschau { width: 100%; max-width: 360px; display: block; margin: 6px auto; border-radius: 10px; border: 3px solid #333; }
+.ba10-jobs { display: flex; flex-direction: column; gap: 6px; }
+.ba10-chat-neu { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ba10-c-zeile input { flex: 1; min-width: 120px; }
+.p-knopf.ok { opacity: .55; }
+.polizei-kopf.ba10-freundlich { animation: ba10wink 1.2s ease-in-out 2; }
+@keyframes ba10wink { 50% { transform: rotate(-6deg) scale(1.05); } }
