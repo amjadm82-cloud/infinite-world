@@ -23,7 +23,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     // nachgebauter Vermittler: antwortet wie tools/rayan-vermittler/worker.js
     window.__ws = []; window.__antwort = null;
     class FakeWS {
-      constructor(url) { this.url = url; this.readyState = 0; this.gesendet = 0; window.__ws.push(this); setTimeout(() => { this.readyState = 1; this.onopen?.(); this.an({ bereit: true }); }, 50); }
+      constructor(url) { this.url = url; this.readyState = 0; this.gesendet = 0; if (/peerjs/.test(url)) { this.peer = true; return; } window.__ws.push(this); setTimeout(() => { this.readyState = 1; this.onopen?.(); this.an({ bereit: true }); }, 50); }
       an(o) { this.onmessage?.({ data: JSON.stringify(o) }); }
       send(x) { const d = JSON.parse(x); if (!d.ton) return; this.gesendet++; if (this.gesendet === 3 && window.__antwort) { const a = window.__antwort; window.__antwort = null; setTimeout(() => a.forEach(o => this.an(o)), 30); } }
       close() { this.readyState = 3; }

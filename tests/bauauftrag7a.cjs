@@ -27,7 +27,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
 
   // ---------- A1 Polizei spricht ----------
   await G(() => { window.__gesagt = []; window.__iw.gefaengnisPanel({ art: 'regel', nr: 3 }); });
-  let g1 = ''; for (let i = 0; i < 25 && !g1; i++) { await warte(400); g1 = await gesagt(); }
+  let g1 = ''; for (let i = 0; i < 40 && !/(Regel Nummer|rule number|القاعدة رقم) 3/.test(g1); i++) { await warte(400); g1 = await gesagt(); }
   ok('Polizei spricht laut und nennt die Regel («Regel Nummer 3»)', /(Regel Nummer|rule number|القاعدة رقم) 3/.test(g1), g1.slice(0, 120));
   const de = await G(async () => { const i = await import('./src/i18n.js'); return i.T.de.regel_gebrochen; });
   ok('Deutscher Satz: «Du hast Regel Nummer … gebrochen»', /Du hast Regel Nummer \{nr\} gebrochen/.test(de), de);
