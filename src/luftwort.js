@@ -15,7 +15,7 @@ export const buchstabenVon = (w, lang) => [...(lang === 'ar' ? w.replace(TASCHKI
 const FARBEN = ['#ff5a5f', '#ffb400', '#3ec300', '#00a6ed', '#a259ff', '#ff7eb6', '#ff8c42', '#2ec4b6'];
 
 const TEX = new Map();
-function textur(b, farbe, ballon) {
+export function textur(b, farbe, ballon) {
   const key = b + farbe + ballon; if (TEX.has(key)) return TEX.get(key);
   const c = document.createElement('canvas'); c.width = 128; c.height = ballon ? 192 : 128; const x = c.getContext('2d');
   if (ballon) { // Ballon mit Glanz und Schnur

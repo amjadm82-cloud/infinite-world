@@ -13,6 +13,14 @@
 //                                 ({ code, name (nur Vorname Ryan/Adam), text, sprache }) → gespeichert im KV «WUENSCHE».
 //  GET  /wunsch/status?codes=     Status der eigenen Wünsche (geschickt / freigegeben / gebaut).
 //  GET  /papa?token=              Papas Wunschliste (Passwort = geheime Variable PAPA_TOKEN): ansehen, freigeben, gebaut, löschen.
+//
+// Bauauftrag 11: Azure OpenAI (gpt-realtime-mini) – der Standard für Kinder. Gemini bleibt nur als Test-Option.
+//  GET  /azure/status             { bereit: true/false } – ist der Schlüssel AZURE_OPENAI_KEY eingetragen?
+//  GET  /azure/live?sprache=&figur=&rolle=   (WebSocket) Live-Gespräch mit Sprech-Erkennung (VAD), Auflegen nach Stille,
+//                                 Minuten-Grenze pro Gespräch und pro Tag. Fester Kinder-Text, das Spiel kann ihn nicht ändern.
+//  POST /azure/text               Text-Fragen (Rayan, sprechende Leute ohne Live-Ton) über dieselbe Azure-Bereitstellung.
+// Geheimnis: AZURE_OPENAI_KEY (nur bei Cloudflare). Normale Variablen (optional): AZURE_OPENAI_ENDPOINT, AZURE_REALTIME_DEPLOYMENT,
+//  AZURE_STIMME, AZURE_TAGES_MINUTEN, AZURE_TAGES_FRAGEN, AZURE_STILLE_SEK.
 const ERLAUBT = ['https://amjadm82-cloud.github.io', 'capacitor://localhost', 'https://localhost', 'http://localhost'];  // Spiel im Browser + App
 const MODELL = /^gemini-[a-z0-9.\-]+$/;                  // nur KI-Modelle, nichts anderes
 const LIVE_MINUTEN = 5;                                  // ein Gespräch dauert höchstens so lange (Kosten, Pausen)
@@ -56,6 +64,9 @@ export default {
     if (!ERLAUBT.includes(herkunft)) return new Response('nicht erlaubt', { status: 403, headers: h });
     if (url.pathname === '/wunsch' || url.pathname === '/wunsch/status') return wunsch(req, env, url, h);
     if (url.pathname === '/live') return live(req, env, url);
+    if (url.pathname === '/azure/status') return json({ bereit: !!env.AZURE_OPENAI_KEY, deployment: env.AZURE_REALTIME_DEPLOYMENT || AZ.deployment }, h);
+    if (url.pathname === '/azure/live') return azureLive(req, env, url);
+    if (url.pathname === '/azure/text') return azureText(req, env, h);
     if (req.method !== 'POST') return new Response('nicht erlaubt', { status: 403, headers: h });
     const m = url.pathname.match(/^\/modell\/([^/]+)$/);
     if (!m || !MODELL.test(m[1])) return new Response('unbekannt', { status: 404, headers: h });
@@ -156,4 +167,102 @@ async function papa(req, env, url) {
   const knopf = (c, st, t, cls = '') => `<form method="post" action="/papa/status?token=${encodeURIComponent(token)}"><input type="hidden" name="code" value="${esc(c)}"><input type="hidden" name="status" value="${st}"><button class="${cls}">${t}</button></form>`;
   return html(`<h1>⭐ Wunschliste von Ryan und Adam</h1><p class="k">Wünsche aus Infinite World. Nichts wird automatisch gebaut. «Freigeben» = darf gebaut werden, «Gebaut» = ist im Spiel.</p>` +
     (liste.length ? liste.map(w => `<div class="w"><b>${esc(w.code)}</b> · ${esc(w.name)} · <span class="k">${esc(w.zeit.slice(0, 16).replace('T', ' '))} · ${esc(w.sprache)}</span> · <span class="s ${esc(w.status)}">${esc(w.status)}</span><p>${esc(w.text)}</p>${knopf(w.code, 'freigegeben', '✅ Freigeben', 'gruen')}${knopf(w.code, 'gebaut', '🏗️ Gebaut')}${knopf(w.code, 'geschickt', '↩️ Zurück')}${knopf(w.code, 'loeschen', '🗑️ Löschen', 'rot')}</div>`).join('') : '<p>Noch keine Wünsche.</p>'));
+}
+
+// ---------- Bauauftrag 11: Azure OpenAI Realtime (gpt-realtime-mini) ----------
+// Projekt mynalingua-live, Ressource mynalingua-live-resource (swedencentral), Bereitstellung gpt-realtime-mini.
+const AZ = { endpoint: 'https://mynalingua-live-resource.openai.azure.com', deployment: 'gpt-realtime-mini', preview: '2025-04-01-preview', stimme: 'shimmer', tagesMinuten: 60, tagesFragen: 300, stilleSek: 25 };
+const NAME_OK = /^[\p{L} .'\-]{1,30}$/u;
+const azEnv = (env) => ({ ep: (env.AZURE_OPENAI_ENDPOINT || AZ.endpoint).replace(/\/$/, ''), dep: env.AZURE_REALTIME_DEPLOYMENT || AZ.deployment, key: env.AZURE_OPENAI_KEY });
+const kinderText = (sprache, figur, rolle) => {
+  const wer = figur && NAME_OK.test(figur) ? { de: `Du bist ${figur}${rolle && NAME_OK.test(rolle) ? ', ' + rolle : ''}, eine freundliche Figur im Kinderspiel «Infinite World».`, en: `You are ${figur}${rolle && NAME_OK.test(rolle) ? ', ' + rolle : ''}, a friendly character in the children's game “Infinite World”.`, ar: `أنت ${figur}، شخصية لطيفة في لعبة الأطفال «Infinite World».` }[sprache] : '';
+  return [wer, KIND[sprache], REGELN, { de: 'Antworte sehr kurz (1–2 Sätze), langsam und deutlich, fröhlich. Wenn du nichts oder nur Lärm hörst, sag nichts.', en: 'Answer very briefly (1–2 sentences), slowly and clearly, cheerfully. If you hear nothing or only noise, say nothing.', ar: 'أجب باختصار شديد (جملة أو جملتان)، ببطء ووضوح وبمرح. إذا لم تسمع شيئاً أو سمعت ضجيجاً فقط، لا تقل شيئاً.' }[sprache]].filter(Boolean).join(' ');
+};
+// zuerst die neue Schnittstelle (v1), sonst die Vorschau-Schnittstelle
+async function azVerbinden(env) {
+  const { ep, dep, key } = azEnv(env);
+  for (const [ga, u] of [[true, `${ep}/openai/v1/realtime?model=${encodeURIComponent(dep)}`], [false, `${ep}/openai/realtime?api-version=${AZ.preview}&deployment=${encodeURIComponent(dep)}`]]) {
+    try { const r = await fetch(u, { headers: { Upgrade: 'websocket', 'api-key': key } }); if (r.webSocket) { r.webSocket.accept(); return { ws: r.webSocket, ga }; } } catch {}
+  }
+  return null;
+}
+const azSitzung = (ga, text, nurText, stimme) => ga
+  ? { type: 'session.update', session: { type: 'realtime', instructions: text, output_modalities: [nurText ? 'text' : 'audio'], max_output_tokens: nurText ? 160 : 220,
+      ...(nurText ? {} : { audio: { input: { format: { type: 'audio/pcm', rate: 24000 }, turn_detection: { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 700 } }, output: { format: { type: 'audio/pcm', rate: 24000 }, voice: stimme } } }) } }
+  : { type: 'session.update', session: { instructions: text, modalities: nurText ? ['text'] : ['audio', 'text'], max_response_output_tokens: nurText ? 160 : 220,
+      ...(nurText ? { turn_detection: null } : { voice: stimme, input_audio_format: 'pcm16', output_audio_format: 'pcm16', turn_detection: { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 700 } }) } };
+// Zusatz (Mitschrift des Kindes für den Filter, Rauschfilter) – darf scheitern, ohne dass die Kinder-Regeln verloren gehen
+const azZusatz = (ga) => ga
+  ? { type: 'session.update', session: { type: 'realtime', audio: { input: { transcription: { model: 'whisper-1' }, noise_reduction: { type: 'near_field' } } } } }
+  : { type: 'session.update', session: { input_audio_transcription: { model: 'whisper-1' }, input_audio_noise_reduction: { type: 'near_field' } } };
+const heute = () => new Date().toISOString().slice(0, 10);
+async function zaehler(env, art, plus = 0) { if (!env.WUENSCHE) return 0; const k = `az:${art}:${heute()}`; const n = +(await env.WUENSCHE.get(k) || 0); if (plus) await env.WUENSCHE.put(k, String(n + plus), { expirationTtl: 172800 }); return n + plus; }
+
+async function azureLive(req, env, url) {
+  if (req.headers.get('Upgrade') !== 'websocket') return new Response('nur WebSocket', { status: 426 });
+  if (!env.AZURE_OPENAI_KEY) return new Response('Schlüssel fehlt', { status: 503 });
+  const sprache = ['de', 'en', 'ar'].includes(url.searchParams.get('sprache')) ? url.searchParams.get('sprache') : 'de';
+  const [kunde, server] = Object.values(new WebSocketPair()); server.accept();
+  const sende = (o) => { try { server.send(JSON.stringify(o)); } catch {} };
+  const grenze = +(env.AZURE_TAGES_MINUTEN || AZ.tagesMinuten);
+  if (await zaehler(env, 'min') >= grenze) { sende({ ende: 'limit' }); setTimeout(() => { try { server.close(); } catch {} }, 200); return new Response(null, { status: 101, webSocket: kunde }); }
+  const v = await azVerbinden(env); if (!v) { sende({ ende: 'ki' }); setTimeout(() => { try { server.close(); } catch {} }, 200); return new Response(null, { status: 101, webSocket: kunde }); }
+  const { ws: a, ga } = v, t0 = Date.now(); let bereit = false, zu = false, gesperrt = false, mitschrift = '', letzte = Date.now(), antwortet = false;
+  const schluss = (grund) => { if (zu) return; zu = true; if (grund) sende({ ende: grund }); try { a.close(); } catch {} try { server.close(); } catch {} zaehler(env, 'min', Math.max(1, Math.ceil((Date.now() - t0) / 60000))).catch(() => {}); };
+  const uhr = setTimeout(() => schluss('zeit'), LIVE_MINUTEN * 60000);
+  const stille = setInterval(() => { if (!antwortet && Date.now() - letzte > (+(env.AZURE_STILLE_SEK || AZ.stilleSek)) * 1000) { clearInterval(stille); schluss('stille'); } }, 2000);
+  a.send(JSON.stringify(azSitzung(ga, kinderText(sprache, url.searchParams.get('figur'), url.searchParams.get('rolle')), false, env.AZURE_STIMME || AZ.stimme)));
+  a.addEventListener('message', async (ev) => {
+    let d; try { d = JSON.parse(typeof ev.data === 'string' ? ev.data : new TextDecoder().decode(ev.data)); } catch { return; }
+    const t = d.type || '';
+    if (t === 'session.updated' && !bereit) { bereit = true; a.send(JSON.stringify(azZusatz(ga))); return sende({ bereit: true }); }
+    if (t === 'error') { if (!bereit) schluss('ki'); return; }   // ohne bestätigte Kinder-Regeln kein Gespräch
+    if (!bereit) return;
+    if (t === 'input_audio_buffer.speech_started') { letzte = Date.now(); return sende({ unterbrochen: true }); }
+    if (t === 'conversation.item.input_audio_transcription.completed' && d.transcript) { sende({ du: d.transcript }); if (SPERRE.test(d.transcript)) { gesperrt = true; a.send(JSON.stringify({ type: 'response.cancel' })); sende({ filter: 'kind' }); } return; }
+    if (t === 'response.created') { antwortet = true; return; }
+    if ((t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta') && d.delta) { mitschrift += d.delta; if (!gesperrt && SPERRE.test(mitschrift)) { gesperrt = true; a.send(JSON.stringify({ type: 'response.cancel' })); sende({ filter: 'ki' }); } if (!gesperrt) sende({ rayan: d.delta }); return; }
+    if ((t === 'response.output_audio.delta' || t === 'response.audio.delta') && d.delta && !gesperrt) return sende({ ton: d.delta, rate: 24000 });
+    if (t === 'response.done') { antwortet = false; letzte = Date.now(); gesperrt = false; mitschrift = ''; return sende({ fertig: true }); }
+  });
+  a.addEventListener('close', () => { clearTimeout(uhr); clearInterval(stille); schluss('ki'); });
+  // Vom Spiel nur Ton (24 kHz PCM16) und kurze, gefilterte Texte – keine eigene Einrichtung
+  server.addEventListener('message', (ev) => {
+    if (!bereit || zu) return; let d; try { d = JSON.parse(ev.data); } catch { return; }
+    if (typeof d.ton === 'string' && d.ton.length < 200000) a.send(JSON.stringify({ type: 'input_audio_buffer.append', audio: d.ton }));
+    else if (typeof d.text === 'string' && d.text.length < 500) { if (SPERRE.test(d.text)) { sende({ filter: 'kind' }); return; } letzte = Date.now();
+      a.send(JSON.stringify({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: d.text }] } })); a.send(JSON.stringify({ type: 'response.create' })); }
+  });
+  server.addEventListener('close', () => { clearTimeout(uhr); clearInterval(stille); schluss(); });
+  return new Response(null, { status: 101, webSocket: kunde });
+}
+
+// Text-Frage über dieselbe Realtime-Bereitstellung (nur Text). Antwort im gleichen Format wie früher (candidates…), damit das Spiel gleich bleibt.
+async function azureText(req, env, h) {
+  if (req.method !== 'POST') return json({ fehler: 'methode' }, h, 405);
+  if (!env.AZURE_OPENAI_KEY) return json({ fehler: 'schluessel_fehlt' }, h, 503);
+  const roh = await req.text(); if (roh.length > 20000) return json({ fehler: 'zu_gross' }, h, 413);
+  let b; try { b = JSON.parse(roh); } catch { return json({ fehler: 'kaputt' }, h, 400); }
+  if (await zaehler(env, 'fragen') >= +(env.AZURE_TAGES_FRAGEN || AZ.tagesFragen)) return json({ fehler: 'genug_fuer_heute' }, h, 429);
+  const sprache = ['de', 'en', 'ar'].includes(b.sprache) ? b.sprache : 'de';
+  const verlauf = (Array.isArray(b.verlauf) ? b.verlauf : []).slice(-10).map(x => `${x.rolle === 'model' ? 'Du' : 'Kind'}: ${String(x.text || '').slice(0, 400)}`);
+  const frage = verlauf.pop() || ''; if (SPERRE.test(frage)) return json({ gefiltert: true, candidates: [] }, h);
+  const v = await azVerbinden(env); if (!v) return json({ fehler: 'ki' }, h, 502);
+  const text = kinderText(sprache) + '\n\n' + String(b.system || '').slice(0, 4000);
+  const antwort = await new Promise((res) => {
+    let s = '', fertig = false, ok = false; const ende = (x) => { if (fertig) return; fertig = true; try { v.ws.close(); } catch {} res(x); };
+    setTimeout(() => ende(s || null), 20000);
+    v.ws.addEventListener('message', (ev) => { let d; try { d = JSON.parse(typeof ev.data === 'string' ? ev.data : new TextDecoder().decode(ev.data)); } catch { return; }
+      if (d.type === 'session.updated' && !ok) { ok = true;
+        v.ws.send(JSON.stringify({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: (verlauf.length ? 'Bisher:\n' + verlauf.join('\n') + '\n\n' : '') + frage }] } }));
+        v.ws.send(JSON.stringify({ type: 'response.create' })); }
+      else if (d.type === 'error' && !ok) ende(null);
+      else if ((d.type === 'response.output_text.delta' || d.type === 'response.text.delta') && d.delta) s += d.delta;
+      else if (d.type === 'response.done') ende(s); });
+    v.ws.send(JSON.stringify(azSitzung(v.ga, text, true)));
+  });
+  await zaehler(env, 'fragen', 1).catch(() => {});
+  if (!antwort) return json({ fehler: 'leer' }, h, 502);
+  if (SPERRE.test(antwort)) return json({ gefiltert: true, candidates: [] }, h);
+  return json({ candidates: [{ content: { parts: [{ text: antwort.trim() }] } }] }, h);
 }

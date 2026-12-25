@@ -25,17 +25,17 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => { document.getElementById('ba10-e-name').value = 'Ryan'; document.getElementById('ba10-e-alter').value = '8'; document.getElementById('ba10-e-ok').click(); });
   await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 60000 });
   ok('7) Gespeichert (Name + Alter), danach Start-Knopf', await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('iw-eltern-ryan')); return e.name === 'Ryan' && e.alter === 8; }));
-  ok('Versionsnummer sichtbar auf dem Startbildschirm', await p.evaluate(() => /Version 10\.0/.test(document.getElementById('version-text')?.textContent || '')), await p.evaluate(() => document.getElementById('version-text')?.textContent));
+  ok('Versionsnummer sichtbar auf dem Startbildschirm', await p.evaluate(() => /Version 1\d\.\d/.test(document.getElementById('version-text')?.textContent || '')), await p.evaluate(() => document.getElementById('version-text')?.textContent));
   await p.tap('#start-knopf'); await warte(3500);
   const G = (f, a) => p.evaluate(f, a); await G(() => { if (document.getElementById('panel')?.hidden === false) document.getElementById('panel-zu')?.click(); });
   const bis = async (f, ms = 15000, a, pp = p) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await pp.evaluate(f, a)) return true; await warte(300); } return false; };
   await bis(() => !!window.__iw.wortJagd, 20000);
   await G(() => { const g = window.__iw; window.__tick = setInterval(() => { try { g.wo === 'welt' ? g.w7Welt(0.1) : g.w7Innen(0.1); g.zeit += 0.1; } catch (e) { window.__tickErr = e.message; } }, 100); });
   // ---------- Cache / Version ----------
-  ok('Cache: Service Worker meldet seine Version, Update-Prüfung vergleicht mit dem Server', await G(() => { const s = document.querySelector('script[type=module]'); return typeof window.__iw === 'object'; }) && await G(async () => { const m = await import('./src/version.js'); return m.VERSION === '10.0' && typeof m.hartNeuLaden === 'function'; }));
+  ok('Cache: Service Worker meldet seine Version, Update-Prüfung vergleicht mit dem Server', await G(() => { const s = document.querySelector('script[type=module]'); return typeof window.__iw === 'object'; }) && await G(async () => { const m = await import('./src/version.js'); return /^1\d\.\d$/.test(m.VERSION) && typeof m.hartNeuLaden === 'function'; }));
   const swv = await G(async () => { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(); return /typ === 'version'/.test(t) && /skipWaiting/.test(t); });
   ok('Cache: sw.js antwortet auf «version», neue Version übernimmt sofort (skipWaiting), Seite lädt neu', swv && await G(async () => /controllerchange/.test(await (await fetch('src/main.js')).text())));
-  await G(() => window.__iw.einstellungen()); ok('Version + «Neueste Version laden» in den Einstellungen', await G(() => /Version 10\.0/.test(document.getElementById('einst-version')?.textContent || '') && [...document.querySelectorAll('#panel button')].some(b => /Neueste Version/.test(b.textContent))));
+  await G(() => window.__iw.einstellungen()); ok('Version + «Neueste Version laden» in den Einstellungen', await G(() => /Version 1\d\.\d/.test(document.getElementById('einst-version')?.textContent || '') && [...document.querySelectorAll('#panel button')].some(b => /Neueste Version/.test(b.textContent))));
   await G(() => document.getElementById('panel-zu')?.click());
   // ---------- B2 Brille gold ----------
   const br = await G(() => { let farbe = null; window.__iw.fig.group.traverse(o => { if (o.isMesh && o.geometry?.parameters?.radialSegments === 5) farbe = '#' + o.material.color.getHexString(); }); return farbe; });

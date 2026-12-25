@@ -3,7 +3,7 @@ import { getLang } from './i18n.js';
 
 const T = {
   de: {
-    mic_halten: 'Gedrückt halten und sprechen', mic_leise: 'Ich habe nur leise Stimmen von weit weg gehört. Komm nah ans iPad, halte den Knopf und sprich deutlich!',
+    mic_halten: 'Gedrückt halten und sprechen', reden_kein_live: 'Das Live-Gespräch geht gerade nicht – halte den grünen Knopf und sprich.', live_stille: 'Es war eine Weile still – ich habe aufgelegt. Tipp wieder, wenn du reden willst! 👋', live_limit: 'Für heute ist die Rede-Zeit vorbei. Morgen geht es weiter! 🌙', live_start: '📞 Gespräch starten', live_auf: '📵 Auflegen', live_info: 'Sprich einfach – ich höre, wenn du redest. Nach Stille lege ich auf.', gemini_test: '🧪 KI-Test mit Gemini (nur für Erwachsene)', gemini_an: 'Gemini-Test ist AN (nicht für Kinder).', gemini_aus: 'Kinder-KI: Azure (Standard).', mic_leise: 'Ich habe nur leise Stimmen von weit weg gehört. Komm nah ans iPad, halte den Knopf und sprich deutlich!',
     frage_gesagt: 'Hast du «{x}» gesagt?', ja: 'Ja', nein: 'Nein', nochmal: 'Okay! Halte den Knopf gedrückt und sag deinen Wunsch nochmal.',
     befehl: 'Dein Wunsch ist mein Befehl!', unsicher: 'Ich bin nicht sicher, ob ich dich richtig gehört habe.',
     sanft_nein: 'Das geht im Spiel leider nicht. Wünsch dir lieber etwas Lustiges – zum Beispiel fliegen!',
@@ -38,7 +38,7 @@ const T = {
     version: 'Version', neu_laden: '🔄 Neueste Version laden'
   },
   en: {
-    mic_halten: 'Hold and speak', mic_leise: 'I only heard quiet voices far away. Come close, hold the button and speak clearly!',
+    mic_halten: 'Hold and speak', reden_kein_live: 'Live talk does not work right now – hold the green button and speak.', live_stille: 'It was quiet for a while – I hung up. Tap again to talk! 👋', live_limit: 'Talking time is over for today. See you tomorrow! 🌙', live_start: '📞 Start talking', live_auf: '📵 Hang up', live_info: 'Just talk – I hear when you speak. I hang up after silence.', gemini_test: '🧪 AI test with Gemini (adults only)', gemini_an: 'Gemini test is ON (not for children).', gemini_aus: 'Children AI: Azure (default).', mic_leise: 'I only heard quiet voices far away. Come close, hold the button and speak clearly!',
     frage_gesagt: 'Did you say “{x}”?', ja: 'Yes', nein: 'No', nochmal: 'Okay! Hold the button and say your wish again.',
     befehl: 'Your wish is my command!', unsicher: 'I am not sure I heard you right.',
     sanft_nein: 'That does not work in the game. Wish for something fun instead – like flying!',
@@ -73,7 +73,7 @@ const T = {
     version: 'Version', neu_laden: '🔄 Load newest version'
   },
   ar: {
-    mic_halten: 'اضغط مطولًا وتكلّم', mic_leise: 'سمعت فقط أصواتًا خافتة من بعيد. اقترب، اضغط على الزر وتكلّم بوضوح!',
+    mic_halten: 'اضغط مطولًا وتكلّم', reden_kein_live: 'المكالمة المباشرة لا تعمل الآن – اضغط على الزر الأخضر وتكلّم.', live_stille: 'كان الجو هادئًا لفترة – أغلقت الخط. اضغط مرة أخرى للكلام! 👋', live_limit: 'انتهى وقت الكلام لليوم. نكمل غدًا! 🌙', live_start: '📞 ابدأ المكالمة', live_auf: '📵 أغلق', live_info: 'تكلّم فقط – أسمعك عندما تتكلم. أغلق بعد الصمت.', gemini_test: '🧪 تجربة الذكاء مع Gemini (للكبار فقط)', gemini_an: 'تجربة Gemini مفعّلة (ليست للأطفال).', gemini_aus: 'ذكاء الأطفال: Azure (الافتراضي).', mic_leise: 'سمعت فقط أصواتًا خافتة من بعيد. اقترب، اضغط على الزر وتكلّم بوضوح!',
     frage_gesagt: 'هل قلت «{x}»؟', ja: 'نعم', nein: 'لا', nochmal: 'حسنًا! اضغط على الزر وقل أمنيتك مرة أخرى.',
     befehl: 'أمنيتك أمر لي!', unsicher: 'لست متأكدًا أنني سمعتك جيدًا.',
     sanft_nein: 'هذا لا يمكن في اللعبة. تمنَّ شيئًا ممتعًا بدلًا منه – مثل الطيران!',

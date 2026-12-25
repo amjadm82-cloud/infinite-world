@@ -49,3 +49,37 @@ Dort: **Freigeben** (darf gebaut werden), **Gebaut** (ist im Spiel), **Zurück**
 Freigegebene Wünsche einfach als nächsten Bauauftrag weitergeben.
 
 Ohne diese Einrichtung bleibt der Wunsch im Spiel mit «wartet auf Internet» gespeichert und wird automatisch geschickt, sobald der Speicher bereit ist.
+
+## Bauauftrag 11: Kinder-KI über Azure OpenAI (gpt-realtime-mini) – Schlüssel eintragen (Papa)
+
+Gemini erlaubt laut seinen Bedingungen keine Kinder-Apps. Deshalb sprechen die Leute im Spiel (und Rayan) jetzt über
+**Azure OpenAI gpt-realtime-mini** – wie bei MynaLingua. Gemini bleibt nur als Test-Option (Einstellungen → «KI-Test mit Gemini», mit Rechenfrage, Standard AUS).
+
+Was Papa einmal tun muss (ca. 5 Minuten):
+
+1. **Schlüssel holen:** https://portal.azure.com → Ressource **mynalingua-live-resource** (Projekt mynalingua-live, Region swedencentral)
+   → links **«Schlüssel und Endpunkt» (Keys and Endpoint)** → **SCHLÜSSEL 1** kopieren.
+   Dort auch den **Endpunkt** ansehen:
+   - steht dort `https://mynalingua-live-resource.openai.azure.com/` → nichts weiter nötig (das ist der Standard im Vermittler);
+   - steht dort etwas anderes (z. B. `https://mynalingua-live-resource.cognitiveservices.azure.com/`) → in Schritt 4 die Variable `AZURE_OPENAI_ENDPOINT` setzen.
+2. **Cloudflare:** https://dash.cloudflare.com → **Workers & Pages** → Worker **`rayan`** (Adresse `https://rayan.mmchad99.workers.dev`).
+3. **Code bearbeiten** → alles löschen → neuen Inhalt von `tools/rayan-vermittler/worker.js` einfügen → **Bereitstellen**.
+4. **Einstellungen → Variablen und Geheimnisse → Hinzufügen:**
+   - Typ **Geheimnis (Secret)**, Name **`AZURE_OPENAI_KEY`**, Wert = SCHLÜSSEL 1 → Speichern. (Nie ins Spiel, nie in GitHub, nie in den Chat.)
+   - nur falls der Endpunkt anders ist: Typ **Text**, Name `AZURE_OPENAI_ENDPOINT`, Wert = Endpunkt ohne `/` am Ende.
+   - nur falls die Bereitstellung anders heisst als `gpt-realtime-mini`: Typ **Text**, Name `AZURE_REALTIME_DEPLOYMENT`.
+5. **Prüfen:** im Spiel Einstellungen → «🤖 KI» → Eltern erlauben die KI (Rechenfrage). Dann zu einem Dorfbewohner → «🗣️ Reden» → **«📞 Gespräch starten»**.
+   Oder im Browser: `https://rayan.mmchad99.workers.dev/azure/status` von der Spielseite aus liefert `{"bereit":true}`.
+
+Was der Vermittler erzwingt (das Spiel kann es nicht ändern):
+- fester Kinder-Text (4–10 Jahre, keine Gewalt/Waffen/Gruseliges, keine persönlichen Daten, keine echten Marken), sehr kurze Antworten (max. ~220 Tokens),
+  die Figur (Name/Beruf) wird nur mit Buchstaben eingesetzt. Ohne Bestätigung dieser Regeln durch Azure startet kein Gespräch.
+- Sprech-Erkennung im Server (server_vad, Schwelle 0.6, 0.7 s Pause), Rauschfilter «near_field»; im Spiel zusätzlich ein Lautstärke-Tor (leise Hintergrundstimmen gehen nicht durch).
+- jede Mitschrift (Kind und Figur) geht durch den eigenen Wortfilter; bei Treffer wird die Antwort abgebrochen.
+- Auflegen nach 25 s Stille (`AZURE_STILLE_SEK`), höchstens 5 Minuten pro Gespräch,
+  höchstens 60 Live-Minuten pro Tag für alle zusammen (`AZURE_TAGES_MINUTEN`, braucht die KV-Bindung `WUENSCHE`), 300 Text-Fragen pro Tag (`AZURE_TAGES_FRAGEN`).
+  Im Spiel zusätzlich 20 Live-Minuten pro Tag und Gerät (`config/ki.json` → `tagesMinuten`) und 15 Minuten Rede-Zeit mit den Leuten.
+- Optional: `AZURE_STIMME` (Standard `shimmer`).
+- Kosten im Blick behalten: Azure-Portal → Ressource → «Kostenanalyse»; dort kann man auch ein Budget mit E-Mail-Warnung setzen.
+
+Ohne Schlüssel antworten die Leute weiter mit festen, lieben Sätzen (offline) – nichts geht kaputt.

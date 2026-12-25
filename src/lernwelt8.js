@@ -3,31 +3,31 @@
 // etwa jeder 2.–3. ist der nächste richtige. Beim Einsammeln spricht eine Stimme den LAUT («mmm», nicht «em»).
 // Wort fertig → das Kind sagt es laut (Spracherkennung, freihändig); ohne Mikrofon eine Ersatz-Aufgabe. Belohnung: Spielgeld + Stern.
 // Automatisch schwerer (8 von 10 richtig → nächste Stufe), bei vielen Fehlern sanft zurück. Verteilte Wiederholung (1, 3, 7, 14, 30 Tage).
-// Zähler «heute gelernt» und Papa-Übersicht. Ab und zu ein Mundbild (Clip aus assets/mundbild/, sonst animierter Mund + Stimme).
+// Zähler «heute gelernt» und Papa-Übersicht. Ab und zu «Laut hören» (nur Ton; später Papas echte Aussprache-Videos aus assets/aussprache-videos/).
 import * as THREE from '../vendor/three.module.min.js';
 import { getLang, geld } from './i18n.js';
 import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf } from './ui.js';
 import { sprichIn, SFX, hatLernAudio } from './sound.js';
-import { hoere, kannHoeren } from './ki.js';
+import { hoere, kannHoeren, HOER } from './ki.js';
 import { aehnlich } from './lernen.js';
-import { LuftWort, buchstabenVon } from './luftwort.js';
+import { LuftWort, buchstabenVon, textur as ballonTextur } from './luftwort.js';
 
 const STIMME = { de: 'de-DE', en: 'en-GB', ar: 'ar-SA' }, ERKENNUNG = { de: 'de-CH', en: 'en-GB', ar: 'ar-SA' };
 const T = {
   de: { ziel: 'Sammle', heute: 'heute', sag: 'Super gesammelt! Sag jetzt das Wort laut:', sag_satz: 'Super! Sag jetzt den ganzen Satz laut:', hoere: 'Ich höre zu …', richtig: 'Richtig gesagt!', fast: 'Fast! Hör nochmal genau hin:', nochmal: 'Nochmal sagen', selbst: 'Ich habe es gesagt',
     ersatz: 'Hör gut zu und tippe das richtige Wort an:', ersatz_ok: 'Richtig gewählt!', ersatz_falsch: 'Das war nicht ganz richtig – das Wort ist:', zuerst: 'Zuerst das {x}!', stufe: 'Stufe', auf: '🎉 Super! Du kommst eine Stufe höher: {x}', ab: '🙂 Wir üben noch ein bisschen leichter: {x}',
     wdh: 'Wiederholung', papa: 'Lernen – Übersicht für Papa', kind: 'Kind', sprache: 'Sprache', verlauf: 'Letzte Wörter', heute_l: 'Heute gelernt', gelernt: 'Gelernte Wörter', faellig: 'nächste Wiederholung', jetzt: 'jetzt', sterne: 'Sterne', keine: 'Noch keine.',
-    mund: 'So spricht man den Laut', mund_sag: 'Sprich nach:', mund_gut: 'Toll nachgesprochen!', weiter: 'Weiter', clip_fehlt: '(Mundbild-Clip folgt – hier der animierte Mund)',
+    mund: 'So klingt der Laut', mund_sag: 'Sprich nach:', mund_gut: 'Toll nachgesprochen!', weiter: 'Weiter',
     L0: 'Ganz kurze Wörter', L1: 'Kurze Wörter', L2: 'Laut-Gruppen (sch, ch, ei, au …)', L3: 'Lange Wörter', L4: 'Sätze' },
   en: { ziel: 'Collect', heute: 'today', sag: 'Great collecting! Now say the word out loud:', sag_satz: 'Great! Now say the whole sentence out loud:', hoere: 'I am listening …', richtig: 'Well said!', fast: 'Almost! Listen again:', nochmal: 'Say it again', selbst: 'I said it',
     ersatz: 'Listen and tap the right word:', ersatz_ok: 'Right choice!', ersatz_falsch: 'Not quite – the word is:', zuerst: 'First the {x}!', stufe: 'Level', auf: '🎉 Great! You go up a level: {x}', ab: '🙂 Let\'s practise a bit easier: {x}',
     wdh: 'Review', papa: 'Learning – overview for Dad', kind: 'Child', sprache: 'Language', verlauf: 'Last words', heute_l: 'Learned today', gelernt: 'Learned words', faellig: 'next review', jetzt: 'now', sterne: 'Stars', keine: 'None yet.',
-    mund: 'This is how the sound is made', mund_sag: 'Say it after me:', mund_gut: 'Great repeating!', weiter: 'Continue', clip_fehlt: '(mouth clip coming – here is the animated mouth)',
+    mund: 'This is how the sound sounds', mund_sag: 'Say it after me:', mund_gut: 'Great repeating!', weiter: 'Continue',
     L0: 'Very short words', L1: 'Short words', L2: 'Sound groups (sh, ch, th, ee …)', L3: 'Long words', L4: 'Sentences' },
   ar: { ziel: 'اجمع', heute: 'اليوم', sag: 'أحسنت الجمع! قل الكلمة بصوت عالٍ:', sag_satz: 'أحسنت! قل الجملة كلها بصوت عالٍ:', hoere: 'أنا أستمع …', richtig: 'نطق صحيح!', fast: 'تقريبًا! استمع مرة أخرى:', nochmal: 'قلها مرة أخرى', selbst: 'لقد قلتها',
     ersatz: 'استمع واضغط على الكلمة الصحيحة:', ersatz_ok: 'اختيار صحيح!', ersatz_falsch: 'ليس تمامًا – الكلمة هي:', zuerst: 'أولًا حرف {x}!', stufe: 'المستوى', auf: '🎉 رائع! انتقلت إلى مستوى أعلى: {x}', ab: '🙂 لنتدرب بشكل أسهل قليلًا: {x}',
     wdh: 'مراجعة', papa: 'التعلّم – نظرة لبابا', kind: 'الطفل', sprache: 'اللغة', verlauf: 'آخر الكلمات', heute_l: 'تعلّم اليوم', gelernt: 'كلمات متعلَّمة', faellig: 'المراجعة القادمة', jetzt: 'الآن', sterne: 'نجوم', keine: 'لا شيء بعد.',
-    mund: 'هكذا يُنطق الصوت', mund_sag: 'قل بعدي:', mund_gut: 'أحسنت الترديد!', weiter: 'متابعة', clip_fehlt: '(مقطع الفم قادم – هنا فم متحرك)',
+    mund: 'هكذا يبدو الصوت', mund_sag: 'قل بعدي:', mund_gut: 'أحسنت الترديد!', weiter: 'متابعة',
     L0: 'كلمات قصيرة جدًا', L1: 'كلمات قصيرة', L2: 'كلمات طويلة قليلًا', L3: 'كلمات طويلة', L4: 'جمل' }
 };
 const tx = (k, v) => { let s = (T[getLang()] || T.de)[k] ?? T.de[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replaceAll('{' + a + '}', b); return s; };
@@ -55,6 +55,7 @@ const gross = (x, lang) => lang === 'ar' ? x : (x === 'ß' ? 'ß' : x.toUpperCas
 const ALPHA = { de: [...'ABDEFGHIKLMNOPRSTUWZÄÖÜ'], en: [...'ABCDEFGHIKLMNOPRSTUVWY'] };
 const FARBEN = ['#ff5a5f', '#ffb400', '#3ec300', '#00a6ed', '#a259ff', '#ff7eb6', '#ff8c42', '#2ec4b6'];
 const TAGE = [1, 3, 7, 14, 30], TAG = 86400000;
+const DRUECK = { de: 'Drück und sag das Wort', en: 'Press and say the word', ar: 'اضغط وقل الكلمة' };
 export const K = { anteilStufe: [0.5, 0.42, 0.36, 0.3, 0.26], pool: 44, anteil: 0.42, minVorne: 3, weit: 75, fang: 1.5, fangAuto: 2.6, fangFlug: 2.2, mundAlleMin: 12, belohnBasis: 100, belohnProTeil: 20 };
 
 const TEX = new Map();
@@ -203,19 +204,20 @@ export class WortJagd {
     const hoeren = async () => {
       if (fertig) return; mic.classList.add('hoert'); status.textContent = '👂 ' + tx('hoere');
       const gh = await hoere(s => { status.textContent = '🗣️ ' + s.split('|')[0]; }, ERKENNUNG[lang], 3); mic.classList.remove('hoert'); this.letztGehoert = gh;
+      if (HOER.blockiert) { status.textContent = '🎤 ' + DRUECK[lang]; return; }
       if (gh && gh.split('|').some(x => aehnlich(x, soll) || (R.satz && aehnlich(x, R.ziel) && x.split(' ').length >= soll.split(' ').length - 1))) return ende(true, 'gesagt');
       R.sagFehler++; status.textContent = (gh ? `🙂 «${gh.split('|')[0]}» – ` : '') + tx('fast');
       const zer = this.L?.zerlegen(item, lang) || soll; sprichIn(zer.replace(/[-·]/g, ', '), lang, STIMME[lang], true);
-      if (R.sagFehler === 2) { reihe.append(Object.assign(knopf('👄 ' + tx('mund'), () => this.mundbild(R.teile[0], lang), 'blau'), { id: 'wj-mund' })); }
+      if (R.sagFehler === 2) { reihe.append(Object.assign(knopf('🔊 ' + tx('mund'), () => this.mundbild(R.teile[0], lang), 'blau'), { id: 'wj-mund' })); }
       if (R.sagFehler >= 3 && !$('wj-selbst')) { reihe.append(Object.assign(knopf('✅ ' + tx('selbst'), () => ende(false, 'selbst'), 'gruen'), { id: 'wj-selbst' })); }
-      else setTimeout(() => { if (!fertig && box.isConnected) hoeren(); }, 2600);
+      // Bauauftrag 11: kein automatisches Nochmal-Zuhören – das Kind drückt 🎤
     };
-    const mic = knopf('🎤 ' + tx('nochmal'), () => hoeren(), 'gruen gross-mic'); mic.id = 'wj-mic';
+    const mic = knopf('🎤 ' + DRUECK[lang], () => hoeren(), 'gruen gross-mic'); mic.id = 'wj-mic';
     const box = el('div', { class: 'lern-box wj-box', dir: lang === 'ar' ? 'rtl' : 'ltr' },
       el('div', { class: 'lern-kopf' }, el('span', {}, (R.wdh ? '🔁 ' : '🔤 ') + `${tx('stufe')} ${R.lvl + 1}`), el('span', { class: 'lern-preis' }, '🪙 +' + geld(this.preis()) + ' ⭐')),
       el('div', { class: 'lern-wort', id: 'wj-wort', dir: 'auto' }, item.bild ? el('span', { class: 'lern-bild' }, item.bild + ' ') : '', soll, item.s ? el('div', { class: 'lern-silben' }, item.s.replace(/-/g, ' · ')) : ''),
       knopf('🔊', () => sprichIn(soll, lang, STIMME[lang]), 'blau lern-ohr'), status, reihe);
-    if (kannHoeren()) { reihe.append(mic); panel('🗣️ ' + tx('stufe') + ' ' + (R.lvl + 1), box, () => this.danach(fertig)); setTimeout(() => sprichIn(soll, lang, STIMME[lang]), 200); setTimeout(() => hoeren(), 1700); }
+    if (kannHoeren()) { reihe.append(mic); panel('🗣️ ' + tx('stufe') + ' ' + (R.lvl + 1), box, () => this.danach(fertig)); setTimeout(() => sprichIn(soll, lang, STIMME[lang]), 200); }
     else this.ersatz(box, status, reihe, ende);
   }
   // Ohne Mikrofon: Wort hören, unter drei Wörtern das richtige antippen
@@ -253,18 +255,19 @@ export class WortJagd {
     setTimeout(() => this.neu(), 2500); }
   weg() { for (const s of this.liste) { s.parent?.remove(s); s.material.dispose(); } this.liste = []; }
 
-  // ---------- Mundbild: Clip (assets/mundbild/<sprache>/<laut>.mp4) oder animierter Mund + Stimme ----------
-  async clipListe() { if (this.clips !== undefined) return this.clips; try { const r = await fetch('assets/mundbild/liste.json'); this.clips = r.ok ? await r.json() : {}; } catch { this.clips = {}; } return this.clips; }
+  // ---------- Laut hören (Bauauftrag 11: KEINE gezeichneten Mund-Cartoons mehr) ----------
+  // Bis Papas echte Aussprache-Videos da sind: kein Bild, nur die Laut-Aufnahme (bzw. Stimme). Ordner: assets/aussprache-videos/
+  // Ein Video erscheint nur, wenn Papa es in assets/aussprache-videos/liste.json einträgt.
+  async clipListe() { if (this.clips !== undefined) return this.clips; try { const r = await fetch('assets/aussprache-videos/liste.json'); this.clips = r.ok ? await r.json() : {}; } catch { this.clips = {}; } return this.clips; }
   async mundbild(tok, lang) {
     if (!tok) return; const laut = String(tok).toLowerCase(), clips = await this.clipListe(), datei = clips?.[lang]?.[laut];
-    const form = /^[aä]|ah/.test(laut) ? 'offen' : /^[ouü]|oo|au/.test(laut) ? 'rund' : /^[ie]|ee|ei/.test(laut) ? 'breit' : /^[mbp]/.test(laut) ? 'zu' : /^[fvw]/.test(laut) ? 'lippe' : /^(s|z|sch|sh|ch|ß|x)/.test(laut) ? 'zaehne' : 'mitte';
-    const bild = datei ? el('video', { src: 'assets/mundbild/' + datei, class: 'mund-clip', id: 'mund-clip', autoplay: '', playsinline: '', muted: '' })
-      : el('div', { class: 'mund-anim mund-' + form, id: 'mund-anim', 'data-form': form, html: '<svg viewBox="0 0 200 140"><ellipse cx="100" cy="70" rx="95" ry="65" fill="#f3c9a8"/><g class="lippen"><path class="ob" d="M45 70 Q100 40 155 70" stroke="#c2185b" stroke-width="14" fill="none" stroke-linecap="round"/><path class="un" d="M45 70 Q100 100 155 70" stroke="#c2185b" stroke-width="14" fill="none" stroke-linecap="round"/><rect class="zaehne" x="72" y="58" width="56" height="10" rx="3" fill="#fff"/><ellipse class="loch" cx="100" cy="70" rx="40" ry="16" fill="#5a1730"/></g></svg>' });
+    const bild = datei ? el('video', { src: 'assets/aussprache-videos/' + datei, class: 'aussprache-video', id: 'aussprache-video', autoplay: '', playsinline: '', controls: '' })
+      : el('div', { class: 'laut-gross', id: 'laut-gross' }, lang === 'ar' ? lautText(tok, lang) : gross(tok, lang));
     const st = el('div', { class: 'info-zeile', id: 'mund-status' }, tx('mund_sag') + ' «' + (lang === 'ar' ? lautText(tok, lang) : gross(tok, lang)) + '»');
-    const sag = () => lautSprechen(tok, lang);
+    const sag = () => { if (!datei) lautSprechen(tok, lang); else { const v = document.getElementById('aussprache-video'); if (v) { v.currentTime = 0; v.play?.(); } } };
     const mic = knopf('🎤', async () => { st.textContent = '👂 …'; const gh = await hoere(() => {}, ERKENNUNG[lang], 3); st.textContent = '👏 ' + tx('mund_gut'); SFX.muenze?.(); this.mundNachgesprochen = (this.mundNachgesprochen || 0) + 1; this.mundGehoert = gh; }, 'gruen gross-mic'); mic.id = 'mund-mic';
-    panel('👄 ' + tx('mund'), el('div', { class: 'mund-box' }, bild, datei ? '' : el('div', { class: 'info-zeile', style: 'font-size:13px;opacity:.6' }, tx('clip_fehlt')), st, el('div', { class: 'knopf-reihe' }, knopf('🔊', sag, 'blau'), ...(kannHoeren() ? [mic] : []), knopf('➡️ ' + tx('weiter'), () => schliessePanel(), ''))));
-    this.mundGezeigt = (this.mundGezeigt || 0) + 1; sag(); setTimeout(sag, 1600);
+    panel('🔊 ' + tx('mund'), el('div', { class: 'mund-box' }, bild, st, el('div', { class: 'knopf-reihe' }, knopf('🔊', sag, 'blau'), ...(kannHoeren() ? [mic] : []), knopf('➡️ ' + tx('weiter'), () => schliessePanel(), ''))));
+    this.mundGezeigt = (this.mundGezeigt || 0) + 1; if (!datei) { sag(); setTimeout(sag, 1600); }
   }
 
   // ---------- Papa-Übersicht ----------
@@ -295,8 +298,17 @@ export function lernwelt8Einbauen(Spiel, CFG) {
   // Im All (Rakete): auch dort falsche Buchstaben dazwischen, und beim Einsammeln den Laut sprechen
   const altLStart = LuftWort.prototype.start;
   LuftWort.prototype.start = async function (szene, modus, platz) {
-    const ok = await altLStart.call(this, szene, modus, platz); if (!ok || modus !== 'all') return ok;
-    const R = this.runde, alpha = R.lang === 'ar' ? R.d.stufen[0].items.map(x => x.t) : ALPHA[R.lang] || ALPHA.de; const n = Math.ceil(R.letters.length * 1.5);
+    const ok = await altLStart.call(this, szene, modus, platz); if (!ok) return ok;
+    const R = this.runde, alpha = R.lang === 'ar' ? R.d.stufen[0].items.map(x => x.t) : ALPHA[R.lang] || ALPHA.de;
+    // Bauauftrag 11: auch die Ballone in der Stadt haben sichtbar FALSCHE Buchstaben dazwischen – je höher die Stufe, desto mehr
+    if (modus === 'stadt') { const stufe = this.L?.stufe?.(R.lang) || 0, n = Math.max(3, Math.ceil(R.letters.length * (1.2 + stufe * 0.4))), echte = this.liste.slice(); let k = 0;
+      for (let i = 0; i < n && k++ < n * 6; ) { const basis = echte[(Math.random() * echte.length) | 0]; if (!basis) break; let b; do b = alpha[(Math.random() * alpha.length) | 0]; while (R.letters.some(x => gleich(x, b, R.lang)) && alpha.length > R.letters.length + 2);
+        const a = Math.random() * 6.28, r = 2.5 + Math.random() * 3, x = basis.position.x + Math.cos(a) * r, z = basis.position.z + Math.sin(a) * r;
+        if (this.g.stadt && !this.g.stadt.frei(x, z)) continue; if (this.liste.some(q => Math.hypot(q.position.x - x, q.position.z - z) < 1.8)) continue;
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ballonTextur(gross(b, R.lang), FARBEN[(i + 3) % FARBEN.length], true), transparent: true, depthWrite: false, fog: true })); s.scale.set(1.8, 2.7, 1);
+        const y = 3.3 + (i % 3) * 0.6; s.position.set(x, y, z); s.userData = { b, i: -1, basisY: y, ph: Math.random() * 6, falsch: true }; szene.add(s); this.liste.push(s); i++; }
+      R.falschZahl = this.liste.filter(s => s.userData.falsch).length; return ok; }
+    if (modus !== 'all') return ok; const n = Math.ceil(R.letters.length * 1.5);
     for (let i = 0; i < n; i++) { const basis = this.liste[(Math.random() * this.liste.length) | 0]; if (!basis) break; let b; do b = alpha[(Math.random() * alpha.length) | 0]; while (R.letters.some(x => gleich(x, b, R.lang)) && alpha.length > R.letters.length + 2);
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textur(gross(b, R.lang), FARBEN[i % FARBEN.length]), transparent: true, depthWrite: false })); s.scale.set(8, 8, 1);
       s.position.copy(basis.position).add(new THREE.Vector3((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 16, (Math.random() - 0.5) * 30)); s.userData = { b, i: -1, basisY: s.position.y, ph: Math.random() * 6 }; szene.add(s); this.liste.push(s); }

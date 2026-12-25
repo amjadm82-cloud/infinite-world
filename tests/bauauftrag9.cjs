@@ -131,14 +131,15 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await G(() => document.getElementById('panel-zu')?.click());
   ok('Filter: Pistole und Schwert bleiben verboten', await G(() => { const g = window.__iw; return g.adminWunsch('ein Schwert', 't', null, null) === false && g.adminWunsch('eine Pistole', 't', null, null) === false; }));
   // ---------- 9) Welt-Reset ----------
-  const geldVor = await G(() => { const g = window.__iw; window.__gesendet = []; const s = g.netz.senden.bind(g.netz); g.netz.senden = d => { window.__gesendet.push(d); s(d); }; g.ba9ResetStart(); return g.stand.geld; });
+  // Bauauftrag 11: zuerst «Warum?», nach der Antwort läuft der Reset wirklich
+  const geldVor = await G(() => { const g = window.__iw; window.__gesendet = []; const s = g.netz.senden.bind(g.netz); g.netz.senden = d => { window.__gesendet.push(d); s(d); }; g.ba9ResetPanel(); return g.stand.geld; });
+  ok('9) Zuerst «Warum?» + Mikrofon', await bis(() => /Warum/.test(document.getElementById('ba9-warum')?.textContent || '') && !!document.getElementById('ba9-w-mic'), 8000));
+  await G(() => { window.__hoerQ.push('Weil ich der Boss bin'); document.getElementById('ba9-w-mic').click(); });
+  ok('9) Ryans Antwort geht an alle Mitspieler', await bis(() => window.__gesendet.some(d => d.phase === 'antwort' && /Boss/.test(d.x)), 8000));
   ok('9) Nachricht an alle Mitspieler + Countdown', await bis(() => /Welt-Reset in \d/.test(document.getElementById('ba9-reset-box')?.textContent || ''), 8000) && await G(() => window.__gesendet.some(d => d.typ === 'ba9reset' && d.phase === 'start')), await G(() => JSON.stringify({ box: document.getElementById('ba9-reset-box')?.textContent, ges: window.__gesendet })));
   ok('9) Welt zerfällt in Blöcke', await bis(() => !!window.__iw.welt.getObjectByName('ba9-wuerfel'), 15000));
   await p.screenshot({ path: out + '/ba9-reset.png', timeout: 90000 }).catch(() => {});
   ok('9) Zeit-Reset: Welt baut sich neu auf, alle sicher in Ryans Haus, niemand verliert Geld', await bis(() => !window.__iw.ba9ResetLauf && window.__iw.wo === 'innen', 40000) && await G(v => window.__iw.stand.geld === v && !window.__iw.welt.getObjectByName('ba9-wuerfel') && (window.__iw.ba9Versteckt || []).length === 0, geldVor));
-  ok('9) Auf dem Bildschirm: «Warum hast du das gemacht, Ryan?» + Mikrofon', await bis(() => /Warum hast du das gemacht, Ryan/.test(document.getElementById('ba9-warum')?.textContent || '') && !!document.getElementById('ba9-w-mic'), 8000));
-  await G(() => { if (!document.getElementById('ba9-w-mic')) window.__iw.ba9WarumPanel('Ryan', true); window.__hoerQ.push('Weil ich der Boss bin'); document.getElementById('ba9-w-mic').click(); });
-  ok('9) Ryans Antwort geht an alle Mitspieler', await bis(() => window.__gesendet.some(d => d.phase === 'antwort' && /Boss/.test(d.x)), 8000));
   ok('9) Fremde Nachrichten werden ignoriert', await G(() => { const g = window.__iw; const vor = g.ba9ResetZahl; g.netzDaten('fremd', { typ: 'ba9reset', phase: 'start', name: 'X', s: 1 }); return !g.ba9ResetLauf && g.ba9ResetZahl === vor; }));
   // ---------- Adam: blau; Gast: keine Superkräfte ----------
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push('adam: ' + e.message)); await p2.goto('https://iw.test/?p=adam'); await p2.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 }); await p2.tap('#start-knopf'); await warte(4000);

@@ -430,20 +430,6 @@ body.ba8-vollbild #wort-jagd { display: none; }
 .papa-lernen .papa-liste { max-height: 40vh; overflow: auto; }
 .papa-lernen .papa-zeile { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid #0001; }
 .mund-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.mund-clip, .mund-anim { width: min(320px, 70vw); aspect-ratio: 10 / 7; border-radius: 18px; background: #ffe9d6; }
-.mund-anim svg { width: 100%; height: 100%; }
-.mund-anim .lippen { transform-origin: 100px 70px; animation: mund-auf 0.8s ease-in-out infinite alternate; }
-.mund-anim .zaehne { opacity: 0; }
-.mund-offen .loch { animation: loch-offen 0.8s infinite alternate; }
-.mund-rund .lippen { animation-name: mund-rund; } .mund-rund .loch { rx: 18; ry: 18; }
-.mund-breit .loch { ry: 7; rx: 46; } .mund-breit .zaehne, .mund-zaehne .zaehne { opacity: 1; }
-.mund-zu .loch { animation: loch-zu 0.6s infinite alternate; }
-.mund-lippe .zaehne { opacity: 1; } .mund-lippe .loch { ry: 5; }
-.mund-zaehne .loch { ry: 6; }
-@keyframes mund-auf { from { transform: scaleY(0.85); } to { transform: scaleY(1.15); } }
-@keyframes mund-rund { from { transform: scale(0.85, 1); } to { transform: scale(0.65, 1.2); } }
-@keyframes loch-offen { from { ry: 10px; } to { ry: 30px; } }
-@keyframes loch-zu { from { ry: 1px; } to { ry: 14px; } }
 /* Bauauftrag 9 */
 .ba9-leiste { position: fixed; right: max(10px, env(safe-area-inset-right)); top: 42%; z-index: 13; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 8px; pointer-events: auto; }
 .ba9-haupt { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; font-size: 30px; box-shadow: 0 0 18px #fff8; cursor: pointer; }
@@ -504,3 +490,16 @@ body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
 .p-knopf.ok { opacity: .55; }
 .polizei-kopf.ba10-freundlich { animation: ba10wink 1.2s ease-in-out 2; }
 @keyframes ba10wink { 50% { transform: rotate(-6deg) scale(1.05); } }
+
+/* Bauauftrag 11: keine Mund-Cartoons – grosser Buchstabe + Ton; später Papas echte Aussprache-Videos */
+.laut-gross { font-size: 120px; font-weight: 800; line-height: 1.1; text-align: center; color: #1b2a41; background: #fff7e0; border-radius: 18px; padding: 10px 30px; min-width: 160px; }
+.aussprache-video { width: min(360px, 75vw); border-radius: 18px; background: #000; }
+/* Bauauftrag 11: zwei grosse Bau-Knöpfe */
+.sbau-knoepfe.ba11-bau { right: 16px; bottom: 170px; gap: 12px; align-items: stretch; }
+.ba11-gross { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 130px; min-height: 100px; border: 4px solid #fff; border-radius: 22px; font: 800 24px system-ui, sans-serif; color: #fff; box-shadow: 0 6px 16px #0006; cursor: pointer; }
+.ba11-gross .ba11-sym { font-size: 40px; line-height: 1.1; }
+.ba11-gross.gruen { background: linear-gradient(#3fcf6b, #1f9d47); } .ba11-gross.rot { background: linear-gradient(#ff6b5e, #d63a2f); }
+.ba11-gross:active { transform: scale(0.95); }
+@media (max-height: 520px) { .sbau-knoepfe.ba11-bau { flex-direction: row; left: auto; right: 12px; transform: none; bottom: 10px; } .ba11-gross { min-width: 100px; min-height: 74px; font-size: 18px; } .ba11-gross .ba11-sym { font-size: 28px; } }
+.bau-knopf.ba11-gross-bau { font-size: 22px; font-weight: 800; padding: 16px 20px; min-width: 120px; border: 3px solid #fff; } .bau-knopf.ba11-gross-bau.gruen { background: #27ae60; color: #fff; } .bau-knopf.ba11-gross-bau.rot { background: #e74c3c; color: #fff; }
+.version-hud { position: fixed; left: max(6px, env(safe-area-inset-left)); bottom: 4px; z-index: 5; font: 600 11px system-ui, sans-serif; color: #fff; opacity: .7; text-shadow: 0 1px 2px #000; pointer-events: none; }

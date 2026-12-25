@@ -47,14 +47,14 @@ Object.assign(T.de, { live_reden: 'Mit Rayan reden', live_fertig: 'Fertig reden'
   live_offline: 'Ohne Internet kann ich nicht frei mit dir reden. Aber ich kenne viele feste Antworten – drück unten auf eine Frage!', live_geht_nicht: 'Gerade klappt das freie Reden nicht. Frag mich einfach mit den Knöpfen unten!',
   ki_filter: 'Darüber rede ich nicht. Lass uns lieber über etwas Schönes reden – über Tiere, die Rakete oder dein Haus!',
   ki_eltern_aus: 'Frei reden geht erst, wenn Mama oder Papa es in den Einstellungen erlauben. Die Knöpfe unten gehen immer!',
-  ki_eltern_titel: 'Rayan-KI (für Eltern)', ki_eltern_info: 'Freie Fragen und das Live-Gespräch gehen über Google Gemini (nur mit Internet). Strenge Filter, keine Werbung, keine Käufe. Ohne Erlaubnis antwortet Rayan nur mit festen Sätzen.' });
+  ki_eltern_titel: 'Rayan-KI (für Eltern)', ki_eltern_info: 'Freie Fragen und das Live-Gespräch gehen über Azure OpenAI (Microsoft) (nur mit Internet). Strenge Filter, keine Werbung, keine Käufe. Ohne Erlaubnis antwortet Rayan nur mit festen Sätzen.' });
 Object.assign(T.en, { live_reden: 'Talk with Rayan', live_fertig: 'Stop talking', live_verbinde: 'Rayan is coming …', live_hoert: "I'm listening – just talk!",
   live_offline: "Without internet I can't talk freely with you. But I know lots of answers – tap a question below!", live_geht_nicht: "Free talking doesn't work right now. Just ask me with the buttons below!",
   ki_filter: "I don't talk about that. Let's talk about something nice instead – animals, the rocket or your house!",
   ki_eltern_aus: 'Free talking only works when Mum or Dad allow it in the settings. The buttons below always work!',
-  ki_eltern_titel: 'Rayan AI (for parents)', ki_eltern_info: 'Free questions and live talk use Google Gemini (internet only). Strict filters, no ads, no purchases. Without permission Rayan only uses fixed sentences.' });
+  ki_eltern_titel: 'Rayan AI (for parents)', ki_eltern_info: 'Free questions and live talk use Azure OpenAI (Microsoft) (internet only). Strict filters, no ads, no purchases. Without permission Rayan only uses fixed sentences.' });
 Object.assign(T.ar, { live_reden: 'تحدّث مع ريان', live_fertig: 'إنهاء الحديث', live_verbinde: 'ريان قادم…', live_hoert: 'أنا أسمعك، تكلّم فقط!',
   live_offline: 'بدون إنترنت لا أستطيع التحدث معك بحرية. لكني أعرف إجابات كثيرة، اضغط على سؤال في الأسفل!', live_geht_nicht: 'الحديث الحر لا يعمل الآن. اسألني بالأزرار في الأسفل!',
   ki_filter: 'لا أتحدث عن هذا. لنتحدث عن شيء جميل، عن الحيوانات أو الصاروخ أو بيتك!',
   ki_eltern_aus: 'الحديث الحر يعمل فقط عندما يسمح به أبوك أو أمك في الإعدادات. الأزرار في الأسفل تعمل دائماً!',
-  ki_eltern_titel: 'ذكاء ريان (للوالدين)', ki_eltern_info: 'الأسئلة الحرة والحديث المباشر يمران عبر Google Gemini (مع الإنترنت فقط). فلاتر صارمة، بلا إعلانات، بلا مشتريات. بدون إذن يجيب ريان بجمل ثابتة فقط.' });
+  ki_eltern_titel: 'ذكاء ريان (للوالدين)', ki_eltern_info: 'الأسئلة الحرة والحديث المباشر يمران عبر Azure OpenAI (Microsoft) (مع الإنترنت فقط). فلاتر صارمة، بلا إعلانات، بلا مشتريات. بدون إذن يجيب ريان بجمل ثابتة فقط.' });

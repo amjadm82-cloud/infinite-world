@@ -10,7 +10,7 @@ import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf } f
 import { SFX, sprich, sprichRolle } from './sound.js';
 import { figur, mat, tier } from './models.js';
 import { schildTextur } from './textures.js';
-import { hoere, kannHoeren } from './ki.js';
+import { hoere, kannHoeren, HOER } from './ki.js';
 import { TAENZE, EIGEN, tanzBewegung } from './wuensche7.js';
 import { TXB, DINGE8, VERBOTEN8 } from './texte8b.js';
 
@@ -98,7 +98,7 @@ export function ba8bEinbauen(Spiel, CFG, E) {
   P.adminWunsch = function (text, quelle, aus, gehoert) {
     text = (text || '').trim(); if (gehoert) gehoert.textContent = text ? '🗣️ ' + this.ba8tx('admin_gehoert', { x: text }) : '';
     const sag = (m) => { if (aus) aus.textContent = m; sprich(null, m.replace(/^\S+\s/, '')); };
-    if (!text) { this.adminLogSchreiben({ quelle, gehoert: '', erkannt: null }); sag('🤔 ' + this.ba8tx('admin_nichts_gehoert')); return false; }
+    if (!text) { this.adminLogSchreiben({ quelle, gehoert: '', erkannt: null }); { const m = '🤔 ' + this.ba8tx('admin_nichts_gehoert'); if (aus) aus.textContent = m; if (!window.__iwNichtsGesagt) { window.__iwNichtsGesagt = true; sprich(null, m.replace(/^\S+\s/, '')); } } return false; }
     const fk = faehigkeit(text);
     if (fk && !verboten(text)) { this.adminBreitErfuellen(fk, '', 1); this.adminLogSchreiben({ quelle, gehoert: text, erkannt: fk.id, typ: 'kraft', sichtbar: true }); this.adminZahl = (this.adminZahl || 0) + 1; this.adminErfuellt = (this.adminErfuellt || 0) + 1; sag(`✨ ${fk.icon} ${fk.name?.[getLang()] || fk.name?.de} – ${this.ba8tx7('erschienen')}`); return true; }
     if (verboten(text)) { this.wunschAblehnen(text, quelle); this.adminLogSchreiben({ quelle, gehoert: text, erkannt: 'verboten', wort: verbotenWort(text) }); sag('🙅 ' + tx('nicht_erlaubt')); return false; }
@@ -467,7 +467,7 @@ export function ba8bEinbauen(Spiel, CFG, E) {
   };
   P.liegeHoeren = async function () {
     while (this.duell?.art === 'lieg' && this.duell.dran === 'ich' && !this.duell.ende) {
-      const x = await hoere(() => {}); if (!(this.duell?.dran === 'ich')) break;
+      const x = await hoere(() => {}); if (!(this.duell?.dran === 'ich') || HOER.blockiert) break;
       const n = (x || '').match(ZAHLEN)?.length || 0; for (let i = 0; i < n; i++) { this.duell.letzt = 0; this.liegeEins(); }
       if (!n) await new Promise(r => setTimeout(r, 600));
     }

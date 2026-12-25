@@ -52,7 +52,8 @@ export function ba10Einbauen(Spiel, CFG) {
     const sag = m => { if (aus) aus.textContent = m; sprich(null, m.replace(/^\S+\s/, '')); };
     text = String(text || '').trim(); const H = HOER; const w = text.split(/\s+/).filter(Boolean).length;
     (this.ba10MicLog ||= []).push({ text, sicher: H.sicher, pegel: H.pegel, leise: H.leise, w }); if (this.ba10MicLog.length > 40) this.ba10MicLog.shift();
-    if (!text) { sag('🤔 ' + (H.leise ? t10('mic_leise') : t10('nochmal'))); return 'leer'; }
+    // Bauauftrag 11: Hinweis «nichts gehört» höchstens EINMAL laut, danach nur still als Text
+    if (!text) { const m = '🤔 ' + (H.leise ? t10('mic_leise') : t10('nochmal')); if (aus) aus.textContent = m; if (!H.blockiert && !P.ba11HinweisGesagt) { P.ba11HinweisGesagt = true; sprich(null, m.replace(/^\S+\s/, '')); } this.ba11StillHinweise = (this.ba11StillHinweise || 0) + 1; return 'leer'; }
     const unsicher = (H.sicher !== null && H.sicher > 0 && H.sicher < CFG.ba10.sicher) || w > CFG.ba10.maxWoerter;
     const fk = faehigkeit(text);
     if (verboten(text) && !fk) {
@@ -321,4 +322,28 @@ export function ba10Einbauen(Spiel, CFG) {
   // 11) Haus: realistisch, gross, mit Lift (haus8.js) – beim ersten Betreten kurz erklären
   const altBetreten = P.betreten;
   P.betreten = function (o) { const r = altBetreten.apply(this, arguments); if (o?.eigen && !this.stand.ba10HausInfo) { this.stand.ba10HausInfo = true; setTimeout(() => sprechblase('🏠 ' + t10('haus_ok'), 4500), 800); } return r; };
+
+  // ---------- Bauauftrag 11 (6): Zeit-Reset – zuerst «Warum?», nach der Antwort WIRKLICH zurücksetzen ----------
+  const RS = { de: { warum: 'Warum willst du die Zeit zurückdrehen?', lustig: 'Weil es lustig ist', los: '⏪ Jetzt zurücksetzen', ok: 'Alles ist wieder wie neu! Blöcke, Löcher und Zauber-Sachen sind weg.', sag: 'Sag es ins Mikrofon oder tippe einen Knopf.' },
+    en: { warum: 'Why do you want to turn back time?', lustig: 'Because it is fun', los: '⏪ Reset now', ok: 'Everything is like new again! Blocks, holes and magic things are gone.', sag: 'Say it into the microphone or tap a button.' },
+    ar: { warum: 'لماذا تريد إرجاع الوقت؟', lustig: 'لأنه ممتع', los: '⏪ أعد الضبط الآن', ok: 'كل شيء جديد مرة أخرى! اختفت المكعبات والحفر والأشياء السحرية.', sag: 'قلها في الميكروفون أو اضغط زراً.' } };
+  const rs = k => (RS[getLang()] || RS.de)[k];
+  P.ba9ResetPanel = function () {
+    if (!this.ba9Darf()) return; const st = el('div', { class: 'info-zeile', id: 'ba9-w-antwort' }, '🎤 ' + rs('sag'));
+    const weiter = (x) => { if (this.ba11ResetGefragt) return; this.ba11ResetGefragt = true; this.ba9Antwort = x || rs('lustig'); st.textContent = '🗣️ ' + this.ba9Antwort; this.netz?.senden({ typ: 'ba9reset', phase: 'antwort', name: this.spielerName(this.sp), x: this.ba9Antwort });
+      setTimeout(() => { this.ba11ResetGefragt = false; schliessePanel(); this.ba9ResetStart(); }, 900); };
+    const mic = knopf('🎤', async () => { if (mic.classList.contains('hoert')) return; mic.classList.add('hoert'); const x = await hoere(z => { st.textContent = '🗣️ ' + z; }); mic.classList.remove('hoert'); if (x) weiter(x); else st.textContent = '🤔 ' + rs('sag'); }, 'rot gross-mic'); mic.id = 'ba9-w-mic';
+    const lustig = knopf('😄 «' + rs('lustig') + '»', () => weiter(rs('lustig')), 'blau'); lustig.id = 'ba9-w-lustig';
+    const los = knopf(rs('los'), () => weiter(''), 'rot'); los.id = 'ba9-w-start';
+    panel('⏪ ' + rs('warum'), el('div', { id: 'ba9-warum' }, el('div', { class: 'h2' }, rs('warum')), st, el('div', { class: 'knopf-reihe' }, ...(kannHoeren() ? [mic] : []), lustig, los))); sprich(null, rs('warum'));
+  };
+  P.ba9WarumPanel = function () {}; // nachher wird nicht mehr gefragt – die Frage kommt jetzt vorher
+  P.ba11WeltZurueck = function () {
+    const w = this.stand.w7; if (w) { w.bloecke = {}; w.loecher = {}; } this.w7BloeckeZeichnen?.();
+    for (const a of this.adminDinge || []) a.gr.parent?.remove(a.gr); this.adminDinge = [];
+    for (const d of this.wunschDinge || []) d.parent?.remove?.(d);
+    if (this.stand.ba9) this.stand.ba9.grabBesuch = 0; this.ba11ResetFertig = (this.ba11ResetFertig || 0) + 1; this.speichern?.();
+  };
+  const altAblauf = P.ba9ResetAblauf;
+  P.ba9ResetAblauf = async function (...a) { await altAblauf.apply(this, a); this.ba11WeltZurueck(); sprechblase('✨ ' + rs('ok'), 5000); sprich(null, rs('ok')); };
 }

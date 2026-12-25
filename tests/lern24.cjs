@@ -57,10 +57,12 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   // ---------- Aussprechen: falsch → Hilfe; richtig → Belohnung ----------
   ok('Wort fertig → Aussprech-Fenster mit Mikrofon', await bis(() => !!document.getElementById('wj-mic'), 8000));
   const wort = await G(() => window.__iw.wortJagd.runde.item.t), vorher = await G(() => ({ geld: window.__iw.stand.geld, sterne: window.__iw.wortJagd.zust().sterne, heute: window.__iw.wortJagd.heute().n }));
-  await G(() => window.__hoerQ.push('xyzqvw'));
+  // Bauauftrag 11: Mikrofon nur auf Knopfdruck
+  ok('Wort sagen: grosser Knopf «Drück und sag das Wort», hört nicht von selbst', await bis(() => /Drück und sag/.test(document.getElementById('wj-mic')?.textContent || ''), 15000));
+  await G(() => { window.__hoerQ.push('xyzqvw'); document.getElementById('wj-mic').click(); });
   ok('Falsch ausgesprochen → «Fast!» und Wort wird zerlegt vorgesprochen, keine Belohnung', await bis(() => /Fast/.test(document.getElementById('wj-status')?.textContent || ''), 15000) && await G(v => window.__iw.stand.geld === v.geld, vorher), await G(() => document.getElementById('wj-status')?.textContent));
-  await G(w => window.__hoerQ.push(w), wort);
-  ok('Richtig ausgesprochen (freihändig, 2. Versuch automatisch) → Belohnung Spielgeld + Stern', await bis(() => /Richtig/.test(document.getElementById('wj-status')?.textContent || ''), 20000));
+  await warte(1500); await G(w => { window.__hoerQ.push(w); document.getElementById('wj-mic').click(); }, wort);
+  ok('Richtig ausgesprochen (2. Versuch mit Knopf) → Belohnung Spielgeld + Stern', await bis(() => /Richtig/.test(document.getElementById('wj-status')?.textContent || ''), 20000));
   const nachher = await G(() => ({ geld: window.__iw.stand.geld, sterne: window.__iw.wortJagd.zust().sterne, heute: window.__iw.wortJagd.heute().n }));
   ok('Spielgeld und Stern gutgeschrieben, Zähler «heute gelernt» +1', nachher.geld > vorher.geld && nachher.sterne === vorher.sterne + 1 && nachher.heute === vorher.heute + 1, JSON.stringify({ vorher, nachher }));
   ok('Neues Wort kommt danach von selbst', await bis(() => { const J = window.__iw.wortJagd; return J.runde && !J.runde.fertig && J.runde.item.t !== undefined; }, 15000));
@@ -99,8 +101,8 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.screenshot({ path: out + '/lern24-papa.png', timeout: 90000 }).catch(e => console.log('Bild fehlt', e.message.split('\n')[0]));
   // ---------- Mundbild ----------
   await G(() => document.getElementById('panel-zu')?.click()); await warte(300); await G(() => { window.__gesagt = []; return window.__iw.wortJagd.mundbild('sch', 'de'); }); await warte(500);
-  await bis(() => window.__gesagt.length > 0, 4000); const mund = await G(() => ({ anim: document.getElementById('mund-anim')?.dataset.form, gesagt: window.__gesagt.slice() }));
-  ok('Mundbild: animierter Mund (Clip-Ordner vorbereitet) + Stimme spricht den Laut', mund.anim === 'zaehne' && mund.gesagt.includes('schhh'), JSON.stringify(mund));
+  await bis(() => window.__gesagt.length > 0, 4000); const mund = await G(() => ({ cartoon: !!document.querySelector('#mund-anim, .mund-anim, svg .lippen'), video: !!document.querySelector('#panel video'), gross: document.getElementById('laut-gross')?.textContent, gesagt: window.__gesagt.slice() }));
+  ok('Laut hören: KEIN Mund-Cartoon, kein Video (bis Papas echte Videos da sind), nur Ton + grosser Buchstabe', !mund.cartoon && !mund.video && !!mund.gross && mund.gesagt.includes('schhh'), JSON.stringify(mund));
   await G(() => window.__hoerQ.push('sch')); await G(() => document.getElementById('mund-mic')?.click());
   ok('Kind spricht nach → Lob', await bis(() => /Toll/.test(document.getElementById('mund-status')?.textContent || ''), 8000));
   await p.screenshot({ path: out + '/lern24-mund.png', timeout: 90000 }).catch(e => console.log('Bild fehlt', e.message.split('\n')[0]));

@@ -12,19 +12,19 @@ import { VERBOTEN8 } from './texte8b.js';
 
 const T = {
   de: { app: 'Telefon', kontakte: 'Kontakte', polizei: 'Polizei', ruft_an: '{n} ruft an!', annehmen: 'Annehmen', ablehnen: 'Ablehnen', auflegen: 'Auflegen', waehlt: '{n} wird angerufen …',
-    im_gespraech: 'Im Gespräch mit {n}', freihaendig: '🎙️ Freihändig – einfach reden', nicht_online: '{n} ist gerade nicht online. Versuch es später nochmal!', nimmt_nicht_ab: '{n} nimmt gerade nicht ab.', abgelehnt: '{n} kann gerade nicht.', aufgelegt: 'Aufgelegt.', mikro: 'Bitte das Mikrofon erlauben, damit {n} dich hört.',
+    im_gespraech: 'Im Gespräch mit {n}', freihaendig: '🎤 Zum Reden den grünen Knopf drücken', nicht_online: '{n} ist gerade nicht online. Versuch es später nochmal!', nimmt_nicht_ab: '{n} nimmt gerade nicht ab.', abgelehnt: '{n} kann gerade nicht.', aufgelegt: 'Aufgelegt.', mikro: 'Bitte das Mikrofon erlauben, damit {n} dich hört.',
     nur_familie: 'Hier stehen nur deine Familie und die Spiel-Polizei.', spielnummer: 'Spiel-Nummer – kein echter Notruf',
     p_start: 'Hier ist die Spiel-Polizei, 555. Wie können wir dir helfen?', p_dieb: 'Danke für den Hinweis! Wir schicken sofort ein Polizeiauto vorbei. Bleib an einem sicheren Ort.', p_katze: 'Oh, eine Katze im Baum? Wir kommen mit einer Leiter und holen sie vorsichtig herunter!',
     p_weg: 'Kein Problem! Öffne die Karte auf deinem Handy, sie zeigt dir den Weg nach Hause.', p_hilfe: 'Wir helfen dir gern. Erzähl mir, was passiert ist.', p_test: 'Alles klar, danke für den Anruf! Im Spiel darfst du uns immer anrufen.', p_hallo: 'Hallo! Was können wir für dich tun?',
     p_tschuess: 'Gern geschehen! Tschüss und einen schönen Tag!', p_sonst: 'Okay, ich habe es aufgeschrieben. Gibt es noch etwas?', p_still: 'Ich höre dich gerade nicht. Sprich ruhig, ich warte.', p_weg_still: 'Ich höre dich nicht mehr. Ruf einfach wieder an! Tschüss.', p_nicht_erlaubt: 'Darüber reden wir hier nicht. Gibt es etwas anderes?' },
   en: { app: 'Phone', kontakte: 'Contacts', polizei: 'Police', ruft_an: '{n} is calling!', annehmen: 'Answer', ablehnen: 'Decline', auflegen: 'Hang up', waehlt: 'Calling {n} …',
-    im_gespraech: 'Talking with {n}', freihaendig: '🎙️ Hands-free – just talk', nicht_online: '{n} is not online right now. Try again later!', nimmt_nicht_ab: '{n} is not answering.', abgelehnt: '{n} can’t talk right now.', aufgelegt: 'Call ended.', mikro: 'Please allow the microphone so {n} can hear you.',
+    im_gespraech: 'Talking with {n}', freihaendig: '🎤 Press the green button to talk', nicht_online: '{n} is not online right now. Try again later!', nimmt_nicht_ab: '{n} is not answering.', abgelehnt: '{n} can’t talk right now.', aufgelegt: 'Call ended.', mikro: 'Please allow the microphone so {n} can hear you.',
     nur_familie: 'Only your family and the game police are here.', spielnummer: 'Game number – not a real emergency number',
     p_start: 'This is the game police, 555. How can we help you?', p_dieb: 'Thanks for telling us! We are sending a police car right away. Stay somewhere safe.', p_katze: 'A cat in a tree? We are coming with a ladder to bring it down gently!',
     p_weg: 'No problem! Open the map on your phone, it shows you the way home.', p_hilfe: 'We are happy to help. Tell me what happened.', p_test: 'Okay, thanks for calling! In the game you can always call us.', p_hallo: 'Hello! What can we do for you?',
     p_tschuess: 'You are welcome! Bye and have a nice day!', p_sonst: 'Okay, I wrote that down. Anything else?', p_still: 'I can’t hear you right now. Take your time, I’m waiting.', p_weg_still: 'I can’t hear you any more. Just call again! Bye.', p_nicht_erlaubt: 'We don’t talk about that here. Anything else?' },
   ar: { app: 'الهاتف', kontakte: 'جهات الاتصال', polizei: 'الشرطة', ruft_an: '{n} يتصل!', annehmen: 'ردّ', ablehnen: 'رفض', auflegen: 'إنهاء', waehlt: 'جارٍ الاتصال بـ {n} …',
-    im_gespraech: 'تتحدث مع {n}', freihaendig: '🎙️ بدون يدين – تكلّم فقط', nicht_online: '{n} غير متصل الآن. حاول لاحقًا!', nimmt_nicht_ab: '{n} لا يرد الآن.', abgelehnt: '{n} لا يستطيع الآن.', aufgelegt: 'انتهت المكالمة.', mikro: 'اسمح بالميكروفون حتى يسمعك {n}.',
+    im_gespraech: 'تتحدث مع {n}', freihaendig: '🎤 اضغط الزر الأخضر للكلام', nicht_online: '{n} غير متصل الآن. حاول لاحقًا!', nimmt_nicht_ab: '{n} لا يرد الآن.', abgelehnt: '{n} لا يستطيع الآن.', aufgelegt: 'انتهت المكالمة.', mikro: 'اسمح بالميكروفون حتى يسمعك {n}.',
     nur_familie: 'هنا فقط عائلتك وشرطة اللعبة.', spielnummer: 'رقم لعبة – ليس رقم طوارئ حقيقيًا',
     p_start: 'هنا شرطة اللعبة، 555. كيف نساعدك؟', p_dieb: 'شكرًا على الإبلاغ! نرسل سيارة شرطة فورًا. ابقَ في مكان آمن.', p_katze: 'قطة على شجرة؟ سنأتي بسلّم وننزلها بلطف!',
     p_weg: 'لا مشكلة! افتح الخريطة في هاتفك، ستريك طريق البيت.', p_hilfe: 'يسعدنا أن نساعدك. أخبرني ماذا حدث.', p_test: 'حسنًا، شكرًا على الاتصال! في اللعبة يمكنك الاتصال بنا دائمًا.', p_hallo: 'مرحبًا! ماذا يمكننا أن نفعل لك؟',
@@ -152,8 +152,14 @@ export function telefon8Einbauen(Spiel, CFG, E) {
     tel.uhr = setInterval(() => { const s = Math.floor((Date.now() - tel.seit) / 1000); const u = $('tel-uhr'); if (u) u.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
     const sagt = async k => { if (this.tel !== tel) return; const s = tx(k); pol.textContent = '👮 ' + s; this.telPolizeiVerlauf.push({ wer: 'polizei', k }); await sprichRolle(s, STIMME, getLang()); };
     await sagt('p_start'); let still = 0;
+    // Bauauftrag 11: kein Dauer-Zuhören mehr – das Kind drückt 🎤 (oder tippt eine Antwort). Nach 60 s ohne Drücken legt die Polizei freundlich auf.
+    const warteMic = () => new Promise(res => { const zeile = el('div', { class: 'knopf-reihe', id: 'tel-mic-reihe' }); let fertig = false; const done = x => { if (fertig) return; fertig = true; clearTimeout(uhr2); zeile.remove(); res(x); };
+      const uhr2 = setTimeout(() => done(null), 60000);
+      if (kannHoeren()) { const m = knopf('🎤 ' + ({ de: 'Drücken und sprechen', en: 'Press and speak', ar: 'اضغط وتكلم' }[getLang()] || ''), async () => { if (m.classList.contains('hoert')) return; m.classList.add('hoert'); const x = await hoere(z => { du.textContent = '🗣️ ' + z; }); m.classList.remove('hoert'); done(x || ''); }, 'gruen gross-mic'); m.id = 'tel-mic'; zeile.append(m); }
+      for (const [k, w] of [['🦹', 'dieb'], ['🐱', 'katze']]) zeile.append(knopf(k, () => done(w), 'blau'));
+      du.after(zeile); });
     while (this.tel === tel) {
-      let x = ''; if (kannHoeren()) { du.classList.add('hoert'); x = await hoere(z => { du.textContent = '🗣️ ' + z; }); du.classList.remove('hoert'); } else { await new Promise(r => setTimeout(r, 4000)); }
+      let x = await warteMic(); if (x === null) { if (this.tel === tel) { await sagt('p_weg_still'); this.telEnde(null); } break; }
       if (this.tel !== tel) break; x = (x || '').trim();
       if (!x) { still++; if (still === 2) await sagt('p_still'); if (still >= 4) { await sagt('p_weg_still'); this.telEnde(null); break; } continue; }
       still = 0; du.textContent = '🗣️ ' + x; this.telPolizeiVerlauf.push({ wer: 'kind', text: x }); const l = x.toLowerCase();

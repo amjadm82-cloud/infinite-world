@@ -27,7 +27,7 @@ export const REZEPTE = [
 const ICON = { erde: '🟫', stein: '🪨', holz: '🪵', schleim: '🟢', bonbon: '🍬', gold: '🟡', diamant: '💎', regenbogen: '🌈', werkbank: '🛠️', goldblock: '🟨', eimer: '🪣', wassereimer: '💧', lavaeimer: '🟠',
   schild: '🛡️', portal_rot: '🟥', kern: '🔮', rahmen: '🖼️', portal_regenbogen: '🌀' };
 const TX = {
-  de: { titel: 'Bau-Modus', mehr: 'Mehr', bauen: '⛏️ Bau-Modus', abbauen: 'Abbauen', setzen: 'Setzen', springen: 'Springen', schild: 'Schild', giessen: 'Eimer', werkbank: 'Werkbank', tasche: 'Inventar', zurueck: 'Zurück in die Stadt',
+  de: { titel: 'Bau-Modus', mehr: 'Mehr', bauen: '⛏️ Bau-Modus', abbauen: 'Löschen', setzen: 'Setzen', springen: 'Springen', schild: 'Schild', giessen: 'Eimer', werkbank: 'Werkbank', tasche: 'Inventar', zurueck: 'Zurück in die Stadt',
     erde: 'Erde', stein: 'Stein', holz: 'Holz', schleim: 'Schleim', bonbon: 'Bonbon', gold: 'Gold', diamant: 'Diamant', regenbogen: 'Regenbogen-Blume', goldblock: 'Goldblock', eimer: 'Eimer', wassereimer: 'Wassereimer', lavaeimer: 'Spass-Lava-Eimer',
     portal_rot: 'Rotes Portal', kern: 'Regenbogen-Kern', rahmen: 'Wunder-Rahmen', portal_regenbogen: 'Regenbogen-Portal',
     info: 'Bäume fällen → Holz → Werkbank. Tippe auf einen Block zum Abbauen.', voll: 'Inventar ist voll!', werkbank_machen: 'Werkbank machen (4 Holz)', keine_werkbank: 'Stell zuerst eine Werkbank hin und geh nah hin.',
@@ -35,7 +35,7 @@ const TX = {
     autsch: 'Autsch!', lava: 'Heiss! Spass-Lava kitzelt.', boing: 'Boing! Dein Schild hält.', schleimi: 'Der Schleimi wird zu Schleim!', geloescht: 'Wasser auf Lava → Stein!', gefuellt: 'Eimer gefüllt: {x}',
     laden: 'Wunderladen «1000 Wünsche»', laden_info: 'Noch {n} Wünsche. Tippe auf einen Wunsch – gratis!', laden_leer: 'Alle 1000 Wünsche sind verbraucht.', erfuellt: 'Wunsch erfüllt: {x}',
     ziele: 'Triff alle 10 Ziele mit Wasserbällen!', werfen: 'Werfen', getroffen: 'Getroffen: {n}/10', alle: 'Alle 10 getroffen! Jetzt hast du UNENDLICH Wünsche!', zur_bauwelt: 'Zurück zur Bauwelt', herz: 'Herzen' },
-  en: { titel: 'Build mode', mehr: 'More', bauen: '⛏️ Build mode', abbauen: 'Mine', setzen: 'Place', springen: 'Jump', schild: 'Shield', giessen: 'Bucket', werkbank: 'Workbench', tasche: 'Inventory', zurueck: 'Back to the city',
+  en: { titel: 'Build mode', mehr: 'More', bauen: '⛏️ Build mode', abbauen: 'Delete', setzen: 'Place', springen: 'Jump', schild: 'Shield', giessen: 'Bucket', werkbank: 'Workbench', tasche: 'Inventory', zurueck: 'Back to the city',
     erde: 'Dirt', stein: 'Stone', holz: 'Wood', schleim: 'Slime', bonbon: 'Candy', gold: 'Gold', diamant: 'Diamond', regenbogen: 'Rainbow flower', goldblock: 'Gold block', eimer: 'Bucket', wassereimer: 'Water bucket', lavaeimer: 'Fun-lava bucket',
     portal_rot: 'Red portal', kern: 'Rainbow core', rahmen: 'Wonder frame', portal_regenbogen: 'Rainbow portal',
     info: 'Chop trees → wood → workbench. Tap a block to mine it.', voll: 'Inventory is full!', werkbank_machen: 'Make a workbench (4 wood)', keine_werkbank: 'Place a workbench first and stand close to it.',
@@ -43,7 +43,7 @@ const TX = {
     autsch: 'Ouch!', lava: 'Hot! Fun-lava tickles.', boing: 'Boing! Your shield holds.', schleimi: 'The slimey turns into slime!', geloescht: 'Water on lava → stone!', gefuellt: 'Bucket filled: {x}',
     laden: 'Wonder shop «1000 Wishes»', laden_info: '{n} wishes left. Tap a wish – free!', laden_leer: 'All 1000 wishes are used up.', erfuellt: 'Wish granted: {x}',
     ziele: 'Hit all 10 targets with water balls!', werfen: 'Throw', getroffen: 'Hit: {n}/10', alle: 'All 10 hit! Now you have UNLIMITED wishes!', zur_bauwelt: 'Back to the build world', herz: 'Hearts' },
-  ar: { titel: 'وضع البناء', mehr: 'المزيد', bauen: '⛏️ وضع البناء', abbauen: 'احفر', setzen: 'ضع', springen: 'اقفز', schild: 'درع', giessen: 'دلو', werkbank: 'طاولة الصنع', tasche: 'الحقيبة', zurueck: 'العودة إلى المدينة',
+  ar: { titel: 'وضع البناء', mehr: 'المزيد', bauen: '⛏️ وضع البناء', abbauen: 'احذف', setzen: 'ضع', springen: 'اقفز', schild: 'درع', giessen: 'دلو', werkbank: 'طاولة الصنع', tasche: 'الحقيبة', zurueck: 'العودة إلى المدينة',
     erde: 'تراب', stein: 'حجر', holz: 'خشب', schleim: 'هلام', bonbon: 'حلوى', gold: 'ذهب', diamant: 'ألماس', regenbogen: 'زهرة قوس قزح', goldblock: 'مكعب ذهب', eimer: 'دلو', wassereimer: 'دلو ماء', lavaeimer: 'دلو حمم مرحة',
     portal_rot: 'بوابة حمراء', kern: 'قلب قوس قزح', rahmen: 'إطار العجائب', portal_regenbogen: 'بوابة قوس قزح',
     info: 'اقطع الأشجار ← خشب ← طاولة صنع. المس مكعباً لتحفره.', voll: 'الحقيبة ممتلئة!', werkbank_machen: 'اصنع طاولة (4 خشب)', keine_werkbank: 'ضع طاولة صنع أولاً وقف قربها.',
@@ -189,7 +189,7 @@ export class BauWelt {
     const k = (id, txt, cls = '') => el('button', { class: 'bau-knopf ' + cls, id }, txt);
     h = el('div', { id: 'bau-hud' }, el('div', { id: 'bau-herzen' }), el('div', { id: 'bau-info' }, tx('info')), el('div', { id: 'bau-ziel-info', hidden: true }),
       el('div', { id: 'bau-oben' }, k('bau-tasche', '🎒'), k('bau-werkbank', '🛠️'), k('bau-zurueck', '🏙️', 'rot')),
-      el('div', { id: 'bau-knoepfe' }, k('bau-abbauen', '⛏️ ' + tx('abbauen'), 'orange'), k('bau-setzen', '🧱 ' + tx('setzen'), 'blau'), k('bau-eimer', '🪣 ' + tx('giessen'), 'blau'), k('bau-schild', '🛡️ ' + tx('schild')), k('bau-springen', '⬆️', 'gelb'), k('bau-werfen', '💦 ' + tx('werfen'), 'blau')),
+      el('div', { id: 'bau-knoepfe' }, k('bau-setzen', '➕🧱 ' + tx('setzen'), 'gruen ba11-gross-bau'), k('bau-abbauen', '🗑️ ' + tx('abbauen'), 'rot ba11-gross-bau'), k('bau-eimer', '🪣 ' + tx('giessen'), 'blau'), k('bau-schild', '🛡️ ' + tx('schild')), k('bau-springen', '⬆️', 'gelb'), k('bau-werfen', '💦 ' + tx('werfen'), 'blau')),
       el('div', { id: 'bau-leiste' }));
     $('hud').append(h);
     const klick = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); SFX.klick?.(); f(); });

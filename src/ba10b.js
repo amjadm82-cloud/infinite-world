@@ -6,7 +6,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { getLang, geld } from './i18n.js';
 import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf } from './ui.js';
 import { SFX, sprich, sprichRolle } from './sound.js';
-import { hoere, kannHoeren, kiBereit, kiLeute, HOER, haltenKnopf } from './ki.js';
+import { hoere, kannHoeren, kiBereit, kiLeute, HOER, haltenKnopf, kiAnbieter } from './ki.js';
+import { LiveGespraech, liveMoeglich } from './live.js';
 import { istGesperrt } from './kifilter.js';
 import { verboten } from './ba8b.js';
 import { figur, mat } from './models.js';
@@ -122,8 +123,24 @@ export function ba10bEinbauen(Spiel, CFG) {
       await this.ba10RedenSag(person, x, log, st);
     });
     restText();
+    // Bauauftrag 11: echtes Live-Gespräch (Azure gpt-realtime-mini über den Vermittler): Sprech-Erkennung, Auflegen nach Stille
+    const liveOk = kiAnbieter() === 'azure' && kiBereit() && liveMoeglich(CFG.ki);
+    const live = el('button', { class: 'ba10-gross-mic im-panel blau', id: 'ba10-live' }, '📞', el('span', {}, t10('live_start')));
+    const liveStop = () => { this.ba10Live?.stop('fertig'); };
+    live.onclick = async () => {
+      if (this.ba10Live) return liveStop(); if (this.ba10RedeRest() <= 0) { restText(); sprich(null, t10('reden_limit')); return; }
+      live.classList.add('hoert'); live.lastChild.textContent = t10('live_auf'); st.textContent = '🔌 …'; let fig = null, du = null;
+      const L = this.ba10Live = new LiveGespraech(CFG.ki, {
+        zustand: z => { if (z === 'hoert') st.textContent = '👂 ' + t10('live_info'); },
+        du: x => { if (!du) { du = el('div', { class: 'ba10-blase kind' }); log.append(du); } du.textContent = '🧒 ' + x; fig = null; if (UNIV.test(x)) { liveStop(); this.ba10Universum(); } },
+        rayan: x => { if (!fig) { fig = el('div', { class: 'ba10-blase figur' }); log.append(fig); du = null; } fig.textContent = '💬 ' + person.name + ': ' + x; log.scrollTop = 1e6; },
+        filter: () => { log.append(el('div', { class: 'ba10-blase figur' }, '🙂 ' + t10('reden_filter'))); },
+        ende: (g) => { this.ba10Live = null; live.classList.remove('hoert'); live.lastChild.textContent = t10('live_start'); st.textContent = g === 'stille' ? '👋 ' + t10('live_stille') : g === 'limit' ? '⏰ ' + t10('live_limit') : ''; if (!g || g === 'fertig') restText(); }
+      }, { name: person.name, rolle: person.rolle });
+      try { await L.start(getLang()); } catch (e) { L.stop('fehler'); st.textContent = e?.message === 'limit' ? '⏰ ' + t10('live_limit') : '🙂 ' + t10('reden_kein_live'); }
+    };
     panel('🗣️ ' + person.name, el('div', { class: 'ba10-reden' }, el('div', { class: 'ba10-reden-kopf' }, el('span', { class: 'ba10-gesicht' }, person.dorf ? '🧑‍🌾' : '🙂'), el('span', {}, `${person.name} · ${person.rolle}`)),
-      log, kannHoeren() ? mic : el('div', { class: 'info-zeile' }, t10('reden_kein_mikro')), st, el('div', { class: 'ba10-hinweis' }, '🔒 ' + t10('chat_privat'))), () => { this.ba10RedePerson = null; if (person.n) person.n.pause = 1; });
+      log, ...(liveOk ? [live] : []), kannHoeren() ? mic : el('div', { class: 'info-zeile' }, t10('reden_kein_mikro')), st, el('div', { class: 'ba10-hinweis' }, '🔒 ' + t10('chat_privat'))), () => { liveStop(); this.ba10RedePerson = null; if (person.n) person.n.pause = 1; });
     const hallo = this.ba10OfflineAntwort(person, 'hallo'); log.append(el('div', { class: 'ba10-blase figur' }, '💬 ' + person.name + ': ' + hallo)); sprichRolle(hallo, person.stimme, getLang());
   };
 

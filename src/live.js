@@ -1,9 +1,11 @@
-// Bauauftrag 7 (B5–B8): Natürliches Live-Gespräch mit Rayan (Gemini Live) über den Cloudflare-Vermittler.
+// Bauauftrag 7 (B5–B8): Natürliches Live-Gespräch mit Rayan über den Cloudflare-Vermittler.
+// Bauauftrag 11: Standard = Azure OpenAI gpt-realtime-mini (24 kHz, Sprech-Erkennung im Vermittler, Auflegen nach Stille,
+// Minuten pro Tag). Gemini Live nur noch als Test-Option (Eltern-Einstellung).
 // Mikrofon → 16-kHz-Ton → Vermittler (WebSocket) → KI. Antwort kommt als Ton (24 kHz) + Mitschrift zurück.
 // Sicherheit: fester Kinder-Text und Googles Filter im Vermittler; dort UND hier prüft der eigene Wortfilter
 // jede Mitschrift, bevor das Kind etwas hört (kurzer Puffer vor dem Abspielen). Der Schlüssel ist nie im Spiel.
 import { istGesperrt } from './kifilter.js';
-import { mikroNehmen, mikroFrei } from './ki.js';
+import { mikroNehmen, mikroFrei, kiAnbieter } from './ki.js';
 import { stopSprechen, SPRECHEN } from './sound.js';
 
 const PUFFER = 0.45;   // Sekunden, die eine Antwort wartet, damit der Filter die Mitschrift vorher prüfen kann
@@ -13,28 +15,40 @@ export const liveMoeglich = (cfg) => !!(cfg?.live && cfg.vermittler && window.We
 
 export class LiveGespraech {
   // ev: { zustand(s), du(text), rayan(text), filter(art), ende(grund) }
-  constructor(cfg, ev = {}) { this.cfg = cfg; this.ev = ev; this.quellen = []; this.spielZeit = 0; this.aus = false; this.rayanText = ''; }
-  wsAdresse(modell, sprache) { return this.cfg.vermittler.replace(/^http/, 'ws').replace(/\/$/, '') + `/live?stufe=${encodeURIComponent(this.cfg.stufe || 'gratis')}&modell=${encodeURIComponent(modell)}&sprache=${sprache}`; }
+  // figur: { name, rolle } für die sprechenden Leute (der Vermittler baut daraus den festen Kinder-Text)
+  constructor(cfg, ev = {}, figur = null) { this.cfg = cfg; this.ev = ev; this.figur = figur; this.quellen = []; this.spielZeit = 0; this.aus = false; this.rayanText = ''; this.azure = kiAnbieter() === 'azure'; this.rate = this.azure ? 24000 : 16000; }
+  wsAdresse(modell, sprache) { const b = this.cfg.vermittler.replace(/^http/, 'ws').replace(/\/$/, '');
+    if (this.azure) return b + `/azure/live?sprache=${sprache}` + (this.figur ? `&figur=${encodeURIComponent(this.figur.name || '')}&rolle=${encodeURIComponent(this.figur.rolle || '')}` : '');
+    return b + `/live?stufe=${encodeURIComponent(this.cfg.stufe || 'gratis')}&modell=${encodeURIComponent(modell)}&sprache=${sprache}`; }
+  // Minuten pro Tag (auf diesem Gerät), zusätzlich zur Grenze im Vermittler
+  static heuteMinuten(plus = 0) { const k = 'iw-live-min-' + new Date().toISOString().slice(0, 10); let n = 0; try { n = +(localStorage.getItem(k) || 0) + plus; if (plus) localStorage.setItem(k, String(n)); } catch {} return n; }
   async start(sprache) {
     if (navigator.onLine === false) throw new Error('offline');
     this.ev.zustand?.('verbinde');
-    const liste = this.cfg.liveModelle?.[this.cfg.stufe] || this.cfg.liveModelle?.gratis || []; let fehler;
+    if (LiveGespraech.heuteMinuten() >= (this.cfg.tagesMinuten || 20)) throw new Error('limit');
+    const liste = this.azure ? ['azure'] : (this.cfg.liveModelle?.[this.cfg.stufe] || this.cfg.liveModelle?.gratis || []); let fehler;
     for (const m of liste) { try { await this.verbinden(m, sprache); fehler = null; break; } catch (e) { fehler = e; if (this.aus) return; } }
     if (fehler || !this.ws) throw fehler || new Error('keine KI');
     this.mikroWeg = true; mikroNehmen(); stopSprechen();
     const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); try { await this.ctx.resume(); } catch {}
     this.strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     if (this.aus) { this.stop(); return; }
-    const q = this.ctx.createMediaStreamSource(this.strom), p = this.proz = this.ctx.createScriptProcessor(4096, 1, 1), faktor = this.ctx.sampleRate / 16000;
+    const q = this.ctx.createMediaStreamSource(this.strom), p = this.proz = this.ctx.createScriptProcessor(4096, 1, 1), faktor = this.ctx.sampleRate / this.rate;
+    this.t0 = Date.now(); this.letzteStimme = Date.now(); const GATE = this.cfg.rauschSchwelle ?? 0.012; let nachlauf = 0;
     p.onaudioprocess = (e) => {
-      if (this.aus || !this.ws || this.ws.readyState !== 1 || this.spricht()) return; // halb-duplex: nicht senden, während Rayan spricht (kein Echo)
+      if (this.aus || !this.ws || this.ws.readyState !== 1 || this.spricht()) return; // halb-duplex: nicht senden, während die Figur spricht (kein Echo)
       const ein = e.inputBuffer.getChannelData(0), n = Math.floor(ein.length / faktor), out = new Int16Array(n);
-      for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, ein[Math.floor(i * faktor)])); out[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+      // Rauschfilter: leise Hintergrund-Geräusche (weit weg) werden als Stille geschickt; nahe, klare Sprache geht durch
+      let q2 = 0; for (let i = 0; i < ein.length; i++) q2 += ein[i] * ein[i]; const rms = Math.sqrt(q2 / ein.length);
+      if (rms >= GATE) { nachlauf = 4; this.letzteStimme = Date.now(); } else if (nachlauf > 0) nachlauf--;
+      if (nachlauf > 0) for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, ein[Math.floor(i * faktor)])); out[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
       this.ws.send(JSON.stringify({ ton: b64(out.buffer) }));
     };
     q.connect(p); p.connect(this.ctx.destination); // ScriptProcessor gibt Stille aus
     this.ev.zustand?.('hoert');
     this.uhr = setTimeout(() => this.stop('zeit'), (this.cfg.maxMinuten || 5) * 60000);
+    // Auflegen nach Stille (niemand spricht, keine Antwort läuft)
+    this.stilleUhr = setInterval(() => { if (!this.spricht() && Date.now() - Math.max(this.letzteStimme, this.letzteAntwort || 0) > (this.cfg.stilleSek || 25) * 1000) this.stop('stille'); }, 1000);
   }
   verbinden(modell, sprache) {
     return new Promise((res, rej) => {
@@ -51,7 +65,7 @@ export class LiveGespraech {
     if (d.rayan && !this.gesperrt) { this.rayanText += d.rayan; if (istGesperrt(this.rayanText)) this.sperren('ki'); else this.ev.rayan?.(this.rayanText); }
     if (d.ton && !this.gesperrt) this.abspielen(d.ton, d.rate || 24000);
     if (d.unterbrochen) this.leise();
-    if (d.fertig) { this.rayanText = ''; this.duText = ''; this.gesperrt = false; this.ev.zustand?.('hoert'); }
+    if (d.fertig) { this.letzteAntwort = Date.now(); this.rayanText = ''; this.duText = ''; this.gesperrt = false; this.ev.zustand?.('hoert'); }
     if (d.ende) this.stop(d.ende);
   }
   sperren(art) { if (this.gesperrt) return; this.gesperrt = true; this.leise(); this.ev.filter?.(art); }
@@ -66,7 +80,7 @@ export class LiveGespraech {
   spricht() { return this.ctx && this.ctx.currentTime < this.spielZeit + 0.3; }
   leise() { for (const q of this.quellen) { try { q.stop(); } catch {} } this.quellen = []; if (this.ctx) this.spielZeit = this.ctx.currentTime; }
   stop(grund) {
-    if (this.aus) return; this.aus = true; clearTimeout(this.uhr); this.leise();
+    if (this.aus) return; this.aus = true; clearTimeout(this.uhr); clearInterval(this.stilleUhr); this.leise(); if (this.t0) LiveGespraech.heuteMinuten(Math.max(1, Math.ceil((Date.now() - this.t0) / 60000)));
     try { this.ws?.close(); } catch {} try { this.proz?.disconnect(); } catch {} try { this.strom?.getTracks().forEach(t => t.stop()); } catch {} try { this.ctx?.close(); } catch {}
     if (this.mikroWeg) mikroFrei(); this.ev.ende?.(grund || 'fertig');
   }

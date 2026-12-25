@@ -124,9 +124,11 @@ export function rayanEinbauen(Spiel, CFG, E) {
     if (panelOffen() || this.film || this.rakete?.aktiv || this.bau?.aktiv) return;
     this.rayanRufZahl = (this.rayanRufZahl || 0) + 1; this.rayanPanel(); setTimeout(() => { const a = document.querySelector('#rayan-antwort'); if (a) a.textContent = tx('gerufen'); sprich(null, tx('gerufen')); }, 300);
   };
+  const CFG_WACH_AUS = true;
   P.rayanWachStop = function () { const r = this.rayanWach; this.rayanWach = null; try { r?.abort(); } catch {} };
   P.rayanWachStart = function () {
-    if (!kannHoeren() || this.wachAus) return;
+    // Bauauftrag 11: kein freihändiges Dauer-Zuhören mehr (jeder Neustart piept auf dem iPad = «ding ding»). Rayan nur über den Knopf.
+    if (CFG_WACH_AUS || !kannHoeren() || this.wachAus) return;
     MIKRO.wach = { stop: () => this.rayanWachStop(), laeuft: () => !!this.rayanWach };
     SPRECHEN.vor = () => this.rayanWachStop();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -149,9 +151,8 @@ export function rayanEinbauen(Spiel, CFG, E) {
 
   // ---------- Einstellungen: «Rayan» rufen + Elternschalter für Bilder ----------
   P.rayanEinstellungen = function (inhalt, neu) {
-    inhalt.append(el('div', { class: 'h2' }, tx('rufen_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, tx('rufen_info')),
-      el('div', { class: 'knopf-reihe' }, knopf('👂 ' + t('an'), () => { E.rayanRufen = true; speichereEinstellungen(E); this.wachAus = false; this.rayanWachJetzt?.(); neu(); }, E.rayanRufen !== false ? 'blau' : ''),
-        knopf(t('aus'), () => { E.rayanRufen = false; speichereEinstellungen(E); this.rayanWachStop(); neu(); }, E.rayanRufen === false ? 'blau' : '')));
+    // Bauauftrag 11: «Rayan rufen» (freihändig) entfernt – das Mikrofon hört nur noch, wenn man einen 🎤-Knopf drückt.
+    inhalt.append(el('div', { class: 'info-zeile', id: 'einst-mikro', style: 'font-size:15px' }, '🎤 ' + ({ de: 'Mikrofon: hört nur, wenn man einen 🎤-Knopf drückt.', en: 'Microphone: only listens when you press a 🎤 button.', ar: 'الميكروفون: يستمع فقط عند الضغط على زر 🎤.' }[getLang()] || '')));
     const a = 3 + ((Math.random() * 6) | 0), b = 4 + ((Math.random() * 5) | 0);
     const box = el('div', { class: 'knopf-reihe', hidden: true }); let welcher = 'bilder';
     const feld = el('input', { type: 'number', class: 'rayan-feld', id: 'eltern-antwort', inputmode: 'numeric', style: 'max-width:120px' }); feld.addEventListener('keydown', e => e.stopPropagation());

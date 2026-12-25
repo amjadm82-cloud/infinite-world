@@ -36,7 +36,7 @@ FÜR ELTERN
 • Keine Werbung, kein Tracking, keine Analyse-Tools, kein Konto
 • Keine Käufe mit echtem Geld – Münzen gibt es nur durch Spielen und Lernen
 • Spielt offline; der Spielstand bleibt auf dem Gerät
-• Die sprechende KI «Rayan» (über Google Gemini) ist ausgeschaltet, bis Eltern sie mit dem Eltern-Schalter (Rechenaufgabe) einschalten – mit festen Kinder-Regeln und zusätzlichem Wort-Filter
+• Die sprechende KI «Rayan» (über Azure OpenAI, Microsoft) ist ausgeschaltet, bis Eltern sie mit dem Eltern-Schalter (Rechenaufgabe) einschalten – mit festen Kinder-Regeln und zusätzlichem Wort-Filter
 • Das Mikrofon wird nur benutzt, wenn das Kind den Mikrofon-Knopf drückt; Aufnahmen werden nicht gespeichert
 
 **Werbetext (Apple, max. 170):** Neu: Berufe, Bauen in der ganzen Stadt, Tanz-Wettbewerb, Shop-Hochhaus mit 100 Stockwerken und Aussteigen im Weltall. Ohne Werbung, ohne Käufe.
@@ -72,7 +72,7 @@ FOR PARENTS
 • No ads, no tracking, no analytics, no account
 • No real-money purchases – coins only come from playing and learning
 • Works offline; progress stays on the device
-• The talking AI “Rayan” (via Google Gemini) is off until a parent turns it on with the parent switch (maths question) – with fixed kids' rules and an extra word filter
+• The talking AI “Rayan” (via Azure OpenAI, Microsoft) is off until a parent turns it on with the parent switch (maths question) – with fixed kids' rules and an extra word filter
 • The microphone is only used while the child presses the microphone button; no recordings are stored
 
 **Promotional text (Apple, max. 170):** New: jobs, building all over the city, dance contest, a 100-floor shopping tower and spacewalks. No ads, no purchases.
@@ -84,13 +84,13 @@ FOR PARENTS
 ### Apple – App-Datenschutz («Nutrition Label»)
 - **Daten, die zum Tracking verwendet werden:** keine
 - **Mit dir verknüpfte Daten:** keine
-- **Nicht mit dir verknüpfte Daten:** «Audiodaten» und «Andere Benutzerinhalte» → Zweck «App-Funktionalität» – nur wenn der Eltern-Schalter für Rayan an ist (wird zur Beantwortung an Google Gemini gesendet, nicht gespeichert). Wer ganz sicher gehen will: ebenfalls so angeben.
+- **Nicht mit dir verknüpfte Daten:** «Audiodaten» und «Andere Benutzerinhalte» → Zweck «App-Funktionalität» – nur wenn der Eltern-Schalter für Rayan an ist (wird zur Beantwortung an Azure OpenAI (Microsoft, Rechenzentrum Schweden) gesendet, nicht gespeichert). Wer ganz sicher gehen will: ebenfalls so angeben.
 - Spracherkennung über Apple-Spracherkennung: zählt nicht als Datenerhebung durch den Entwickler.
 - **Kids-Kategorie:** Eltern-Sperre vor Rayan-KI und Bilder-Suche = Rechenaufgabe. Keine Werbung, keine Analyse-SDKs, keine externen Links ohne Eltern-Sperre.
 
 ### Google Play – Datensicherheit
 - Daten erhoben: **Audio (Sprachaufnahmen)** und **Nachrichten/Andere Inhalte (Fragen an Rayan)** – optional, nur mit Eltern-Schalter, Zweck «App-Funktionen», **nicht gespeichert** (flüchtige Verarbeitung), verschlüsselt übertragen.
-- Daten geteilt: Weitergabe an Google Gemini als Dienstleister zur Verarbeitung (zählt nicht als «Teilen»).
+- Daten geteilt: Weitergabe an Azure OpenAI (Microsoft) als Dienstleister zur Verarbeitung (zählt nicht als «Teilen»).
 - Keine Werbe-ID, keine Standortdaten (die Stadt ist im Spiel eingebaut), keine Konten. Löschung: Daten werden nicht gespeichert.
 - Familien-Programm: Zielgruppen 6–8 und 9–12; keine Werbung; App enthält KI-generierte Inhalte (Rayan) mit Schutzfiltern – im Formular «KI-generierte Inhalte» angeben.
 

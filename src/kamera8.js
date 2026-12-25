@@ -2,7 +2,7 @@
 // folgt der Laufrichtung, damit die eigene Figur immer sichtbar bleibt.
 import * as THREE from '../vendor/three.module.min.js';
 
-const NAH = 3.4, MIN = 0.9, MAX = 6;
+const NAH = 2.3, MIN = 0.9, MAX = 3.2;  // Bauauftrag 11: im Haus nah hinter der Figur
 const lerp = (a, b, t) => a + (b - a) * t;
 const winkelDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const _box = new THREE.Box3(), _ray = new THREE.Ray(), _p = new THREE.Vector3();
@@ -35,33 +35,44 @@ export function kamera8Einbauen(Spiel) {
     for (const b of this.kamWaende()) { if (b.containsPoint(ziel)) continue; if (_ray.intersectBox(b, _p)) { const d = _p.distanceTo(ziel); if (d < frei) frei = d; } }
     return frei - 0.25;
   };
+  // Bauauftrag 11: echte Strahlprüfung gegen alle hohen Teile (auch zusammengefügte Wände), Kamera nah (2.3 m), nicht mehr von oben
+  const _rc = new THREE.Raycaster();
+  P.kamHindernisse = function () {
+    const i = this.innen; if (!i) return []; const n = i.scene.children.length; if (i._kh && i._khN === n) return i._kh;
+    const liste = [], fig = this.fig.group; i.scene.updateMatrixWorld(true);
+    i.scene.traverse(o => { if (!(o.isMesh || o.isInstancedMesh) || !o.visible || o.isSprite) return; for (let q = o; q; q = q.parent) if (q === fig || q.userData?.figur) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && m.transparent && m.opacity < 0.5) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (_box.max.y - _box.min.y < 1.0 || _box.max.y < 1.2) return; liste.push(o); });
+    i._kh = liste; i._khN = n; return liste;
+  };
+  P.kamStrahl = function (ziel, dir, dist) {
+    let frei = Math.min(dist, this.kamFrei(ziel, dir, dist) + 0.25);
+    _rc.set(ziel, dir); _rc.near = 0.05; _rc.far = frei; const hit = _rc.intersectObjects(this.kamHindernisse(), false)[0]; if (hit) frei = Math.min(frei, hit.distance);
+    return frei - 0.3;
+  };
   const alt = P.kameraUpdate;
   P.kameraUpdate = function (dt) {
-    if (this.wo !== 'innen' || !this.innen) return alt.call(this, dt);
+    if (this.wo !== 'innen' || !this.innen) { if (this.kamera.near !== 0.3) { this.kamera.near = 0.3; this.kamera.updateProjectionMatrix(); } return alt.call(this, dt); }
+    if (this.kamera.near !== 0.05) { this.kamera.near = 0.05; this.kamera.updateProjectionMatrix(); }
     const e = this.eingabe, k = this.kam;
-    k.yaw -= e.kamDx * 0.006; k.pitch = THREE.MathUtils.clamp(k.pitch + e.kamDy * 0.004, 0.12, 1.0); k.dist = THREE.MathUtils.clamp(k.dist + e.zoom * 0.5, 2.2, MAX);
-    // beim Vorwärtslaufen dreht die Kamera hinter die Figur (wie draussen)
-    if (Math.abs(e.y) > 0.3 && Math.abs(e.x) < 0.5) k.yaw += winkelDiff(k.yaw, this.p.rot) * Math.min(1, (dt >= 1 ? 1 : dt) * 2);
-    const ziel = new THREE.Vector3(this.p.x, 1.5 + this.p.y * 0.5, this.p.z);
-    // Ist hinter der Figur zu wenig Platz (Wand), steigt die Kamera und schaut von schräg oben – statt durch die Wand
-    const DECKE = 4.4, maxD = p => Math.min(k.dist, (DECKE - ziel.y) / Math.max(0.05, Math.sin(p)));
-    let best = null;
-    for (const pt of [k.pitch, 0.6, 0.85, 1.1, 1.3, 1.45]) { if (pt < k.pitch) continue; const cp = Math.cos(pt), sp = Math.sin(pt);
-      const d = new THREE.Vector3(-Math.sin(k.yaw) * cp, sp, -Math.cos(k.yaw) * cp).normalize(), w = Math.min(maxD(pt), this.kamFrei(ziel, d, maxD(pt)));
-      if (!best || w > best.w + 0.01) best = { d, w }; if (w >= Math.min(k.dist, 2.4)) { best = { d, w }; break; } }
-    // Steht die Figur direkt vor einer Wand (fast kein Platz), dreht die Kamera seitlich weg, statt in die Wand zu rücken
-    if (best.w < 0.9) for (const dy of [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) { const y2 = k.yaw + dy, pt = Math.max(k.pitch, 0.6), cp = Math.cos(pt), sp = Math.sin(pt);
-      const d = new THREE.Vector3(-Math.sin(y2) * cp, sp, -Math.cos(y2) * cp).normalize(), w = Math.min(maxD(pt), this.kamFrei(ziel, d, maxD(pt)));
-      if (w > best.w + 0.3) { best = { d, w }; if (dt < 1) k.yaw += winkelDiff(k.yaw, y2) * Math.min(1, dt * 3); if (w >= 1.5) break; } }
-    const dir = best.d, dist = Math.max(0.15, best.w);
-    let cx = ziel.x + dir.x * dist, cy = ziel.y + dir.y * dist, cz = ziel.z + dir.z * dist; cy = Math.min(cy, 4.4);
-    const kp = this.kamera.position, vorher = Math.hypot(kp.x - ziel.x, kp.z - ziel.z), jetzt = Math.hypot(cx - ziel.x, cz - ziel.z);
-    // näher heran sofort (nie durch die Wand blenden), weiter weg weich
-    const glatt = dt >= 1 || jetzt < vorher - 0.05 ? 1 : Math.min(1, dt * 8);
-    kp.set(lerp(kp.x, cx, glatt), lerp(kp.y, cy, glatt), lerp(kp.z, cz, glatt)); this.kamera.lookAt(ziel);
+    k.yaw -= e.kamDx * 0.006; k.pitch = THREE.MathUtils.clamp(k.pitch + e.kamDy * 0.004, 0.12, 0.7); k.dist = THREE.MathUtils.clamp(k.dist + e.zoom * 0.3, 1.4, MAX);
+    // beim Laufen dreht die Kamera hinter die Figur
+    if (Math.abs(e.y) > 0.3 && Math.abs(e.x) < 0.5) k.yaw += winkelDiff(k.yaw, this.p.rot) * Math.min(1, (dt >= 1 ? 1 : dt) * 2.5);
+    const ziel = new THREE.Vector3(this.p.x, 1.45 + this.p.y * 0.5, this.p.z);
+    const DECKE = 4.3, richt = (yaw, pt) => new THREE.Vector3(-Math.sin(yaw) * Math.cos(pt), Math.sin(pt), -Math.cos(yaw) * Math.cos(pt)).normalize();
+    const lang = (pt) => Math.min(k.dist, (DECKE - ziel.y) / Math.max(0.05, Math.sin(pt)));
+    let best = { d: richt(k.yaw, k.pitch), w: this.kamStrahl(ziel, richt(k.yaw, k.pitch), lang(k.pitch)) };
+    // zu wenig Platz direkt hinter der Figur → etwas seitlich (über die Schulter), nie durch die Wand
+    if (best.w < 1.2) for (const dy of [0.5, -0.5, 1.0, -1.0, 1.6, -1.6]) { const y2 = k.yaw + dy, d = richt(y2, k.pitch), w = this.kamStrahl(ziel, d, lang(k.pitch));
+      if (w > best.w + 0.3) { best = { d, w }; if (dt < 1) k.yaw += winkelDiff(k.yaw, y2) * Math.min(1, dt * 3); if (w >= 1.6) break; } }
+    const dist = Math.max(0.25, best.w);
+    const cx = ziel.x + best.d.x * dist, cy = Math.min(ziel.y + best.d.y * dist, DECKE), cz = ziel.z + best.d.z * dist;
+    const kp = this.kamera.position, vorher = kp.distanceTo(ziel), jetzt = Math.hypot(cx - ziel.x, cy - ziel.y, cz - ziel.z);
+    const glatt = dt >= 1 || jetzt < vorher - 0.05 ? 1 : Math.min(1, dt * 8);  // näher heran sofort, weiter weg weich
+    kp.set(lerp(kp.x, cx, glatt), lerp(kp.y, cy, glatt), lerp(kp.z, cz, glatt)); this.kamera.lookAt(ziel.x, ziel.y - 0.15, ziel.z);
     this.kamInnenDist = dist;
   };
   // Beim Betreten: nahe Kamera hinter der Figur
   const altBet = P.betreten;
-  P.betreten = function (...a) { const r = altBet.apply(this, a); if (this.wo === 'innen') { this.kam.dist = NAH; this.kam.pitch = 0.3; this.kam.yaw = this.p.rot; this.kameraUpdate(1); } return r; };
+  P.betreten = function (...a) { const r = altBet.apply(this, a); if (this.wo === 'innen') { this.kam.dist = NAH; this.kam.pitch = 0.25; this.kam.yaw = this.p.rot; this.kameraUpdate(1); } return r; };
 }

@@ -281,7 +281,8 @@ export function haus8Einbauen(Spiel, CFG) {
     await sagt('pol_frage');
     const antwort = await new Promise(res => { let fertig = false; const ok = x => { if (fertig || !(x || '').trim()) return; fertig = true; du.textContent = '🗣️ ' + x; reihe.replaceChildren(); res(x); };
       reihe.replaceChildren(Object.assign(knopf('💚 ' + tx('helfen'), () => ok(tx('helfen')), 'gruen bank-gross'), { id: 'besuch-helfen' }), Object.assign(knopf('🙏 ' + tx('sorry'), () => ok(tx('sorry')), ''), { id: 'besuch-sorry' }));
-      if (kannHoeren()) setTimeout(async () => { if (fertig) return; du.classList.add('hoert'); const x = await hoere(z => { if (!fertig) du.textContent = '🗣️ ' + z; }); du.classList.remove('hoert'); if (x) ok(x); }, 400); });
+      // Bauauftrag 11: Mikrofon nur auf Knopfdruck
+      if (kannHoeren()) { const m = knopf('🎤', async () => { if (fertig || m.classList.contains('hoert')) return; m.classList.add('hoert'); const x = await hoere(z => { if (!fertig) du.textContent = '🗣️ ' + z; }); m.classList.remove('hoert'); if (x) ok(x); }, 'gruen gross-mic'); m.id = 'besuch-mic'; reihe.prepend(m); } });
     this.besuchAntwort = antwort; await sagt('pol_ok'); this.besuchFertig = (this.besuchFertig || 0) + 1; this.besuchLaeuft = false;
     reihe.replaceChildren(Object.assign(knopf('👍 OK', () => schliessePanel(), 'gruen'), { id: 'besuch-ok' }));
   };

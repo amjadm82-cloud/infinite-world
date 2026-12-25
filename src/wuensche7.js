@@ -537,13 +537,21 @@ function teil3(P, CFG, E) {
     if (this.wo !== 'welt') { toast(tx('nur_draussen')); return; } if (this.imAuto) this.aussteigen?.();
     this.stadtBau = { wahl: this.stand.w7.bauWahl || 'stein' }; document.body.classList.add('im-stadtbau');
     const leiste = el('div', { class: 'sbau-leiste', id: 'sbau-leiste' }, ...STADT_BLOECKE.map(b => { const k = el('button', { class: 'sbau-block' + (b === this.stadtBau.wahl ? ' an' : ''), id: 'sb-' + b, title: b }); k.style.backgroundImage = `url(${blockBild(b)})`; k.onclick = () => { this.stadtBau.wahl = b; this.stand.w7.bauWahl = b; leiste.querySelectorAll('.sbau-block').forEach(x => x.classList.toggle('an', x === k)); }; return k; }));
-    const kn = el('div', { class: 'sbau-knoepfe', id: 'sbau-knoepfe' }, el('button', { class: 'aktion-knopf gruen', id: 'sb-setzen' }, '🧱 ' + tx('setzen')), el('button', { class: 'aktion-knopf gelb', id: 'sb-abbauen' }, '⛏️ ' + tx('abbauen')), el('button', { class: 'aktion-knopf blau', id: 'sb-graben' }, '🕳️ ' + tx('graben')), el('button', { class: 'aktion-knopf rot', id: 'sb-fertig' }, '✕ ' + tx('fertig')));
+    // Bauauftrag 11: nur ZWEI grosse, klar beschriftete Knöpfe – «Setzen» (grün, Plus) und «Löschen» (rot, Mülleimer), dazu klein «Fertig»
+    const BT = { de: ['Setzen', 'Löschen', 'Fertig'], en: ['Place', 'Delete', 'Done'], ar: ['ضع', 'احذف', 'انتهيت'] }[getLang()] || ['Setzen', 'Löschen', 'Fertig'];
+    const kn = el('div', { class: 'sbau-knoepfe ba11-bau', id: 'sbau-knoepfe' }, el('button', { class: 'ba11-gross gruen', id: 'sb-setzen' }, el('span', { class: 'ba11-sym' }, '➕🧱'), el('span', {}, BT[0])), el('button', { class: 'ba11-gross rot', id: 'sb-loeschen' }, el('span', { class: 'ba11-sym' }, '🗑️'), el('span', {}, BT[1])), el('button', { class: 'aktion-knopf', id: 'sb-fertig' }, '✅ ' + BT[2]));
     document.body.append(leiste, kn);
-    const fn = { 'sb-setzen': () => this.stadtSetzen(), 'sb-abbauen': () => this.stadtAbbauen(), 'sb-graben': () => this.stadtGraben(), 'sb-fertig': () => this.stadtBauEnde() };
+    const fn = { 'sb-setzen': () => this.stadtSetzen(), 'sb-loeschen': () => this.stadtLoeschen(), 'sb-fertig': () => this.stadtBauEnde() };
     for (const [id, f] of Object.entries(fn)) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); }
     if (!this.sbZiel) { this.sbZiel = new THREE.Mesh(new THREE.BoxGeometry(BLOCK * 1.02, BLOCK * 1.02, BLOCK * 1.02), new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: 0.8 })); this.welt.add(this.sbZiel); }
-    this.sbZiel.visible = true; sprechblase('🧱 ' + tx('bau_info'), 6000);
+    this.sbZiel.visible = true; sprechblase('🧱 ' + ({ de: 'Wähle oben einen Block. Grün «Setzen» baut, rot «Löschen» nimmt weg.', en: 'Pick a block at the top. Green «Place» builds, red «Delete» removes.', ar: 'اختر مكعباً في الأعلى. الأخضر «ضع» يبني، والأحمر «احذف» يزيل.' }[getLang()] || tx('bau_info')), 6000);
   };
+  // Löschen: obersten Block weg; ein Loch wird wieder zugemacht; leerer Boden → kurzer Hinweis (nichts passiert)
+  P.stadtLoeschen = function () { const { cx, cz } = this.stadtZiel(), w = this.stand.w7, k = key(cx, cz);
+    if (w.bloecke[k]?.length) { w.bloecke[k].pop(); if (!w.bloecke[k].length) delete w.bloecke[k]; }
+    else if (w.loecher[k]) { w.loecher[k]--; if (w.loecher[k] <= 0) delete w.loecher[k]; }
+    else { toast('🙂 ' + ({ de: 'Hier ist nichts zum Löschen.', en: 'Nothing to delete here.', ar: 'لا يوجد شيء للحذف هنا.' }[getLang()] || '')); return false; }
+    SFX.bums?.(); this.w7BloeckeZeichnen(); this.ba11Geloescht = (this.ba11Geloescht || 0) + 1; return true; };
   P.stadtBauEnde = function () { this.stadtBau = null; $('sbau-leiste')?.remove(); $('sbau-knoepfe')?.remove(); document.body.classList.remove('im-stadtbau'); if (this.sbZiel) this.sbZiel.visible = false; this.speichern(); };
   P.stadtZiel = function () { const r = this.p.rot ?? 0, x = this.p.x + Math.sin(r) * 2.4, z = this.p.z + Math.cos(r) * 2.4; return { cx: Math.round(x / BLOCK), cz: Math.round(z / BLOCK) }; };
   P.stadtSetzen = function () { const { cx, cz } = this.stadtZiel(), b = this.stand.w7.bloecke, k = key(cx, cz); if (this.stand.w7.loecher[k]) { delete this.stand.w7.loecher[k]; } else { (b[k] ||= []); if (b[k].length >= 16) return; b[k].push(this.stadtBau?.wahl || 'stein'); } SFX.klick?.(); this.w7BloeckeZeichnen(); };

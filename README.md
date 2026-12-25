@@ -134,6 +134,17 @@ Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9
 - **8 Chat**: Handy-App «💬 Chat». Nur bekannte Kinder: Name + Alter eingeben, Ryans Eltern bestätigen (Elternfrage + grüner Knopf), auf dem anderen Gerät erscheint «Ryan möchte mit dir chatten», dortige Eltern bestätigen. Filter blockiert gemeine/gefährliche Nachrichten und persönliche Daten, Nachrichten von Nicht-Freunden werden ignoriert. Ryan und Adam sind von Anfang an verbunden.
 - **9** Polizei klopft freundlich (😊, «Hallo! Kurze Frage …», warme Stimme). **10 Berufe** (Handy-App «💼 Berufe»): YouTuber (8 s Video im Spiel aufnehmen, im Spiel-Kino zeigen, Zuschauer = Spielgeld; keine echte Plattform), Koch, Tierpfleger, Taxifahrer, Architekt. **11 Haus**: war schon da (Bauauftrag 8: gross, Lift, Zimmer mit Türen und Licht; BA9: Möbel verteilt) – Hinweis beim ersten Betreten.
 
+## Bauauftrag 11 (25.12.2026) – Version 11.0
+`src/ba10.js` (Reset), `src/kamera8.js`, `src/ki.js`, `src/live.js`, `src/lernwelt8.js`, `src/wuensche7.js`, `tools/rayan-vermittler/worker.js`, Test `tests/bauauftrag11.cjs`.
+- **Version**: «v11.0 · Build» immer klein unten links im Spiel. Installierte App (Xcode/TestFlight): die Dateien stecken in der App und werden nie von selbst neu – ist im Internet eine neuere Version, erscheint ein Hinweis mit Link.
+- **1** Mund-Cartoons komplett entfernt (SVG-Mund, Lippen-Animation, Ordner `assets/mundbild`). «Laut hören» zeigt nur den grossen Buchstaben und spielt die Laut-Aufnahme. Ordner `assets/aussprache-videos/` für Papas echte Videos (nur eingetragene werden gezeigt).
+- **2** Kamera im Haus: 2,3 m hinter der Figur, Strahlprüfung gegen echte Wände (auch zusammengesetzte), nicht mehr von oben, Kamera-Nahgrenze 5 cm.
+- **3** Mikrofon nur auf Knopfdruck: «Rayan rufen» (freihändig, Ursache der «ding ding»-Schleife) entfernt; jedes Zuhören braucht ein Antippen kurz davor; Polizei-Telefon und Polizei-Besuch mit 🎤-Knopf; «nichts gehört» höchstens einmal laut.
+- **4** Ballon-Buchstaben in der Stadt mit sichtbar falschen Buchstaben (mehr je Stufe); falsch = kein Geld, zählt nicht.
+- **5** Bauen in der Stadt: zwei grosse Knöpfe «➕🧱 Setzen» (grün) und «🗑️ Löschen» (rot) + «✅ Fertig».
+- **6** Zeit-Reset: zuerst «Warum?» (Mikrofon oder «Weil es lustig ist»), danach läuft der Reset wirklich (Blöcke, Löcher, Zauber-Sachen weg, alle im Haus).
+- **7** Kinder-KI über Azure OpenAI gpt-realtime-mini via Vermittler (`/azure/live`, `/azure/text`), Gemini nur als Test-Option. Einrichtung durch Papa: `tools/rayan-vermittler/LIESMICH.md` (Worker `rayan`, Geheimnis `AZURE_OPENAI_KEY`).
+
 ## Tests
 ```bash
 NODE_PATH=$(npm root -g) node tests/e2e.cjs "iPad Pro 11 landscape" /tmp/iw

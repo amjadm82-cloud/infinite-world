@@ -68,7 +68,7 @@ export function bauauftrag8Einbauen(Spiel, CFG, E) {
     const gehoert = el('div', { class: 'info-zeile', id: 'admin-gehoert', style: 'font-size:16px;opacity:.75;min-height:1.4em' });
     const geben = (text, quelle) => {
       text = (text || '').trim(); gehoert.textContent = text ? '🗣️ ' + tx('admin_gehoert', { x: text }) : '';
-      if (!text) { this.adminLogSchreiben({ quelle, gehoert: '', erkannt: null }); aus.textContent = '🤔 ' + tx('admin_nichts_gehoert'); sprich(null, tx('admin_nichts_gehoert')); return; }
+      if (!text) { this.adminLogSchreiben({ quelle, gehoert: '', erkannt: null }); aus.textContent = '🤔 ' + tx('admin_nichts_gehoert'); if (!window.__iwNichtsGesagt) { window.__iwNichtsGesagt = true; sprich(null, tx('admin_nichts_gehoert')); } return; }
       const r = this.w7Erkennen(text);
       if (!r) { this.adminLogSchreiben({ quelle, gehoert: text, erkannt: null }); aus.textContent = '🤔 ' + this.ba8tx7('nicht_erkannt'); sprich(null, this.ba8tx7('nicht_erkannt')); return; }
       const { n, farbe } = this.adminVariante(r.d, r.farbe);

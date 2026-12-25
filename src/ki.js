@@ -26,7 +26,20 @@ export const MIKRO = { belegt: 0, wach: null };
 export function mikroNehmen() { MIKRO.belegt++; const lief = !!MIKRO.wach?.laeuft?.(); MIKRO.wach?.stop?.(); return lief; }
 export function mikroFrei() { MIKRO.belegt = Math.max(0, MIKRO.belegt - 1); }
 
+// Bauauftrag 11: Anbieter. Standard = Azure OpenAI (gpt-realtime-mini) über den Vermittler. Gemini nur noch als Test-Option der Eltern.
+let anbieter = 'gemini'; export const kiAnbieterSetzen = (a) => { anbieter = a || 'gemini'; };
+export const kiGeminiTest = (neu) => { try { if (neu !== undefined) neu ? localStorage.setItem('iw-ki-test-gemini', '1') : localStorage.removeItem('iw-ki-test-gemini'); return localStorage.getItem('iw-ki-test-gemini') === '1'; } catch { return false; } };
+export const kiAnbieter = () => (anbieter === 'azure' && !kiGeminiTest()) ? 'azure' : 'gemini';
+async function rufeAzure(body) {
+  const v = kiVermittler(); if (!v) throw new Error('kein Vermittler');
+  const system = (body.systemInstruction?.parts || []).map(p => p.text || '').join('\n');
+  const verlauf = (body.contents || []).map(c => ({ rolle: c.role === 'model' ? 'model' : 'user', text: (c.parts || []).map(p => p.text || '').join(' ') }));
+  const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), 20000);
+  try { const r = await fetch(`${v}/azure/text`, { method: 'POST', signal: ab.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ system, verlauf, sprache: getLang() }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(uhr); }
+}
 async function rufe(modelle, body) {
+  if (kiAnbieter() === 'azure') return rufeAzure(body);
   let fehler;
   for (const m of modelle) {
     try {
@@ -64,6 +77,7 @@ Wenn das Kind zu einem dieser Orte gehen oder fahren will, schreibe ganz am Ende
 
 // Natürliche KI-Stimme; gibt false zurück, wenn es nicht klappt (dann spricht das Gerät)
 export async function kiSprich(text) {
+  if (kiAnbieter() === 'azure') return false; // Stimme: Gerät (Azure-Ton kommt nur im Live-Gespräch)
   try {
     const j = await rufe(cfg.stimmModelle, { contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.stimme } } } } });
     const d = j.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData; if (!d) return false;
@@ -75,7 +89,7 @@ export async function kiSprich(text) {
 // Zuhören (Spracherkennung des Geräts) → erkannter Text oder ''
 // Bauauftrag 10 (B1): nur klare, nahe Sprache. HOER merkt sich Sicherheit (confidence), Lautstärke und ob es «zu leise/weit weg» war.
 // opts.halten = Knopf: nur solange er gedrückt ist, wird zugehört (Drücken-zum-Sprechen). opts.pegel: Lautstärke-Schwelle mit Rauschfilter.
-export const HOER = { sicher: null, pegel: null, leise: false, woerter: 0, schwelle: 0.035, pegelAn: !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && !('ontouchend' in document && /Mac/.test(navigator.platform)) };
+export const HOER = { blockiert: false, sicher: null, pegel: null, leise: false, woerter: 0, schwelle: 0.035, pegelAn: !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && !('ontouchend' in document && /Mac/.test(navigator.platform)) };
 async function pegelStart() {
   if (!HOER.pegelAn || !navigator.mediaDevices?.getUserMedia) return null;
   try {
@@ -87,9 +101,16 @@ async function pegelStart() {
     return () => { clearInterval(iv); try { st.getTracks().forEach(t => t.stop()); ctx.close(); } catch {} return max; };
   } catch { return null; }
 }
+// Bauauftrag 11: Mikrofon NUR auf Knopfdruck. Jedes Zuhören braucht ein Antippen kurz davor (sonst «ding ding»-Schleifen auf dem iPad).
+let letzteGeste = 0; const geste = () => { letzteGeste = Date.now(); };
+if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'click', 'keydown', 'touchend']) window.addEventListener(ev, geste, true);
+export const MIKRO_KNOPF = { fenster: 2500, blockiert: 0 };
+export const mikroDurchKnopf = () => Date.now() - letzteGeste < MIKRO_KNOPF.fenster;
 export function hoere(onZwischen, sprachCode, alternativen = 1, opts = {}) {
   return new Promise(res => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return res('');
+    if (!opts.auto && !mikroDurchKnopf()) { MIKRO_KNOPF.blockiert++; HOER.blockiert = true; return res(''); }
+    HOER.blockiert = false;
     const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.maxAlternatives = alternativen; let fertig = '', ende = false, sicher = null, pegelStop = null;
     HOER.sicher = null; HOER.pegel = null; HOER.leise = false; HOER.woerter = 0;
     r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; const c = [...e.results].map(x => x[0].confidence).filter(c => c > 0); if (c.length) sicher = Math.min(...c);

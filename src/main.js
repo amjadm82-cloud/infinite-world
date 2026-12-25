@@ -4,7 +4,7 @@ import { T, t, tn, geld, setLang, getLang, defaultLang } from './i18n.js';
 import { $, el, panel, schliessePanel, panelOffen, toast, sprechblase, knopf, setzeKnopf } from './ui.js';
 import { Strassen } from './strassen.js';
 import { Ampeln, Polizei } from './polizei.js';
-import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiBereit, kiVermittler, kannHoeren, kiFrage, kiSprich, hoere, kiErlauben, kiStufe } from './ki.js';
+import { kiEinrichten, kiSchluessel, kiGeraeteSchluessel, kiBereit, kiVermittler, kannHoeren, kiFrage, kiSprich, hoere, kiErlauben, kiStufe, kiAnbieterSetzen, kiGeminiTest } from './ki.js';
 import { LiveGespraech, liveMoeglich } from './live.js';
 import { istGesperrt } from './kifilter.js';
 import { ladeStand, speichereStand, loescheStand, ladeEinstellungen, speichereEinstellungen, letzterSpieler } from './save.js';
@@ -37,7 +37,7 @@ import { lernwelt8Einbauen } from './lernwelt8.js'; // Papa 24.12.: Lernen im Ze
 import { ba10Einbauen } from './ba10.js';
 import { ba10bEinbauen } from './ba10b.js';
 import { t10 } from './texte10.js';
-import { VERSION, buildLaeuft, buildServer, versionText, hartNeuLaden } from './version.js';
+import { versionWeb, neuer, WEB, VERSION, buildLaeuft, buildServer, versionText, hartNeuLaden } from './version.js';
 import { kamera8Einbauen } from './kamera8.js'; // Fehler 24.12.: Kamera im Haus // Bauauftrag 8: Wunsch-Helfer // Bauauftrag 8: Spiele-Macher-Computer // Bauauftrag 8: Kleider-Atelier // Bauauftrag 8: Kaufhaus, Riesenhaus, Streiche mit Blöcken // Bauauftrag 8: Mal-Wettbewerb + Galerie // Bauauftrag 8: Telefon mit Kontakten, freihändig // Bauauftrag 8: im All schweben, Mond mit Boden
 import { BauWelt } from './bauwelt.js';
 import { pizzaEinbauen } from './pizza.js';
@@ -86,6 +86,16 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !STORE) {
   };
   setTimeout(updatePruefen, 3000);
 } else setTimeout(async () => { const vt = document.getElementById('version-text'); if (vt) vt.textContent = versionText(null); }, 0);
+// Bauauftrag 11: Versionsnummer IMMER klein im Spiel sichtbar (unten links) – so sieht Papa sofort, welche Version läuft
+{ const vh = document.createElement('div'); vh.id = 'version-hud'; vh.className = 'version-hud'; vh.textContent = 'v' + VERSION; document.body.append(vh);
+  setTimeout(() => { const b = window.__iwBuild?.lauf || window.__iwBuild?.server; if (b) vh.textContent = 'v' + VERSION + ' · ' + b.slice(0, 6); }, 6000); }
+// Installierte App (iPad-App aus Xcode/TestFlight): die Dateien stecken IN der App und werden nie automatisch neu. Ist im Internet eine neuere Version, Hinweis + Link.
+if (STORE || location.protocol === 'capacitor:' || window.Capacitor?.isNativePlatform?.()) setTimeout(async () => {
+  const web = await versionWeb(); window.__iwWebVersion = web; if (!web || !neuer(web, VERSION)) return;
+  const L = { de: [`Diese App hat noch Version ${VERSION}. Neu ist Version ${web}.`, 'Neueste Version im Browser öffnen'], en: [`This app still has version ${VERSION}. Version ${web} is new.`, 'Open the newest version in the browser'], ar: [`هذا التطبيق ما زال بالنسخة ${VERSION}. النسخة الجديدة ${web}.`, 'افتح أحدث نسخة في المتصفح'] }[E.sprache] || [];
+  const h = el('div', { class: 'update-hinweis', id: 'app-alt-hinweis' }, '📲 ' + L[0] + ' ', el('a', { href: WEB + '?p=' + (new URLSearchParams(location.search).get('p') || ''), target: '_blank', style: 'color:#fff;text-decoration:underline' }, L[1]));
+  document.body.append(h); setTimeout(() => h.remove(), 20000);
+}, 4000);
 
 const CFG = {};
 async function laden() {
@@ -96,7 +106,7 @@ async function laden() {
   setzeLernAudio(await ladeJSON('audio/lernen/index.json', true));
   CFG.audio = await ladeJSON('audio/index.json', true);
   kiEinrichten(CFG.rayan.ki, []);
-  kiErlauben(E.kiErlaubt ?? CFG.ki?.elternStandard ?? false); kiStufe(CFG.ki?.stufe);
+  kiErlauben(E.kiErlaubt ?? CFG.ki?.elternStandard ?? false); kiStufe(CFG.ki?.stufe); kiAnbieterSetzen(CFG.ki?.anbieter);
   setzeRayan(CFG.audio, CFG.rayan.saetze);
   fortschritt(0.2);
   const wahl = await ladeJSON('config/stadt.json', true) || {};
@@ -717,10 +727,10 @@ class Spiel {
         du: x => { const d = du(); if (d) d.textContent = '🗣️ ' + x; },
         rayan: x => { const a = antwort(); if (a) a.textContent = x; },
         filter: () => { const m = t('ki_filter'); const a = antwort(); if (a) a.textContent = m; this.liveFilterZahl = (this.liveFilterZahl || 0) + 1; },
-        ende: () => { this.live = null; b.classList.remove('hoert'); b.textContent = '🎙️ ' + t('live_reden'); }
+        ende: (g) => { this.live = null; b.classList.remove('hoert'); b.textContent = '🎙️ ' + t('live_reden'); const m = { stille: t10('live_stille'), limit: t10('live_limit') }[g]; if (m) { const a = antwort(); if (a) a.textContent = m; } }
       });
       try { await L.start(getLang()); }
-      catch (e) { L.stop('fehler'); sag(e?.message === 'offline' ? t('live_offline') : t('live_geht_nicht')); }
+      catch (e) { L.stop('fehler'); sag(e?.message === 'offline' ? t('live_offline') : e?.message === 'limit' ? t10('live_limit') : t('live_geht_nicht')); }
     }, 'gruen live-knopf');
     b.id = 'live-knopf';
     return el('div', { class: 'knopf-reihe' }, b);
@@ -787,6 +797,12 @@ class Spiel {
       { const f = el('input', { type: 'password', class: 'rayan-feld', placeholder: '••••••••', autocomplete: 'off' }); f.addEventListener('keydown', e => e.stopPropagation());
         inhalt.append(el('div', { class: 'h2' }, '🤖 ' + t('ki_titel')), el('div', { class: 'info-zeile', style: 'font-size:15px' }, t('ki_info')), el('div', { class: 'info-zeile' }, kiBereit() ? t('ki_ok') : t('ki_aus')),
           ...(kiVermittler() ? [] : [el('div', { class: 'knopf-reihe' }, f, knopf('💾 ' + t('ki_speichern'), () => { if (f.value.trim()) { kiGeraeteSchluessel(f.value); render(); } }, 'blau'), ...(kiGeraeteSchluessel() ? [knopf(t('ki_loeschen'), () => { kiGeraeteSchluessel(''); render(); }, 'rot')] : []))])); }
+      // Bauauftrag 11: Kinder-KI = Azure. Gemini nur als Test für Erwachsene (Rechenfrage), Standard AUS.
+      { const an = kiGeminiTest(); const zeile = el('div', { class: 'info-zeile', id: 'einst-ki-anbieter' }, an ? '🧪 ' + t10('gemini_an') : '🛡️ ' + t10('gemini_aus'));
+        const a = 6 + ((Math.random() * 4) | 0), b2 = 3 + ((Math.random() * 6) | 0); const box = el('div', { class: 'knopf-reihe', hidden: true });
+        const ff = el('input', { type: 'number', class: 'rayan-feld', id: 'einst-gemini-feld', placeholder: `${a} × ${b2} = ?` }); ff.addEventListener('keydown', e => e.stopPropagation());
+        box.append(ff, knopf('✅', () => { if (+ff.value === a * b2) { kiGeminiTest(!an); render(); } else ff.value = ''; }, 'gruen'));
+        inhalt.append(zeile, el('div', { class: 'knopf-reihe' }, Object.assign(knopf(t10('gemini_test') + (an ? ' – AUS' : ''), () => { box.hidden = false; }, ''), { id: 'einst-gemini' })), box); }
       inhalt.append(el('div', { class: 'info-zeile', style: 'font-size:14px;margin-top:16px' }, t('quelle')));
       inhalt.append(el('div', { class: 'knopf-reihe' }, knopf('🗑️ ' + t('neu_starten'), () => { if (confirm(t('sicher'))) { loescheStand(this.sp.id); this.stand = null; location.reload(); } }, 'rot')));
     };
