@@ -1,0 +1,33 @@
+{
+  "_info": "Ryans Bank-Regeln. Einzahlen: Betrag wächst nach der Wartezeit (Spielzeit) auf den Wert der Stufe, alle anderen Beträge werden mal 'sonstFaktor' gerechnet.",
+  "stufen": [
+    {
+      "von": 16,
+      "auf": 50
+    },
+    {
+      "von": 50,
+      "auf": 100
+    },
+    {
+      "von": 100,
+      "auf": 1000
+    },
+    {
+      "von": 1000,
+      "auf": 1000000
+    },
+    {
+      "von": 1000000,
+      "auf": 2000000
+    }
+  ],
+  "sonstFaktor": 2,
+  "wartezeitSekunden": 60,
+  "startgeld": 1000000,
+  "wunschPreis": 1000,
+  "muenzeWert": 10,
+  "_start": "Wunsch Ryan (09.12.): Start mit 1 Million Spielgeld. Bestehende Spielstände bekommen einmal 1 Million dazu.",
+  "auszahlungInGeldbeutel": true,
+  "_auszahlung": "Fertige Einzahlungen kommen automatisch in den Geldbeutel (nicht nur aufs Bankkonto). Fertig nach wartezeitSekunden Spielzeit ODER spätestens nach derselben echten Zeit."
+}
