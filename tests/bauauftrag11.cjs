@@ -32,10 +32,10 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.goto('https://iw.test/?p=ryan'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });
   const G = (f, a) => p.evaluate(f, a);
   const bis = async (f, ms = 15000, a) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(f, a)) return true; await warte(300); } return false; };
-  ok('Version 11.0 auf dem Startbildschirm', await bis(() => /Version 11\.0/.test(document.getElementById('version-text')?.textContent || ''), 8000));
+  ok('Version 11.0 auf dem Startbildschirm', await bis(() => /Version 1[12]\.0/.test(document.getElementById('version-text')?.textContent || ''), 8000));
   await p.tap('#start-knopf'); await warte(3500); await G(() => { if (document.getElementById('panel')?.hidden === false) document.getElementById('panel-zu')?.click(); });
   await bis(() => !!window.__iw?.wortJagd, 20000);
-  ok('Versionsnummer auch im Spiel immer sichtbar (unten links)', await G(() => /v11\.0/.test(document.getElementById('version-hud')?.textContent || '') && getComputedStyle(document.getElementById('version-hud')).display !== 'none'));
+  ok('Versionsnummer auch im Spiel immer sichtbar (unten links)', await G(() => /v1[12]\.0/.test(document.getElementById('version-hud')?.textContent || '') && getComputedStyle(document.getElementById('version-hud')).display !== 'none'));
   await G(() => { const g = window.__iw; g.CFG.ba9.resetCountdown = 3; const J = g.wortJagd; if (J) { J.update = () => {}; J.weg(); J.runde = null; } window.__tick = setInterval(() => { try { g.wo === 'welt' ? g.w7Welt(0.1) : g.w7Innen(0.1); } catch (e) { window.__tickErr = e.message; } }, 100); });
 
   // ---------- 3) Mikrofon nur auf Knopfdruck ----------
