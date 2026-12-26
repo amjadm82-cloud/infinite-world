@@ -235,7 +235,7 @@ export function ba10bEinbauen(Spiel, CFG) {
     const senden = () => { const r = this.ba10ChatSenden(id, feld.value); if (r) { feld.value = ''; zeichne(); st.textContent = '🔒 ' + t10('chat_privat'); } else st.textContent = t10('chat_blockiert'); };
     feld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') senden(); });
     const sb = knopf('➤', senden, 'blau'); sb.id = 'ba10-c-senden';
-    const mic = knopf('🎤', () => {}, 'gruen'); mic.id = 'ba10-c-mic'; haltenKnopf(mic, async (opts) => { mic.classList.add('hoert'); const x = await hoere(z => { feld.value = z; }, undefined, 1, opts); mic.classList.remove('hoert'); if (x) feld.value = x; });
+    const mic = knopf('🎤', () => {}, 'gruen'); mic.id = 'ba10-c-mic'; mic.dataset.ohneFrage = '1'; haltenKnopf(mic, async (opts) => { mic.classList.add('hoert'); const x = await hoere(z => { feld.value = z; }, undefined, 1, opts); mic.classList.remove('hoert'); if (x) feld.value = x; });
     panel('💬 ' + t10('chat_mit', { x: f.name }), el('div', { class: 'ba10-chat' }, log, el('div', { class: 'knopf-reihe ba10-c-zeile' }, kannHoeren() ? mic : '', feld, sb), st), () => { this.ba10ChatOffen = null; });
     zeichne();
   };

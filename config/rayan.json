@@ -20,6 +20,9 @@
     { "id": "f_tier", "antwort": "a_tier", "ziel": "tierhandlung", "frage": { "de": "Wo bekomme ich ein Haustier?", "en": "Where can I get a pet?", "ar": "أين أجد حيواناً أليفاً؟" } }
   ],
   "saetze": {
+    "hallo_erst": { "de": "Hallo, ich bin Rayan, dein Helfer. Ich bin immer da, wenn du etwas brauchst.", "en": "Hello, I'm Rayan, your helper. I'm always here when you need something.", "ar": "مرحباً، أنا ريان، مساعدك. أنا دائماً هنا عندما تحتاج شيئاً." },
+    "was_moechtest": { "de": "Was möchtest du?", "en": "What would you like?", "ar": "ماذا تريد؟" },
+    "boss_tipp": { "de": "Psst, ein Geheimnis: Wer den Boss in China findet, bekommt einen Wunsch erfüllt. Er ist aber gut versteckt!", "en": "Psst, a secret: whoever finds the boss in China gets a wish. But he is well hidden!", "ar": "سرّ صغير: من يجد الزعيم في الصين تتحقق له أمنية. لكنه مختبئ جيداً!" },
     "hallo": { "de": "Hallo! Ich bin Rayan, dein Helfer. Tippe auf mich, wenn du eine Frage hast.", "en": "Hello! I'm Rayan, your helper. Tap on me if you have a question.", "ar": "مرحباً! أنا ريان، مساعدك. اضغط عليّ إذا كان عندك سؤال." },
     "a_bank": { "de": "Die Bank ist das Haus mit dem grünen Schild. Ich zeige dir den Weg. Folge dem grünen Pfeil!", "en": "The bank is the building with the green sign. I'll show you the way. Follow the green arrow!", "ar": "البنك هو المبنى ذو اللافتة الخضراء. سأريك الطريق. اتبع السهم الأخضر!" },
     "a_auto_kaufen": { "de": "Geh ins Autohaus. Lauf zu einem Auto, das dir gefällt, und tippe auf Kaufen. Dann gehört es dir!", "en": "Go to the car dealer. Walk to a car you like and tap Buy. Then it's yours!", "ar": "اذهب إلى معرض السيارات. امشِ إلى سيارة تعجبك واضغط على شراء. ثم تصبح لك!" },

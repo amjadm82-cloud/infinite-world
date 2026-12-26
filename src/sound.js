@@ -60,6 +60,22 @@ export function sprich(id, ersatzText) {
   }
   geraetSpricht(ersatzText || (saetze[id] && (saetze[id][lang] || saetze[id].de)), lang);
 }
+// Bauauftrag 12: einen Rayan-Satz sprechen und warten, bis er fertig ist (z. B. «Was möchtest du?» vor dem Zuhören)
+export function sprichUndWarte(id, maxMs = 3500) {
+  return new Promise(res => {
+    const lang = getLang(); let fertig = false; const ende = () => { if (fertig) return; fertig = true; SPRECHEN.bis = Date.now() + 150; setTimeout(res, 120); };
+    setTimeout(ende, maxMs); stopSprechen(); if (!an) return ende();
+    const text = saetze[id]?.[lang] || saetze[id]?.de || '';
+    if (audioIndex[lang]?.[id]) { sprechenStart(text); const a = new Audio(`audio/${lang}/${id}.mp3?v=${audioIndex[lang][id]}`); aktuell = a; a.onended = ende; a.onerror = ende; a.play().catch(() => sprichGeraetWarte(text, lang, ende)); return; }
+    sprichGeraetWarte(text, lang, ende);
+  });
+}
+function sprichGeraetWarte(text, lang, ende) {
+  if (!text || !('speechSynthesis' in window)) return ende();
+  sprechenStart(text); const u = new SpeechSynthesisUtterance(text); const v = geraeteStimme(lang);
+  u.lang = v?.lang || { de: 'de-DE', en: 'en-US', ar: 'ar-SA' }[lang]; if (v) u.voice = v; u.rate = lang === 'ar' ? 0.95 : 1; u.pitch = 1.1; u.onend = ende; u.onerror = ende;
+  setTimeout(() => speechSynthesis.speak(u), 60);
+}
 export function stopSprechen() {
   if (aktuell) { try { aktuell.pause?.(); aktuell.stop?.(); } catch {} aktuell = null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();

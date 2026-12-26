@@ -503,3 +503,30 @@ body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
 @media (max-height: 520px) { .sbau-knoepfe.ba11-bau { flex-direction: row; left: auto; right: 12px; transform: none; bottom: 10px; } .ba11-gross { min-width: 100px; min-height: 74px; font-size: 18px; } .ba11-gross .ba11-sym { font-size: 28px; } }
 .bau-knopf.ba11-gross-bau { font-size: 22px; font-weight: 800; padding: 16px 20px; min-width: 120px; border: 3px solid #fff; } .bau-knopf.ba11-gross-bau.gruen { background: #27ae60; color: #fff; } .bau-knopf.ba11-gross-bau.rot { background: #e74c3c; color: #fff; }
 .version-hud { position: fixed; left: max(6px, env(safe-area-inset-left)); bottom: 4px; z-index: 5; font: 600 11px system-ui, sans-serif; color: #fff; opacity: .7; text-shadow: 0 1px 2px #000; pointer-events: none; }
+
+/* Bauauftrag 12 */
+.mikro-an, button.hoert { animation: mikroPuls 1s ease-in-out infinite; box-shadow: 0 0 0 6px rgba(255,80,80,.35) !important; }
+@keyframes mikroPuls { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.ba10-gross-mic.mikro-an { transform: translateX(-50%) scale(1.06); }
+.ba12-schatz { position: fixed; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 64px); z-index: 20; background: rgba(20,16,10,.78); color: #ffe9a8; font: 700 17px system-ui, sans-serif; padding: 6px 12px; border-radius: 14px; pointer-events: none; }
+.ba12-kraefte { position: fixed; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 104px); z-index: 21; width: 74px; height: 74px; border-radius: 50%; border: 3px solid #fff; background: radial-gradient(circle at 35% 30%, #ffe680, #f0a500 55%, #b86b00); font-size: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.35); color: #3a2400; }
+.ba12-kraefte span { font: 700 11px system-ui, sans-serif; margin-top: -2px; }
+.ba12-kraft-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; }
+.ba12-kraft-gitter .p-knopf { min-height: 64px; font-size: 18px; }
+.ba12-zeit-heute, .ba12-hol { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 150px); z-index: 31; font: 800 22px system-ui, sans-serif; padding: 14px 26px; border-radius: 30px; border: 3px solid #fff; background: #2b6cd6; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.ba12-hol { background: #6fb300; font-size: 28px; }
+.ba12-blitz { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle, #fff, rgba(255,255,255,0)); pointer-events: none; animation: ba12Blitz .7s ease-out forwards; }
+@keyframes ba12Blitz { from { opacity: 1; } to { opacity: 0; } }
+.ba12-land { border-radius: 14px; background: rgba(43,108,214,.08); padding: 8px; margin: 8px 0; }
+.ba12-land-n { font: 800 20px system-ui, sans-serif; margin-bottom: 4px; }
+.ba12-flug-hud { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 56px); z-index: 22; background: #1f4fa3; color: #fff; font: 700 16px system-ui, sans-serif; padding: 8px 16px; border-radius: 18px; border: 2px solid #fff; }
+.ba12-kabine { position: fixed; inset: 0; z-index: 70; background: linear-gradient(#5aa7ff, #cfe8ff); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #fff; font: 800 24px system-ui, sans-serif; text-align: center; padding: 20px; overflow: hidden; }
+.ba12-wolken { position: absolute; inset: 0; background: radial-gradient(ellipse 120px 50px at 20% 30%, #fff 60%, transparent 62%), radial-gradient(ellipse 160px 60px at 70% 60%, #fff 60%, transparent 62%), radial-gradient(ellipse 100px 40px at 40% 80%, #fff 60%, transparent 62%); background-size: 600px 400px; animation: ba12Wolken 6s linear infinite; opacity: .85; }
+@keyframes ba12Wolken { from { background-position: 0 0; } to { background-position: -600px 0; } }
+.ba12-fenster { font-size: 110px; position: relative; animation: ba12Wackel 2s ease-in-out infinite; }
+@keyframes ba12Wackel { 50% { transform: translateY(-10px) rotate(-3deg); } }
+.ba12-kab-t, .ba12-zeit { position: relative; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.ba12-balken { position: relative; width: min(520px, 80vw); height: 18px; border-radius: 10px; background: rgba(255,255,255,.5); overflow: hidden; }
+.ba12-balken-in { height: 100%; width: 0; background: #ffd34d; }
+.ba12-leinwand { display: block; margin: 8px auto; width: min(360px, 70vw); height: min(360px, 70vw); background: #fff; border-radius: 12px; border: 3px solid #ccc; touch-action: none; }
+.ba12-farbe { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }

@@ -188,13 +188,14 @@ async function azVerbinden(env) {
 }
 const azSitzung = (ga, text, nurText, stimme) => ga
   ? { type: 'session.update', session: { type: 'realtime', instructions: text, output_modalities: [nurText ? 'text' : 'audio'], max_output_tokens: nurText ? 160 : 220,
-      ...(nurText ? {} : { audio: { input: { format: { type: 'audio/pcm', rate: 24000 }, turn_detection: { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 700 } }, output: { format: { type: 'audio/pcm', rate: 24000 }, voice: stimme } } }) } }
+      ...(nurText ? {} : { audio: { input: { format: { type: 'audio/pcm', rate: 24000 }, turn_detection: { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 700, create_response: false } }, output: { format: { type: 'audio/pcm', rate: 24000 }, voice: stimme } } }) } }
   : { type: 'session.update', session: { instructions: text, modalities: nurText ? ['text'] : ['audio', 'text'], max_response_output_tokens: nurText ? 160 : 220,
-      ...(nurText ? { turn_detection: null } : { voice: stimme, input_audio_format: 'pcm16', output_audio_format: 'pcm16', turn_detection: { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 700 } }) } };
+      ...(nurText ? { turn_detection: null } : { voice: stimme, input_audio_format: 'pcm16', output_audio_format: 'pcm16', turn_detection: { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 700, create_response: false } }) } };
 // Zusatz (Mitschrift des Kindes für den Filter, Rauschfilter) – darf scheitern, ohne dass die Kinder-Regeln verloren gehen
 const azZusatz = (ga) => ga
   ? { type: 'session.update', session: { type: 'realtime', audio: { input: { transcription: { model: 'whisper-1' }, noise_reduction: { type: 'near_field' } } } } }
   : { type: 'session.update', session: { input_audio_transcription: { model: 'whisper-1' }, input_audio_noise_reduction: { type: 'near_field' } } };
+const MITSCHRIFT_MS = 6000; // so lange wartet Rayan höchstens auf die Mitschrift des Kindes
 const heute = () => new Date().toISOString().slice(0, 10);
 async function zaehler(env, art, plus = 0) { if (!env.WUENSCHE) return 0; const k = `az:${art}:${heute()}`; const n = +(await env.WUENSCHE.get(k) || 0); if (plus) await env.WUENSCHE.put(k, String(n + plus), { expirationTtl: 172800 }); return n + plus; }
 
@@ -208,6 +209,7 @@ async function azureLive(req, env, url) {
   if (await zaehler(env, 'min') >= grenze) { sende({ ende: 'limit' }); setTimeout(() => { try { server.close(); } catch {} }, 200); return new Response(null, { status: 101, webSocket: kunde }); }
   const v = await azVerbinden(env); if (!v) { sende({ ende: 'ki' }); setTimeout(() => { try { server.close(); } catch {} }, 200); return new Response(null, { status: 101, webSocket: kunde }); }
   const { ws: a, ga } = v, t0 = Date.now(); let bereit = false, zu = false, gesperrt = false, mitschrift = '', letzte = Date.now(), antwortet = false;
+  let mitschriftUhr = null; const unklar = (warum) => { if (zu) return; sende({ filter: 'unklar', warum }); sende({ fertig: true }); };
   const schluss = (grund) => { if (zu) return; zu = true; if (grund) sende({ ende: grund }); try { a.close(); } catch {} try { server.close(); } catch {} zaehler(env, 'min', Math.max(1, Math.ceil((Date.now() - t0) / 60000))).catch(() => {}); };
   const uhr = setTimeout(() => schluss('zeit'), LIVE_MINUTEN * 60000);
   const stille = setInterval(() => { if (!antwortet && Date.now() - letzte > (+(env.AZURE_STILLE_SEK || AZ.stilleSek)) * 1000) { clearInterval(stille); schluss('stille'); } }, 2000);
@@ -216,22 +218,28 @@ async function azureLive(req, env, url) {
     let d; try { d = JSON.parse(typeof ev.data === 'string' ? ev.data : new TextDecoder().decode(ev.data)); } catch { return; }
     const t = d.type || '';
     if (t === 'session.updated' && !bereit) { bereit = true; a.send(JSON.stringify(azZusatz(ga))); return sende({ bereit: true }); }
-    if (t === 'error') { if (!bereit) schluss('ki'); return; }   // ohne bestätigte Kinder-Regeln kein Gespräch
+    if (t === 'error') { if (!bereit || /transcri/i.test(JSON.stringify(d.error || ''))) schluss('ki'); return; }   // ohne Kinder-Regeln oder ohne Mitschrift (Filter) kein Gespräch
     if (!bereit) return;
     if (t === 'input_audio_buffer.speech_started') { letzte = Date.now(); return sende({ unterbrochen: true }); }
-    if (t === 'conversation.item.input_audio_transcription.completed' && d.transcript) { sende({ du: d.transcript }); if (SPERRE.test(d.transcript)) { gesperrt = true; a.send(JSON.stringify({ type: 'response.cancel' })); sende({ filter: 'kind' }); } return; }
+    // Bauauftrag 12: Rayan antwortet NUR auf eine geprüfte Mitschrift. Fehlt sie oder schlägt sie fehl → keine Antwort (nie ungefiltert).
+    if (t === 'input_audio_buffer.committed') { clearTimeout(mitschriftUhr); mitschriftUhr = setTimeout(() => unklar('fehlt'), MITSCHRIFT_MS); return; }
+    if (t === 'conversation.item.input_audio_transcription.failed') { clearTimeout(mitschriftUhr); return unklar('fehler'); }
+    if (t === 'conversation.item.input_audio_transcription.completed') { clearTimeout(mitschriftUhr); const tx = String(d.transcript || '').trim();
+      if (!tx) return unklar('leer'); sende({ du: tx });
+      if (SPERRE.test(tx)) { gesperrt = true; a.send(JSON.stringify({ type: 'response.cancel' })); sende({ filter: 'kind' }); sende({ fertig: true }); gesperrt = false; return; }
+      a.send(JSON.stringify({ type: 'response.create' })); return; }
     if (t === 'response.created') { antwortet = true; return; }
     if ((t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta') && d.delta) { mitschrift += d.delta; if (!gesperrt && SPERRE.test(mitschrift)) { gesperrt = true; a.send(JSON.stringify({ type: 'response.cancel' })); sende({ filter: 'ki' }); } if (!gesperrt) sende({ rayan: d.delta }); return; }
     if ((t === 'response.output_audio.delta' || t === 'response.audio.delta') && d.delta && !gesperrt) return sende({ ton: d.delta, rate: 24000 });
     if (t === 'response.done') { antwortet = false; letzte = Date.now(); gesperrt = false; mitschrift = ''; return sende({ fertig: true }); }
   });
-  a.addEventListener('close', () => { clearTimeout(uhr); clearInterval(stille); schluss('ki'); });
+  a.addEventListener('close', () => { clearTimeout(uhr); clearInterval(stille); clearTimeout(mitschriftUhr); schluss('ki'); });
   // Vom Spiel nur Ton (24 kHz PCM16) und kurze, gefilterte Texte – keine eigene Einrichtung
   server.addEventListener('message', (ev) => {
     if (!bereit || zu) return; let d; try { d = JSON.parse(ev.data); } catch { return; }
     if (typeof d.ton === 'string' && d.ton.length < 200000) a.send(JSON.stringify({ type: 'input_audio_buffer.append', audio: d.ton }));
     else if (typeof d.text === 'string' && d.text.length < 500) { if (SPERRE.test(d.text)) { sende({ filter: 'kind' }); return; } letzte = Date.now();
-      a.send(JSON.stringify({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: d.text }] } })); a.send(JSON.stringify({ type: 'response.create' })); }
+      sende({ du: d.text }); a.send(JSON.stringify({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: d.text }] } })); a.send(JSON.stringify({ type: 'response.create' })); }
   });
   server.addEventListener('close', () => { clearTimeout(uhr); clearInterval(stille); schluss(); });
   return new Response(null, { status: 101, webSocket: kunde });

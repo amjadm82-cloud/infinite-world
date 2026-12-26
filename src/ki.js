@@ -89,7 +89,7 @@ export async function kiSprich(text) {
 // Zuhören (Spracherkennung des Geräts) → erkannter Text oder ''
 // Bauauftrag 10 (B1): nur klare, nahe Sprache. HOER merkt sich Sicherheit (confidence), Lautstärke und ob es «zu leise/weit weg» war.
 // opts.halten = Knopf: nur solange er gedrückt ist, wird zugehört (Drücken-zum-Sprechen). opts.pegel: Lautstärke-Schwelle mit Rauschfilter.
-export const HOER = { blockiert: false, sicher: null, pegel: null, leise: false, woerter: 0, schwelle: 0.035, pegelAn: !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && !('ontouchend' in document && /Mac/.test(navigator.platform)) };
+export const HOER = { fehler: null, melde: null, frage: null, zuhoeren: false, blockiert: false, sicher: null, pegel: null, leise: false, woerter: 0, schwelle: 0.035, pegelAn: !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && !('ontouchend' in document && /Mac/.test(navigator.platform)) };
 async function pegelStart() {
   if (!HOER.pegelAn || !navigator.mediaDevices?.getUserMedia) return null;
   try {
@@ -106,31 +106,70 @@ let letzteGeste = 0; const geste = () => { letzteGeste = Date.now(); };
 if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'click', 'keydown', 'touchend']) window.addEventListener(ev, geste, true);
 export const MIKRO_KNOPF = { fenster: 2500, blockiert: 0 };
 export const mikroDurchKnopf = () => Date.now() - letzteGeste < MIKRO_KNOPF.fenster;
+// Bauauftrag 12 (A, Adam): EINMAL antippen statt halten. Rayan fragt «Was möchtest du?», dann hört das Mikrofon zu und hört
+// bei einer Sprechpause von selbst auf (oder beim zweiten Antippen desselben Knopfs). Geht es nicht (Berechtigung, Internet,
+// kein Mikrofon), kommt eine kindgerechte Meldung statt eines stillen Abbruchs (HOER.melde, vom Spiel gesetzt).
+const MELDUNG = {
+  erlaubnis: { de: 'Ich darf das Mikrofon nicht benutzen. Bitte frag Mama oder Papa, ob sie das Mikrofon erlauben.', en: 'I am not allowed to use the microphone. Please ask Mum or Dad to allow the microphone.', ar: 'لا يُسمح لي باستخدام الميكروفون. اطلب من ماما أو بابا أن يسمحوا بالميكروفون.' },
+  internet: { de: 'Ich kann gerade nicht zuhören, weil das Internet fehlt. Du kannst auch tippen.', en: 'I cannot listen right now because there is no internet. You can also type.', ar: 'لا أستطيع الاستماع الآن لأنه لا يوجد إنترنت. يمكنك الكتابة أيضاً.' },
+  kein_mikro: { de: 'Ich finde kein Mikrofon. Ist es vielleicht ausgeschaltet?', en: 'I cannot find a microphone. Is it switched off?', ar: 'لا أجد ميكروفوناً. هل هو مطفأ؟' },
+  kein_hoeren: { de: 'Dieses Gerät kann leider nicht zuhören. Du kannst den Wunsch tippen.', en: 'Sorry, this device cannot listen. You can type your wish.', ar: 'للأسف هذا الجهاز لا يستطيع الاستماع. يمكنك كتابة أمنيتك.' },
+  besetzt: { de: 'Das Mikrofon ist gerade besetzt. Tippe gleich nochmal.', en: 'The microphone is busy right now. Tap again in a moment.', ar: 'الميكروفون مشغول الآن. اضغط مرة أخرى بعد قليل.' }
+};
+export const mikroMeldung = (art) => (MELDUNG[art] || MELDUNG.besetzt)[getLang()] || MELDUNG[art]?.de || '';
+const FEHLER_ART = { 'not-allowed': 'erlaubnis', 'service-not-allowed': 'erlaubnis', network: 'internet', 'audio-capture': 'kein_mikro' };
+export const MIKRO_TIPP = { pauseMs: 1600, maxMs: 9000, ohneSpracheMs: 7000 };
+// Zweites Antippen desselben Knopfs beendet das Zuhören (kein neues Zuhören, kein «ding ding»)
+let AKTIV = null, letzterKnopf = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', e => { letzterKnopf = e.target?.closest?.('button') || null; if (AKTIV && letzterKnopf && letzterKnopf === AKTIV.knopf) { e.preventDefault(); e.stopImmediatePropagation(); AKTIV.stop(); AKTIV.schlucken = Date.now(); } }, true);
+  window.addEventListener('click', e => { const k = e.target?.closest?.('button'); if (!k) return; if (AKTIV?.knopf === k || (HOER.geschluckt && Date.now() - HOER.geschluckt < 900 && HOER.geschlucktKnopf === k)) { e.preventDefault(); e.stopImmediatePropagation(); if (AKTIV?.knopf === k) AKTIV.stop(); } }, true);
+}
 export function hoere(onZwischen, sprachCode, alternativen = 1, opts = {}) {
   return new Promise(res => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return res('');
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    HOER.fehler = null;
+    if (!SR) { HOER.fehler = 'kein_hoeren'; HOER.melde?.(mikroMeldung('kein_hoeren'), 'kein_hoeren'); return res(''); }
     if (!opts.auto && !mikroDurchKnopf()) { MIKRO_KNOPF.blockiert++; HOER.blockiert = true; return res(''); }
     HOER.blockiert = false;
-    const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.maxAlternatives = alternativen; let fertig = '', ende = false, sicher = null, pegelStop = null;
-    HOER.sicher = null; HOER.pegel = null; HOER.leise = false; HOER.woerter = 0;
+    if (AKTIV) { try { AKTIV.stop(); } catch {} }   // nie zwei Mikrofone gleichzeitig
+    const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.continuous = false; r.maxAlternatives = alternativen; let fertig = '', ende = false, sicher = null, pegelStop = null, gestartet = false, pauseUhr = null, maxUhr = null, stumm = null;
+    HOER.sicher = null; HOER.pegel = null; HOER.leise = false; HOER.woerter = 0; HOER.zuhoeren = false;
+    const stoppen = () => { try { r.stop(); } catch {} if (!gestartet) schluss(); };
+    const knopf = opts.knopf || letzterKnopf; const ich = { knopf, stop: stoppen }; AKTIV = ich; knopf?.classList?.add('mikro-an');
     r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; const c = [...e.results].map(x => x[0].confidence).filter(c => c > 0); if (c.length) sicher = Math.min(...c);
-      if (alternativen > 1) fertig = [...e.results].map(x => [...x].map(a => a.transcript)).flat().join('|'); onZwischen?.(s); };
-    const schluss = () => { if (ende) return; ende = true; mikroFrei(); const pg = pegelStop ? pegelStop() : null;
+      if (alternativen > 1) fertig = [...e.results].map(x => [...x].map(a => a.transcript)).flat().join('|'); onZwischen?.(s);
+      // Sprechpause: kommt eine Weile nichts Neues mehr, ist das Kind fertig
+      clearTimeout(stumm); clearTimeout(pauseUhr); pauseUhr = setTimeout(stoppen, MIKRO_TIPP.pauseMs);
+      if ([...e.results].some(x => x.isFinal) && !opts.halten) { clearTimeout(pauseUhr); pauseUhr = setTimeout(stoppen, 350); } };
+    const schluss = () => { if (ende) return; ende = true; clearTimeout(pauseUhr); clearTimeout(maxUhr); clearTimeout(stumm); if (AKTIV === ich) { AKTIV = null; HOER.geschluckt = Date.now(); HOER.geschlucktKnopf = knopf; } knopf?.classList?.remove('mikro-an'); HOER.zuhoeren = false; mikroFrei(); const pg = pegelStop ? pegelStop() : null;
       HOER.sicher = sicher; HOER.pegel = pg; HOER.woerter = (fertig.split('|')[0] || '').trim().split(/\s+/).filter(Boolean).length;
       // Lautstärke-Schwelle: nur leise Hintergrund-Stimmen (weit weg) → nichts gehört
       if (pg !== null && pg < HOER.schwelle && fertig) { HOER.leise = true; fertig = ''; }
+      if (HOER.fehler && FEHLER_ART[HOER.fehler] && !fertig) { const art = FEHLER_ART[HOER.fehler]; HOER.melde?.(mikroMeldung(art), art); }
       res(fertig.trim()); };
-    r.onerror = schluss; r.onend = schluss;
+    r.onerror = (e) => { HOER.fehler = e?.error || 'fehler'; schluss(); }; r.onend = schluss; r.onstart = () => { gestartet = true; HOER.zuhoeren = true; };
     const warten = mikroNehmen() ? 250 : 0;
     if (opts.halten) { const los = () => { try { r.stop(); } catch {} }; for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) opts.halten.addEventListener(ev, los, { once: true }); }
-    setTimeout(async () => { if (opts.pegel !== false) pegelStop = await pegelStart(); try { r.start(); } catch { schluss(); } setTimeout(() => { try { r.stop(); } catch {} }, opts.halten ? 12000 : 9000); }, warten);
+    setTimeout(async () => {
+      // «Was möchtest du?» – erst fragen, dann zuhören (sonst hört das Mikrofon die eigene Frage)
+      if (opts.frage && HOER.frage) { try { await HOER.frage(); } catch {} }
+      if (ende) return;
+      if (opts.pegel !== false) pegelStop = await pegelStart();
+      try { r.start(); gestartet = gestartet || !r.onstart; } catch { HOER.fehler = 'besetzt'; HOER.melde?.(mikroMeldung('besetzt'), 'besetzt'); schluss(); return; }
+      stumm = setTimeout(stoppen, MIKRO_TIPP.ohneSpracheMs);              // gar nichts gesagt → aufhören
+      maxUhr = setTimeout(stoppen, opts.halten ? 12000 : MIKRO_TIPP.maxMs); // Sicherheitsgrenze
+    }, warten);
   });
 }
-// Mikrofon-Knopf mit «Drücken zum Sprechen»: gedrückt halten = zuhören, loslassen = fertig. Ein normaler Klick hört wie bisher bis zur Pause.
+// Mikrofon-Knopf: EINMAL antippen = Rayan fragt, dann zuhören bis zur Sprechpause. Nochmals antippen = fertig.
+// (Früher «gedrückt halten» – ein kurzes Antippen startete und stoppte sofort: nur «ding ding», kein Zuhören.)
 export function haltenKnopf(knopfEl, start) {
-  let perPointer = false;
-  knopfEl.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== 0) return; perPointer = true; e.preventDefault(); start({ halten: knopfEl }); });
-  knopfEl.addEventListener('click', e => { if (perPointer) { perPointer = false; e.preventDefault(); e.stopImmediatePropagation(); return; } start({}); }, true);
+  const frage = knopfEl.dataset?.ohneFrage === undefined;
+  const lbl = { de: 'Antippen und sprechen', en: 'Tap and speak', ar: 'اضغط مرة وتكلّم' }[getLang()];
+  for (const s of knopfEl.querySelectorAll?.('span') || []) if (/halten|Hold|مطول/.test(s.textContent)) s.textContent = lbl;
+  if (/halten|Hold|مطول/.test(knopfEl.title || '')) knopfEl.title = lbl;
+  knopfEl.addEventListener('click', e => { e.preventDefault(); start({ frage, knopf: knopfEl }); });
 }
 
 // Eine Rolle spielen (z. B. Polizei-Chef im Film «Streit mit der Polizei»). Kurz, kindgerecht, in der Spielsprache.

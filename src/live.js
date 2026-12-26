@@ -59,15 +59,23 @@ export class LiveGespraech {
       ws.onclose = () => { clearTimeout(t); if (!bereit) rej(new Error('zu')); else if (!this.aus) this.stop('ki'); };
     });
   }
+  // Bauauftrag 12: Wortfilter-Lücke geschlossen. Eine Antwort wird erst abgespielt, wenn die Mitschrift des Kindes (whisper-1)
+  // für diese Runde da ist UND den Filter bestanden hat. Fehlt sie oder schlägt sie fehl, bleibt die Antwort stumm
+  // («nicht verstanden») – das Gesagte des Kindes geht nie ungeprüft durch. Gilt auch mit einem älteren Vermittler.
   nachricht(d) {
-    if (d.du) { this.duText = (this.duText || '') + d.du; this.ev.du?.(this.duText); if (istGesperrt(this.duText)) this.sperren('kind'); }
-    if (d.filter) this.sperren(d.filter);
-    if (d.rayan && !this.gesperrt) { this.rayanText += d.rayan; if (istGesperrt(this.rayanText)) this.sperren('ki'); else this.ev.rayan?.(this.rayanText); }
-    if (d.ton && !this.gesperrt) this.abspielen(d.ton, d.rate || 24000);
-    if (d.unterbrochen) this.leise();
-    if (d.fertig) { this.letzteAntwort = Date.now(); this.rayanText = ''; this.duText = ''; this.gesperrt = false; this.ev.zustand?.('hoert'); }
+    if (d.unterbrochen) { this.leise(); this.rundeNeu(); }
+    if (d.du) { this.duText = (this.duText || '') + d.du; this.ev.du?.(this.duText); if (istGesperrt(this.duText)) { this.sperren('kind'); this.warte = []; } else if (!this.gesperrt) this.duFreigeben(); }
+    if (d.filter) { this.sperren(d.filter); this.warte = []; }
+    if (d.rayan && !this.gesperrt) { this.rayanText += d.rayan; if (istGesperrt(this.rayanText)) { this.sperren('ki'); this.warte = []; } else if (this.duOk) this.ev.rayan?.(this.rayanText); }
+    if (d.ton && !this.gesperrt) { if (this.duOk) this.abspielen(d.ton, d.rate || 24000); else this.zurueckhalten(d.ton, d.rate || 24000); }
+    if (d.fertig) { if (!this.duOk && !this.gesperrt && ((this.warte || []).length || this.rayanText)) this.sperren('unklar');
+      this.letzteAntwort = Date.now(); this.rayanText = ''; this.duText = ''; this.gesperrt = false; this.rundeNeu(); this.ev.zustand?.('hoert'); }
     if (d.ende) this.stop(d.ende);
   }
+  rundeNeu() { this.duOk = false; this.warte = []; clearTimeout(this.duUhr); this.duUhr = null; }
+  zurueckhalten(ton, rate) { (this.warte ||= []).push([ton, rate]); this.zurueckGehalten = (this.zurueckGehalten || 0) + 1;
+    if (!this.duUhr) this.duUhr = setTimeout(() => { this.duUhr = null; if (!this.duOk && !this.gesperrt) { this.sperren('unklar'); this.warte = []; } }, this.cfg.mitschriftWarteMs || 4000); }
+  duFreigeben() { if (this.duOk) return; this.duOk = true; clearTimeout(this.duUhr); this.duUhr = null; const w = this.warte || []; this.warte = []; for (const [t, r] of w) this.abspielen(t, r); if (this.rayanText) this.ev.rayan?.(this.rayanText); }
   sperren(art) { if (this.gesperrt) return; this.gesperrt = true; this.leise(); this.ev.filter?.(art); }
   abspielen(daten, rate) {
     if (!this.ctx) return; const bin = atob(daten), n = bin.length >> 1, buf = this.ctx.createBuffer(1, n, rate), k = buf.getChannelData(0);

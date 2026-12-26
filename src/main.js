@@ -36,6 +36,7 @@ import { ba9Einbauen } from './ba9.js'; import { ba9bEinbauen } from './ba9b.js'
 import { lernwelt8Einbauen } from './lernwelt8.js'; // Papa 24.12.: Lernen im Zentrum
 import { ba10Einbauen } from './ba10.js';
 import { ba10bEinbauen } from './ba10b.js';
+import { ba12Einbauen } from './ba12.js'; import { ba12bEinbauen } from './ba12b.js'; import { ba12cEinbauen } from './ba12c.js'; // Bauauftrag 12
 import { t10 } from './texte10.js';
 import { versionWeb, neuer, WEB, VERSION, buildLaeuft, buildServer, versionText, hartNeuLaden } from './version.js';
 import { kamera8Einbauen } from './kamera8.js'; // Fehler 24.12.: Kamera im Haus // Bauauftrag 8: Wunsch-Helfer // Bauauftrag 8: Spiele-Macher-Computer // Bauauftrag 8: Kleider-Atelier // Bauauftrag 8: Kaufhaus, Riesenhaus, Streiche mit Blöcken // Bauauftrag 8: Mal-Wettbewerb + Galerie // Bauauftrag 8: Telefon mit Kontakten, freihändig // Bauauftrag 8: im All schweben, Mond mit Boden
@@ -229,7 +230,7 @@ class Spiel {
     this.uhr = new THREE.Clock(); this.renderer.setAnimationLoop(() => this.frame());
     const g = this.stand.gefaengnis; if (g) { if (g.geflohen) this.fluchtGeschafft(); else this.insGefaengnis(g.grund, Math.max(1000, g.bis - Date.now())); }
     if (this.stand.job?.art === 'pizza') { this.pizzaMarker(); setTimeout(() => this.wo === 'welt' && this.navigiere(this.pizzaOrt()), 1200); }
-    setTimeout(() => { sprich('hallo'); sprechblase(CFG.rayan.saetze.hallo[getLang()]); }, 600);
+    setTimeout(() => { if (this.ba12Begruessung?.()) return; sprich('hallo'); sprechblase(CFG.rayan.saetze.hallo[getLang()]); }, 600); // Bauauftrag 12: beim ersten Start «Ich bin immer da»
   }
   // ---------- Himmel, Tag und Nacht ----------
   himmelBauen() {
@@ -699,7 +700,7 @@ class Spiel {
     };
     const mic = knopf('🎤 ' + t('rayan_sprich'), async () => {
       if (laeuft) return; mic.classList.add('hoert'); antwort().textContent = '👂 ' + t('rayan_hoert');
-      const text = await hoere(s => { inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + s; }); mic.classList.remove('hoert');
+      const text = await hoere(s => { inhalt.querySelector('#rayan-du').textContent = '🗣️ ' + s; }, undefined, 1, { frage: true, knopf: mic }); mic.classList.remove('hoert');
       if (!text) { antwort().textContent = t('nicht_verstanden'); sprich(null, t('nicht_verstanden')); return; } frage(text);
     }, 'gruen gross-mic');
     const feld = el('input', { type: 'text', class: 'rayan-feld', placeholder: t('rayan_schreib'), enterkeyhint: 'send', dir: 'auto' });
@@ -726,7 +727,7 @@ class Spiel {
         zustand: z => { const a = antwort(); if (a && z === 'hoert' && /^🔌/.test(a.textContent)) a.textContent = '👂 ' + t('live_hoert'); },
         du: x => { const d = du(); if (d) d.textContent = '🗣️ ' + x; },
         rayan: x => { const a = antwort(); if (a) a.textContent = x; },
-        filter: () => { const m = t('ki_filter'); const a = antwort(); if (a) a.textContent = m; this.liveFilterZahl = (this.liveFilterZahl || 0) + 1; },
+        filter: (art) => { const m = art === 'unklar' ? ({ de: 'Ich habe dich nicht gut verstanden. Sag es bitte nochmal!', en: 'I did not understand you well. Please say it again!', ar: 'لم أفهمك جيداً. قلها مرة أخرى من فضلك!' }[getLang()]) : t('ki_filter'); if (art === 'unklar') sprich(null, m); const a = antwort(); if (a) a.textContent = m; this.liveFilterZahl = (this.liveFilterZahl || 0) + 1; },
         ende: (g) => { this.live = null; b.classList.remove('hoert'); b.textContent = '🎙️ ' + t('live_reden'); const m = { stille: t10('live_stille'), limit: t10('live_limit') }[g]; if (m) { const a = antwort(); if (a) a.textContent = m; } }
       });
       try { await L.start(getLang()); }
@@ -1135,4 +1136,4 @@ class Spiel {
   }
 }
 
-regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E); wache8Einbauen(Spiel); telefon8Einbauen(Spiel, CFG, E); malen8Einbauen(Spiel, CFG); haus8Einbauen(Spiel, CFG); atelier8Einbauen(Spiel, CFG); spiele8Einbauen(Spiel, CFG); wunsch8Einbauen(Spiel, CFG); kamera8Einbauen(Spiel); lernwelt8Einbauen(Spiel, CFG); ba9Einbauen(Spiel, CFG); ba9bEinbauen(Spiel, CFG); ba10Einbauen(Spiel, CFG); ba10bEinbauen(Spiel, CFG);
+regelnEinbauen(Spiel, CFG); pizzaEinbauen(Spiel, CFG); rayanEinbauen(Spiel, CFG, E); tuerEinbauen(Spiel, CFG); wuensche7Einbauen(Spiel, CFG, E); bauauftrag8Einbauen(Spiel, CFG, E); ba8bEinbauen(Spiel, CFG, E); wache8Einbauen(Spiel); telefon8Einbauen(Spiel, CFG, E); malen8Einbauen(Spiel, CFG); haus8Einbauen(Spiel, CFG); atelier8Einbauen(Spiel, CFG); spiele8Einbauen(Spiel, CFG); wunsch8Einbauen(Spiel, CFG); kamera8Einbauen(Spiel); lernwelt8Einbauen(Spiel, CFG); ba9Einbauen(Spiel, CFG); ba9bEinbauen(Spiel, CFG); ba10Einbauen(Spiel, CFG); ba10bEinbauen(Spiel, CFG); ba12Einbauen(Spiel, CFG); ba12bEinbauen(Spiel, CFG); ba12cEinbauen(Spiel, CFG);
