@@ -134,6 +134,12 @@ Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9
 - **8 Chat**: Handy-App «💬 Chat». Nur bekannte Kinder: Name + Alter eingeben, Ryans Eltern bestätigen (Elternfrage + grüner Knopf), auf dem anderen Gerät erscheint «Ryan möchte mit dir chatten», dortige Eltern bestätigen. Filter blockiert gemeine/gefährliche Nachrichten und persönliche Daten, Nachrichten von Nicht-Freunden werden ignoriert. Ryan und Adam sind von Anfang an verbunden.
 - **9** Polizei klopft freundlich (😊, «Hallo! Kurze Frage …», warme Stimme). **10 Berufe** (Handy-App «💼 Berufe»): YouTuber (8 s Video im Spiel aufnehmen, im Spiel-Kino zeigen, Zuschauer = Spielgeld; keine echte Plattform), Koch, Tierpfleger, Taxifahrer, Architekt. **11 Haus**: war schon da (Bauauftrag 8: gross, Lift, Zimmer mit Türen und Licht; BA9: Möbel verteilt) – Hinweis beim ersten Betreten.
 
+## Version 12.1 (28.12.2026) – Kamera drinnen + «braune Box»
+- **Ursache Kamera:** Hausräume liegen in der 3D-Szene verschoben; die Kamera wurde in Raum-Koordinaten gerechnet, aber ohne diese Verschiebung gesetzt → in Häusern stand sie meterweit daneben (hinter/in Wänden). Zusätzlich rückte sie bei Platzmangel bis in die Figur hinein.
+- **Neu (`src/ba12k.js`):** Kamera 1,7–2,8 m hinter/über der Figur (Hochformat 2,85 m), bei Platzmangel seitlich über die Schulter oder höher, nie in/hinter einer Wand; alles zwischen Kamera und Figur (Wände, Möbel, Leute, Fels) wird durchsichtig.
+- **Braune Box:** Höhle und Flughafen brauchen jetzt einen ganz freien Platz (weit weg von Figur, Türen, Läden); steckt die Figur trotzdem fest, wird sie automatisch befreit.
+- **Abnahme-Test `tests/v121.cjs`:** jedes Gebäude (alle Hausstufen inkl. Palast, Adams Haus, alle Läden, Bank, Polizei, Gefängnis) + Höhle; Raster über den ganzen Raum, Ecken, Eingang, Laufen/Drehen, 8 Richtungen; prüft Abstand, Sichtlinie, ganze Figur im Bild (unter der Knopfleiste), Kamera nie in der Wand, Figurgrösse ≥ draussen; Screenshots Raummitte/Wand/Ecke. Grün auf iPad, iPhone, Android.
+
 ## Bauauftrag 12 (26.12.2026) – Version 12.0 (Wünsche Ryan & Adam)
 `src/ki.js` (Mikrofon), `src/live.js` + `tools/rayan-vermittler/worker.js` (Filter), `src/ba12.js` (Höhle, Begrüssung), `src/ba12b.js` (Flughafen, Länder, Boss), `src/ba12c.js` (Kräfte), Test `tests/bauauftrag12.cjs`.
 - **A Mikrofon**: einmal antippen (kein Halten) → Rayan fragt «Was möchtest du?» → zuhören bis zur Sprechpause (oder nochmals antippen). Kindgerechte Meldung bei fehlender Erlaubnis, ohne Internet, ohne Mikrofon, auf Geräten ohne Spracherkennung.

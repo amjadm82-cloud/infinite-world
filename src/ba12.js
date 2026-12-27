@@ -27,6 +27,27 @@ export const t12 = (k, v = {}) => String((T12[getLang()] || T12.de)[k] ?? T12.de
 // Stärke durch Diamanten: +6 % je Diamant, höchstens +80 %
 export const staerkeFaktor = (dia) => 1 + Math.min(0.8, (dia || 0) * 0.06);
 
+
+// 12.1 (Ryan steckte in einer «braunen Box»): Grosse Bauten brauchen einen GANZ freien Platz – der ganze Kreis frei,
+// weit weg von der Figur, von Türen/Läden und voneinander. Früher reichte 1,5 m Platz → der Fels-Hügel konnte auf der Figur landen.
+export function grosserPlatz(g, x0, z0, r, meiden = []) {
+  const frei = (x, z) => g.stadt.frei(x, z);
+  const ok = (x, z) => { if (!frei(x, z)) return false;
+    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; if (!frei(x + Math.cos(a) * r, z + Math.sin(a) * r) || !frei(x + Math.cos(a) * r * 0.55, z + Math.sin(a) * r * 0.55)) return false; }
+    if (Math.hypot(x - g.p.x, z - g.p.z) < r + 14) return false;
+    for (const o of g.orte || []) if (Math.hypot(x - o.x, z - o.z) < r + 8) return false;
+    for (const m of meiden) if (m && Math.hypot(x - m.x, z - m.z) < r + (m.r || 0) + 8) return false;
+    return true; };
+  for (let rr = 0; rr < 260; rr += 4) for (let a = 0; a < 6.283; a += Math.max(0.12, 4 / Math.max(rr, 4))) { const x = x0 + Math.cos(a) * rr, z = z0 + Math.sin(a) * rr; if (ok(x, z)) return { x, z }; }
+  return null;
+}
+// Steht die Figur irgendwo eingeschlossen (in Fels, Haus, Neubau)? → an den nächsten freien Platz
+export function befreien(g) {
+  if (g.wo !== 'welt' || g.imAuto || !g.stadt) return false; const { x, z } = g.p;
+  const eng = !g.stadt.frei(x, z) || [0, 1, 2, 3].every(k => !g.stadt.frei(x + Math.cos(k * 1.571) * 1.2, z + Math.sin(k * 1.571) * 1.2));
+  if (!eng) return false; const f = g.freierPlatz(x, z); if (!f) return false; g.p.x = f.x; g.p.z = f.z; g.fig?.group.position.set(f.x, g.p.y || 0, f.z); g.ba12Befreit = (g.ba12Befreit || 0) + 1; return true;
+}
+
 export function ba12Einbauen(Spiel, CFG) {
   const P = Spiel.prototype;
   let B0 = null; // Grundwerte (erst nach dem Laden der Konfiguration bekannt), damit die Stärke nie doppelt zählt
@@ -61,8 +82,8 @@ export function ba12Einbauen(Spiel, CFG) {
   function felsBrocken(r, detail = 1) { const g = new THREE.IcosahedronGeometry(r, detail); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.78 + Math.random() * 0.4; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } g.computeVertexNormals(); return new THREE.Mesh(g, felsMat()); }
   P.ba12HoehleBauen = function () {
     if (this.ba12Hoehle || !this.stadt?.d || !this.freierPlatz) return; const P0 = this.stadt.d.platz || { x: 0, z: 0 };
-    const f = this.freierPlatz(P0.x - 45, P0.z + 35); if (!f) return;
-    const gr = new THREE.Group(), R = 7;
+    const R = 7; const f = grosserPlatz(this, P0.x - 45, P0.z + 35, R + 3, [this.ba12Flughafen && { x: this.ba12Flughafen.x, z: this.ba12Flughafen.z, r: 22 }]); if (!f) return;
+    const gr = new THREE.Group();
     const berg = felsBrocken(R, 2); berg.scale.set(1, 0.75, 1); berg.position.y = R * 0.35; berg.castShadow = berg.receiveShadow = true; gr.add(berg);
     for (let i = 0; i < 7; i++) { const b = felsBrocken(1.2 + Math.random() * 1.6); const a = i / 7 * 6.28; b.position.set(Math.cos(a) * (R + 0.6), 0.6, Math.sin(a) * (R + 0.6)); b.castShadow = true; gr.add(b); }
     // dunkler Eingang mit Holzbalken und warmem Licht
@@ -96,9 +117,10 @@ export function ba12Einbauen(Spiel, CFG) {
     const bg = new THREE.PlaneGeometry(W + 4, D + 4, 40, 50); const bp = bg.attributes.position; for (let i = 0; i < bp.count; i++) bp.setZ(i, Math.random() * 0.12); bg.computeVertexNormals();
     const boden = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: '#5b4f44', roughness: 1, flatShading: true })); boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; sc.add(boden);
     // Wände und Decke aus vielen Felsbrocken
-    const wand = (x, z, r) => { const b = felsBrocken(r); b.position.set(x, r * 0.6, z); b.scale.y = 1.6; sc.add(b); };
-    for (let z = -D / 2; z <= D / 2; z += 2.6) { wand(-W / 2 - 1, z, 2.4 + Math.random()); wand(W / 2 + 1, z, 2.4 + Math.random()); }
-    for (let x = -W / 2; x <= W / 2; x += 2.6) { wand(x, -D / 2 - 1, 2.4 + Math.random()); if (Math.abs(x) > 3) wand(x, D / 2 + 1, 2.4 + Math.random()); }
+    // Felswände knapp ausserhalb der Raumgrenze (die Grenze selbst ist die «Wand» für die Kamera) – 12.1
+    const wand = (x, z, r) => { const b = felsBrocken(r); b.position.set(x, r * 0.6, z); b.scale.y = 1.6; b.userData.kamOffen = true; sc.add(b); };
+    for (let z = -D / 2; z <= D / 2; z += 2.6) { wand(-W / 2 - 2.3, z, 2.4 + Math.random()); wand(W / 2 + 2.3, z, 2.4 + Math.random()); }
+    for (let x = -W / 2; x <= W / 2; x += 2.6) { wand(x, -D / 2 - 2.3, 2.4 + Math.random()); if (Math.abs(x) > 3) wand(x, D / 2 + 2.3, 2.4 + Math.random()); }
     const decke = new THREE.Mesh(new THREE.PlaneGeometry(W + 6, D + 6, 30, 30), new THREE.MeshStandardMaterial({ color: '#3d342c', roughness: 1, flatShading: true, side: THREE.DoubleSide }));
     const dp = decke.geometry.attributes.position; for (let i = 0; i < dp.count; i++) dp.setZ(i, -Math.random() * 1.6); decke.geometry.computeVertexNormals(); decke.rotation.x = Math.PI / 2; decke.position.y = 8.5; sc.add(decke);
     // Tropfsteine (von oben und unten) und Felsen im Raum (man läuft drum herum)
@@ -187,7 +209,7 @@ export function ba12Einbauen(Spiel, CFG) {
     return altA.apply(this, arguments);
   };
   const altWA = P.w7WeltAktion; P.w7WeltAktion = function (pos) { const H = this.ba12Hoehle; if (H && Math.hypot(H.tuer.x - pos.x, H.tuer.z - pos.z) < 3.5) return { text: '💎 ' + t12('rein'), f: () => this.ba12HoehleRein() }; return altWA?.call(this, pos); };
-  const altStart = P.w7Start; P.w7Start = function (...a) { const r = altStart?.apply(this, a); try { this.ba12HoehleBauen(); this.ba12Staerke();
+  const altStart = P.w7Start; P.w7Start = function (...a) { const r = altStart?.apply(this, a); try { this.ba12HoehleBauen(); this.ba12Staerke(); befreien(this);
     if (!this.ba12TippAn && this.renderer) { this.ba12TippAn = true; this.renderer.domElement.addEventListener('pointerup', e => { if (this.ba12TippAufSchatz(e)) e.stopPropagation(); }); } } catch (e) { console.warn('ba12', e); } return r; };
   const altI = P.w7Innen; P.w7Innen = function (dt) { altI?.call(this, dt); this.ba12HoehleUpdate(dt); };
   // Reise-Liste (Teleport) kennt die Höhle

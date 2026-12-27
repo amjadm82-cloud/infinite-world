@@ -9,6 +9,7 @@ import { $, el, panel, schliessePanel, toast, sprechblase, knopf } from './ui.js
 import { SFX, sprich } from './sound.js';
 import { figur, mat } from './models.js';
 import { schildTextur } from './textures.js';
+import { grosserPlatz, befreien } from './ba12.js';
 
 const T = {
   de: { flughafen: 'Flughafen', rein: 'Zum Flughafen', titel: '✈️ Flughafen – wohin möchtest du fliegen?', normal: 'Normaler Flug', vip: 'VIP-Flug', dauer: 'dauert {x}', vip_dauer: '1 Minute',
@@ -61,7 +62,7 @@ export function ba12bEinbauen(Spiel, CFG) {
   // ================= Flughafen in der Stadt =================
   P.ba12FlughafenBauen = function () {
     if (this.ba12Flughafen || !this.stadt?.d || !this.freierPlatz) return; const P0 = this.stadt.d.platz || { x: 0, z: 0 };
-    const f = this.freierPlatz(P0.x + 40, P0.z - 50); if (!f) return;
+    const f = grosserPlatz(this, P0.x + 40, P0.z - 50, 26, [this.ba12Hoehle && { x: this.ba12Hoehle.x, z: this.ba12Hoehle.z, r: 10 }]); if (!f) return;
     const gr = new THREE.Group(), B = 20, Tf = 12, H = 7;
     const glas = new THREE.MeshStandardMaterial({ color: '#9fd3ff', roughness: 0.1, metalness: 0.5, transparent: true, opacity: 0.85 }), weiss = mat('#f2f4f7', { r: 0.5 });
     const k = new THREE.Mesh(new THREE.BoxGeometry(B, H, Tf), glas); k.position.y = H / 2; k.castShadow = true; gr.add(k);
@@ -193,7 +194,7 @@ export function ba12bEinbauen(Spiel, CFG) {
   const altA = P.welt8Aktion;
   P.welt8Aktion = function (pkt) { if (pkt?.welt8 === 'boss12') return { text: '👑 ' + tx('boss'), f: () => this.ba12BossPanel() }; return altA.apply(this, arguments); };
   const altWA = P.w7WeltAktion; P.w7WeltAktion = function (pos) { const F = this.ba12Flughafen; if (F && Math.hypot(F.tuer.x - pos.x, F.tuer.z - pos.z) < 4) return { text: '✈️ ' + tx('rein'), f: () => this.ba12FlugPanel() }; return altWA?.call(this, pos); };
-  const altStart = P.w7Start; P.w7Start = function (...a) { const r = altStart?.apply(this, a); try { this.ba12FlughafenBauen(); this.ba12FlugHud(); const f = st(this).flug; if (f?.vip && f.ankunft > Date.now()) this.ba12VipFlug(LAENDER.find(l => l.id === f.ziel)); } catch (e) { console.warn('ba12b', e); } return r; };
+  const altStart = P.w7Start; P.w7Start = function (...a) { const r = altStart?.apply(this, a); try { this.ba12FlughafenBauen(); befreien(this); this.ba12FlugHud(); const f = st(this).flug; if (f?.vip && f.ankunft > Date.now()) this.ba12VipFlug(LAENDER.find(l => l.id === f.ziel)); } catch (e) { console.warn('ba12b', e); } return r; };
   const altW = P.w7Welt; P.w7Welt = function (dt) { altW?.call(this, dt); this.ba12HudT = (this.ba12HudT || 0) + dt; if (this.ba12HudT > 1) { this.ba12HudT = 0; this.ba12FlugHud(); } };
   const altI = P.w7Innen; P.w7Innen = function (dt) { altI?.call(this, dt); const W8 = this.innen?.welt8; if (W8?.art !== 'land12') return; const fa = W8.fahne?.userData.tuch; if (fa) fa.rotation.y = Math.sin(Date.now() / 400) * 0.15;
     const B = W8.boss; if (B && !B.gesagt && Math.hypot(B.x - this.p.x, B.z - this.p.z) < 9) { B.gesagt = true; sprechblase('🔥 ' + tx('warm'), 3000); } };

@@ -16,7 +16,7 @@ export function kamera8Einbauen(Spiel) {
     const liste = [], fig = this.fig.group;
     i.scene.updateMatrixWorld(true);
     i.scene.traverse(o => {
-      if (!o.isMesh || !o.visible || o.isSprite) return; for (let q = o; q; q = q.parent) if (q === fig || q.userData?.figur) return;
+      if (!o.isMesh || !o.visible || o.isSprite || o.userData?.kamOffen) return; for (let q = o; q; q = q.parent) if (q === fig || q.userData?.figur) return;
       _box.setFromObject(o); const sx = _box.max.x - _box.min.x, sy = _box.max.y - _box.min.y, sz = _box.max.z - _box.min.z;
       if (sy < 1.6 || Math.max(sx, sz) < 1.0 || _box.min.y > 1.0) return;
       if (sx > i.W * 0.9 && sz > i.D * 0.9) return;            // Raumhülle selbst

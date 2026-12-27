@@ -26,7 +26,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   await p.goto('https://iw.test/?p=adam'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });
   const G = (f, a) => p.evaluate(f, a);
   const bis = async (f, ms = 15000, a) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(f, a)) return true; await warte(300); } return false; };
-  ok('Version 12.0', await bis(() => /Version 12\.0/.test(document.getElementById('version-text')?.textContent || ''), 8000));
+  ok('Version 12.x', await bis(() => /Version 12\.\d/.test(document.getElementById('version-text')?.textContent || ''), 8000));
   await p.tap('#start-knopf'); await warte(3500); await G(() => { if (document.getElementById('panel')?.hidden === false) document.getElementById('panel-zu')?.click(); });
   await bis(() => !!window.__iw?.ba12Hoehle, 25000);
   ok('E) Erster Start: «Hallo, ich bin Rayan, dein Helfer. Ich bin immer da, wenn du etwas brauchst.»', await bis(() => /Ich bin immer da, wenn du etwas brauchst/.test(document.getElementById('sprechtext')?.textContent || '') || window.__gesagt.some(x => /immer da/.test(x)), 6000));
