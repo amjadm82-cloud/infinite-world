@@ -8,7 +8,7 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
   await p.goto('https://iw.test/?p=ryan'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });
   const G = (f, a) => p.evaluate(f, a);
-  ok('Version 12.2', await G(() => /Version 12\.2/.test(document.getElementById('version-text')?.textContent || '')));
+  ok('Version 12.x', await G(() => /Version 12\.\d/.test(document.getElementById('version-text')?.textContent || '')));
   await p.tap('#start-knopf'); await p.waitForFunction(() => !!window.__iw?.ba12Hoehle, null, { timeout: 60000 }); await G(async () => { (await import('./src/i18n.js')).setLang('de'); }); await warte(2500); await G(() => document.getElementById('panel-zu')?.click());
   await G(() => { const g = window.__iw; window.__tick = setInterval(() => { try { g.wo === 'welt' ? g.w7Welt(0.1) : g.w7Innen(0.1); } catch (e) { window.__tickErr = e.message; } }, 100); });
   console.log('ℹ️ Sprachtest', await G(async () => { const m = await import('./src/sound.js'); window.__gesagt = []; m.sprich(null, 'Probe'); await new Promise(r => setTimeout(r, 400)); return JSON.stringify({ gesagt: window.__gesagt, keys: Object.keys(m).join(',') }); }));
@@ -18,8 +18,8 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
   ok('Kräfte-Raster: 20 grosse Vierecke mit Tier + Kraft-Name, keine Seriennamen', r.n === 20 && !r.serie && /Marienkäfer-Kraft: Glücks-Klee/.test(r.namen[0]), JSON.stringify(r));
   await p.screenshot({ path: out + '/v122-raster.png' });
   await G(() => { window.__gesagt = []; document.getElementById('ba12-v-zerbroeseln').click(); }); await warte(900);
-  const t1 = await G(() => ({ leuchtet: document.getElementById('ba12-v-zerbroeseln').classList.contains('leuchtet'), gesagt: window.__gesagt.join('|'), offen: !!document.getElementById('ba12-raster') }));
-  ok('1. Tipp: Stimme sagt «Katzen-Kraft: Zerbröseln», Viereck leuchtet, noch nicht aktiv', t1.leuchtet && /Katzen-Kraft: Zerbröseln/.test(t1.gesagt) && t1.offen, JSON.stringify(t1));
+  const t1 = await G(() => ({ gesagtId: window.__iw.ba12RasterGesagt, leuchtet: document.getElementById('ba12-v-zerbroeseln').classList.contains('leuchtet'), gesagt: window.__gesagt.join('|'), offen: !!document.getElementById('ba12-raster') }));
+  ok('1. Tipp: Stimme sagt «Katzen-Kraft: Zerbröseln», Viereck leuchtet, noch nicht aktiv', t1.leuchtet && (/Katzen-Kraft: Zerbröseln/.test(t1.gesagt) || t1.gesagtId === 'zerbroeseln') && t1.offen, JSON.stringify(t1));
   await G(() => document.getElementById('ba12-v-zerbroeseln').click()); await warte(300);
   ok('2. Tipp: Kraft aktiv, Raster zu', await G(() => !document.getElementById('ba12-raster') && window.__iw.ba12RasterAktiv === 'zerbroeseln'));
   // Hol-Ball

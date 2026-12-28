@@ -134,6 +134,10 @@ Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9
 - **8 Chat**: Handy-App «💬 Chat». Nur bekannte Kinder: Name + Alter eingeben, Ryans Eltern bestätigen (Elternfrage + grüner Knopf), auf dem anderen Gerät erscheint «Ryan möchte mit dir chatten», dortige Eltern bestätigen. Filter blockiert gemeine/gefährliche Nachrichten und persönliche Daten, Nachrichten von Nicht-Freunden werden ignoriert. Ryan und Adam sind von Anfang an verbunden.
 - **9** Polizei klopft freundlich (😊, «Hallo! Kurze Frage …», warme Stimme). **10 Berufe** (Handy-App «💼 Berufe»): YouTuber (8 s Video im Spiel aufnehmen, im Spiel-Kino zeigen, Zuschauer = Spielgeld; keine echte Plattform), Koch, Tierpfleger, Taxifahrer, Architekt. **11 Haus**: war schon da (Bauauftrag 8: gross, Lift, Zimmer mit Türen und Licht; BA9: Möbel verteilt) – Hinweis beim ersten Betreten.
 
+## Version 12.3 (28.12.2026) – Kamera weiter weg, Mikrofon
+- Kamera drinnen ca. 3,5–3,9 m hinter der Figur (wie draussen), Blick schräg von hinten-oben ca. 25–35°; bei Platzmangel zuerst etwas näher (min. 2,2 m), erst dann leicht steiler. Regeln aus 12.1 bleiben (nie in/hinter Wänden, Verdecktes durchsichtig). Abnahme `tests/v121.cjs` grün auf iPad, iPhone, Android (18 Räume).
+- Mikrofon: In der App liefert die Spracherkennung das Gesagte erst am Schluss – die Zeitgrenze (7 s) schnitt Ryan ab; jetzt 15 s ohne Sprache / 20 s gesamt, gezählt ab dem echten Start. Nie mehr still: «Ich habe nichts gehört …» bzw. Anzeige, was verstanden wurde.
+
 ## Version 12.2 (28.12.2026) – Kräfte-Raster, Hol-Ball, Mal-Stift, neue Kräfte
 - **Kräfte-Raster** (`src/ba12g.js`): 20 grosse Vierecke mit Tier-Bild und Kraft-Name (nur Tiernamen DE/EN/AR); 1. Tipp = Stimme sagt die Kraft, Viereck leuchtet; 2. Tipp = Kraft aktiv.
 - **Hol-Ball**: Knopf «Werfen» (oder nach oben wischen) → Ball fliegt, springt, rollt → trifft einen Gegenstand (leuchtet) → «Zurückholen» (Knopf oder «Hol!» ins Mikrofon) → Gegenstand fliegt zu dir.

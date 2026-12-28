@@ -114,11 +114,14 @@ const MELDUNG = {
   internet: { de: 'Ich kann gerade nicht zuhören, weil das Internet fehlt. Du kannst auch tippen.', en: 'I cannot listen right now because there is no internet. You can also type.', ar: 'لا أستطيع الاستماع الآن لأنه لا يوجد إنترنت. يمكنك الكتابة أيضاً.' },
   kein_mikro: { de: 'Ich finde kein Mikrofon. Ist es vielleicht ausgeschaltet?', en: 'I cannot find a microphone. Is it switched off?', ar: 'لا أجد ميكروفوناً. هل هو مطفأ؟' },
   kein_hoeren: { de: 'Dieses Gerät kann leider nicht zuhören. Du kannst den Wunsch tippen.', en: 'Sorry, this device cannot listen. You can type your wish.', ar: 'للأسف هذا الجهاز لا يستطيع الاستماع. يمكنك كتابة أمنيتك.' },
+  nichts: { de: 'Ich habe nichts gehört. Tippe nochmal auf das Mikrofon und sprich laut.', en: 'I did not hear anything. Tap the microphone again and speak loudly.', ar: 'لم أسمع شيئاً. اضغط على الميكروفون مرة أخرى وتكلم بصوت عالٍ.' },
   besetzt: { de: 'Das Mikrofon ist gerade besetzt. Tippe gleich nochmal.', en: 'The microphone is busy right now. Tap again in a moment.', ar: 'الميكروفون مشغول الآن. اضغط مرة أخرى بعد قليل.' }
 };
 export const mikroMeldung = (art) => (MELDUNG[art] || MELDUNG.besetzt)[getLang()] || MELDUNG[art]?.de || '';
 const FEHLER_ART = { 'not-allowed': 'erlaubnis', 'service-not-allowed': 'erlaubnis', network: 'internet', 'audio-capture': 'kein_mikro' };
-export const MIKRO_TIPP = { pauseMs: 1600, maxMs: 9000, ohneSpracheMs: 7000 };
+const NATIV = typeof window !== 'undefined' && !!window.Capacitor?.isNativePlatform?.();
+// 12.2: In der App liefert die Spracherkennung des Geräts das Gesagte erst am Schluss → längere Grenzen (vorher nach 7 s abgeschnitten)
+export const MIKRO_TIPP = { pauseMs: 1600, maxMs: NATIV ? 20000 : 12000, ohneSpracheMs: NATIV ? 15000 : 8000 };
 // Zweites Antippen desselben Knopfs beendet das Zuhören (kein neues Zuhören, kein «ding ding»)
 let AKTIV = null, letzterKnopf = null;
 if (typeof window !== 'undefined') {
@@ -147,6 +150,8 @@ export function hoere(onZwischen, sprachCode, alternativen = 1, opts = {}) {
       // Lautstärke-Schwelle: nur leise Hintergrund-Stimmen (weit weg) → nichts gehört
       if (pg !== null && pg < HOER.schwelle && fertig) { HOER.leise = true; fertig = ''; }
       if (HOER.fehler && FEHLER_ART[HOER.fehler] && !fertig) { const art = FEHLER_ART[HOER.fehler]; HOER.melde?.(mikroMeldung(art), art); }
+      else if (!fertig && opts.frage && !HOER.leise) HOER.melde?.(mikroMeldung('nichts'), 'nichts');   // nie still: «nichts gehört»
+      else if (fertig && opts.frage) HOER.gehoert?.(fertig.split('|')[0]);                            // zeigen, was verstanden wurde
       res(fertig.trim()); };
     r.onerror = (e) => { HOER.fehler = e?.error || 'fehler'; schluss(); }; r.onend = schluss; r.onstart = () => { gestartet = true; HOER.zuhoeren = true; };
     const warten = mikroNehmen() ? 250 : 0;
@@ -157,8 +162,8 @@ export function hoere(onZwischen, sprachCode, alternativen = 1, opts = {}) {
       if (ende) return;
       if (opts.pegel !== false) pegelStop = await pegelStart();
       try { r.start(); gestartet = gestartet || !r.onstart; } catch { HOER.fehler = 'besetzt'; HOER.melde?.(mikroMeldung('besetzt'), 'besetzt'); schluss(); return; }
-      stumm = setTimeout(stoppen, MIKRO_TIPP.ohneSpracheMs);              // gar nichts gesagt → aufhören
-      maxUhr = setTimeout(stoppen, opts.halten ? 12000 : MIKRO_TIPP.maxMs); // Sicherheitsgrenze
+      const uhren = () => { clearTimeout(stumm); clearTimeout(maxUhr); stumm = setTimeout(stoppen, MIKRO_TIPP.ohneSpracheMs); maxUhr = setTimeout(stoppen, opts.halten ? 20000 : MIKRO_TIPP.maxMs); };
+      uhren(); const altStart = r.onstart; r.onstart = () => { altStart?.(); uhren(); };   // Grenzen zählen ab dem echten Start (Erlaubnis-Abfrage zählt nicht)
     }, warten);
   });
 }

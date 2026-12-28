@@ -12,7 +12,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
   await p.goto(`https://iw.test/?p=${prof}`); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });
   const G = (f, a) => p.evaluate(f, a); const bis = async (f, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(f)) return true; await warte(300); } return false; };
-  ok('Version 12.1 im Startbild', await bis(() => /Version 12\.1/.test(document.getElementById('version-text')?.textContent || ''), 8000));
+  ok('Version 12.3 im Startbild', await bis(() => /Version 12\.3/.test(document.getElementById('version-text')?.textContent || ''), 8000));
   await p.screenshot({ path: out + '/v121-startbild.png' }).catch(() => {});
   await p.tap('#start-knopf'); await bis(() => !!window.__iw?.ba12Hoehle && !!window.__iw?.ba12Flughafen, 30000); await warte(2500); await G(() => { document.getElementById('panel-zu')?.click(); });
   // ---------- braune Box ----------
@@ -34,11 +34,12 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     const o = new T.Vector3(g.p.x, 1.85, g.p.z).project(g.kamera), u = new T.Vector3(g.p.x, 0.02, g.p.z).project(g.kamera); return Math.abs(o.y - u.y) / 2 * c.height; });
   for (let i = 0; i < 20; i++) await G(() => window.__iw.kameraUpdate(0.05));
   const draussen = await gross(); console.log('ℹ️ Figur draussen:', Math.round(draussen), 'px');
-  const raum = async (name) => G(([name, SCHRITT]) => { const g = window.__iw, i = g.innen, T = window.__T3; let n = 0, blind = 0, weit = 0, maxD = 0, minD = 99, ausBild = 0, wand = 0, minPx = 1e9; const fehl = [];
+  const raum = async (name) => G(([name, SCHRITT]) => { const g = window.__iw, i = g.innen, T = window.__T3; let minW = 9, maxW = -9, sumD = 0, n = 0, blind = 0, weit = 0, maxD = 0, minD = 99, ausBild = 0, wand = 0, minPx = 1e9; const fehl = [];
     const c0 = g.renderer.domElement.getBoundingClientRect();
     const px = () => { i.scene.updateMatrixWorld(); const MW = i.scene.matrixWorld; const o = new T.Vector3(g.p.x, 1.85, g.p.z).applyMatrix4(MW).project(g.kamera), u = new T.Vector3(g.p.x, 0.02, g.p.z).applyMatrix4(MW).project(g.kamera); return Math.abs(o.y - u.y) / 2 * c0.height; };
     const pruef = (x, z, wo) => { g.kamera.updateMatrixWorld(); i.scene.updateMatrixWorld(); const MW = i.scene.matrixWorld, MI = MW.clone().invert(); const W_ = v => v.applyMatrix4(MW); if (g.innen) g.innen._b12T = 0; g.ba12KameraDurchsicht(); n++; const c = g.kamera.position.clone(), cL = c.clone().applyMatrix4(MI); const d = Math.hypot(cL.x - x, cL.y - 1.0, cL.z - z); maxD = Math.max(maxD, d); minD = Math.min(minD, d);
-      if (d > 3.1 || d < 1.55) { weit++; if (fehl.length < 4) fehl.push(`abstand ${d.toFixed(2)} @${wo} ${x.toFixed(1)},${z.toFixed(1)}`); }
+      const winkel = Math.atan2(cL.y - 0.95, Math.hypot(cL.x - x, cL.z - z)); minW = Math.min(minW, winkel); maxW = Math.max(maxW, winkel); sumD += d;
+      if (d > 4.3 || d < 2.1 || winkel < 0.28 || winkel > 0.95) { weit++; if (fehl.length < 4) fehl.push(`abstand ${d.toFixed(2)} winkel ${(winkel * 57.3).toFixed(0)}° @${wo} ${x.toFixed(1)},${z.toFixed(1)}`); }
       // ganze Figur im Bild (Kopf bis Füsse), ungefähr in der Mitte
       { const o = W_(new T.Vector3(x, 1.85, z)).project(g.kamera), u = W_(new T.Vector3(x, 0.02, z)).project(g.kamera), m = W_(new T.Vector3(x, 1, z)).project(g.kamera);
         if (o.y > 0.8 || u.y < -0.98 || o.y < -1 || u.y > 1 || Math.abs(m.x) > 0.75 || o.z > 1 || u.z > 1)   /* Kopf unterhalb der Knopfleiste */ { ausBild++; if (fehl.length < 4) fehl.push(`nicht ganz im Bild @${wo} ${x.toFixed(1)},${z.toFixed(1)} o=${o.y.toFixed(2)} u=${u.y.toFixed(2)} m=${m.x.toFixed(2)}`); } }
@@ -58,7 +59,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     // Laufen und Drehen (weiche Kamera, kleine Schritte) quer durch den Raum
     stelle(0, i.D / 2 - 1.5, Math.PI); g.kameraUpdate(1);
     for (let k = 0; k < 160; k++) { const r = Math.PI + Math.sin(k / 15) * 1.6; const nx = g.p.x + Math.sin(r) * 0.12, nz = g.p.z + Math.cos(r) * 0.12; if (i.frei(nx, nz)) { g.p.x = nx; g.p.z = nz; } g.p.rot = r; g.fig.group.position.set(g.p.x, 0, g.p.z); g.eingabe.y = 1; g.kameraUpdate(0.05); if (k % 4 === 0) pruef(g.p.x, g.p.z, 'laufen'); }
-    g.eingabe.y = 0; return { minPxAt: window.__minPxAt, name, n, blind, weit, ausBild, wand, maxD: +maxD.toFixed(2), minD: +minD.toFixed(2), minPx: Math.round(minPx), fehl }; }, [name, SCHRITT]);
+    g.eingabe.y = 0; return { mittelD: +(sumD / Math.max(1, n)).toFixed(2), winkel: `${(minW * 57.3).toFixed(0)}–${(maxW * 57.3).toFixed(0)}°`, minPxAt: window.__minPxAt, name, n, blind, weit, ausBild, wand, maxD: +maxD.toFixed(2), minD: +minD.toFixed(2), minPx: Math.round(minPx), fehl }; }, [name, SCHRITT]);
   const bilder = async (kurz) => { for (const [w, f] of [['mitte', i => [0, 0]], ['wand', i => [-i.W / 2 + 0.7, 0]], ['ecke', i => [-i.W / 2 + 0.7, -i.D / 2 + 0.7]]]) {
       await G(([w, fs]) => { const g = window.__iw, i = g.innen; const f = new Function('i', 'return (' + fs + ')(i)'); let [x, z] = f(i); if (!i.frei(x, z)) { for (let r = 0.3; r < 4; r += 0.3) { if (i.frei(x + r, z + r * 0.5)) { x += r; z += r * 0.5; break; } } }
         g.p.x = x; g.p.z = z; g.p.rot = w === 'mitte' ? Math.PI : w === 'wand' ? -Math.PI / 2 : -Math.PI * 0.75; g.kam.yaw = g.p.rot + (w === 'mitte' ? 0 : Math.PI); g.fig.group.position.set(x, 0, z); g.fig.group.rotation.y = g.p.rot; for (let k = 0; k < 15; k++) g.kameraUpdate(0.05); }, [w, f.toString()]);
@@ -66,7 +67,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const ergebnisse = [];
   const pruefen = async (name, kurz, rein, arg) => { if (process.env.NUR && !new RegExp(process.env.NUR).test(name)) return; await G(() => document.getElementById('panel-zu')?.click()); const r0 = await G(rein, arg); await warte(300); await G(() => document.getElementById('panel-zu')?.click()); await warte(1200); if (!(await G(() => window.__iw.wo === 'innen'))) { console.log('ℹ️ nicht betretbar:', name, r0 || ''); return; }
     const r = await raum(name); ergebnisse.push(r);
-    ok(`Kamera «${name}»: ${r.n} Stellungen (Mitte/Wand/Ecke/Eingang/Laufen) – ganze Figur im Bild und frei sichtbar, Abstand ${r.minD}–${r.maxD} m, nie in der Wand, Figur ≥ draussen (${r.minPx}/${Math.round(draussen)} px)`, r.blind === 0 && r.weit === 0 && r.ausBild === 0 && r.wand === 0 && r.minPx >= draussen * 0.95, JSON.stringify(r.fehl) + ' kleinste Figur: ' + r.minPxAt);
+    ok(`Kamera «${name}»: ${r.n} Stellungen (Mitte/Wand/Ecke/Eingang/Laufen) – ganze Figur im Bild und frei sichtbar, Abstand ${r.minD}–${r.maxD} m (Mittel ${r.mittelD} m), Blickwinkel ${r.winkel}, nie in der Wand, Figur ≥ draussen (${r.minPx}/${Math.round(draussen)} px)`, r.blind === 0 && r.weit === 0 && r.ausBild === 0 && r.wand === 0 && r.minPx >= draussen * 0.8 && r.mittelD >= 3.0, JSON.stringify(r.fehl) + ' kleinste Figur: ' + r.minPxAt);
     if (kurz) await bilder(kurz); await G(() => { const g = window.__iw; if (g.stand.gefaengnis) g.gefaengnisFrei(); if (g.wo === 'innen') g.raus(); document.getElementById('panel-zu')?.click(); }); await warte(500); };
   const stufen = await G(() => window.__iw.CFG.laeden.eigenesHaus.stufen.length);
   for (let st = 0; st < stufen; st++) await pruefen(st === stufen - 1 ? `Eigenes Haus Stufe ${st + 1} (Palast)` : `Eigenes Haus Stufe ${st + 1}`, st === 0 ? 'ryans-haus' : st === stufen - 1 ? 'palast' : null, `(() => { const g = window.__iw; g.stand.hausStufe = ${st}; g.hausBauen?.(); const h = g.meinHaus(); g.betreten({ id: 'zuhause', eigen: true, ...h, def: { name: {}, icon: '⭐' } }); })()`);

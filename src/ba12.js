@@ -56,6 +56,7 @@ export function ba12Einbauen(Spiel, CFG) {
   // ================= A) Mikrofon-Hilfen =================
   HOER.frage = async () => { sprechblase('🎤 ' + t12('was'), 2500); await sprichUndWarte('was_moechtest', 2600); };
   HOER.melde = (m) => { toast('🎤 ' + m, 5000); sprechblase('🎤 ' + m, 6000); sprich(null, m); };
+  HOER.gehoert = (text) => { toast('🗣️ «' + text + '»', 3500); };   // 12.3: immer sichtbar, was das Mikrofon verstanden hat
 
   // ================= E) Begrüssung beim allerersten Start =================
   P.ba12Begruessung = function () {

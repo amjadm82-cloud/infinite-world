@@ -61,7 +61,7 @@ export function ba12kEinbauen(Spiel) {
   // statt nach oben auszuweichen. Jetzt: Abstand 1,7–2,6 m, bei Platzmangel höher und steiler von oben; nie hinter oder in einer Wand;
   // Möbel, Leute und Wände zwischen Kamera und Figur werden durchsichtig (siehe oben).
   const altKU = P.kameraUpdate;
-  const DECKE = 4.2, MIN = 1.7, ZIELY = 0.9; let SOLL = 2.6;
+  const DECKE = 4.2, MIN = 2.2, ZIELY = 0.95; let SOLL = 3.7;   // 12.2 (Ryan): weiter weg wie draussen, normaler Blick schräg von hinten-oben
   const _rv = (yaw, pt) => new THREE.Vector3(-Math.sin(yaw) * Math.cos(pt), Math.sin(pt), -Math.cos(yaw) * Math.cos(pt));
   const wDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
   // wie weit kann die Kamera waagrecht zurück (nur Raumwände und wandartige Teile zählen)
@@ -69,8 +69,8 @@ export function ba12kEinbauen(Spiel) {
   P.kameraUpdate = function (dt) {
     if (this.wo !== 'innen' || !this.innen || !this.kamFrei) { const r = altKU.call(this, dt); try { this.ba12KameraDurchsicht(); } catch {} return r; }
     if (this.kamera.near !== 0.05) { this.kamera.near = 0.05; this.kamera.updateProjectionMatrix(); }
-    const hoch = this.kamera.aspect < 1; SOLL = hoch ? 2.85 : 2.6;   // Hochformat (iPhone): etwas weiter und höher, damit der Kopf nicht unter den Knöpfen verschwindet
-    const e = this.eingabe || {}, k = this.kam; k.yaw -= (e.kamDx || 0) * 0.006; k.pitch = THREE.MathUtils.clamp((k.pitch ?? 0.4) + (e.kamDy || 0) * 0.004, hoch ? 0.5 : 0.3, 0.75);
+    const hoch = this.kamera.aspect < 1; SOLL = hoch ? 3.9 : 3.7;   // Hochformat (iPhone): etwas weiter und höher, damit der Kopf nicht unter den Knöpfen verschwindet
+    const e = this.eingabe || {}, k = this.kam; k.yaw -= (e.kamDx || 0) * 0.006; k.pitch = THREE.MathUtils.clamp((k.pitch ?? 0.5) + (e.kamDy || 0) * 0.004, 0.47, 0.66);   // ca. 20–35° – nicht zu flach, nicht zu steil
     if (Math.abs(e.y || 0) > 0.3 && Math.abs(e.x || 0) < 0.5) k.yaw += wDiff(k.yaw, this.p.rot) * Math.min(1, (dt >= 1 ? 1 : dt) * 2.5);   // beim Laufen hinter die Figur
     const ziel = new THREE.Vector3(this.p.x, (this.p.y || 0) + ZIELY, this.p.z);
     // beste Richtung: gewünschte, sonst leicht seitlich (über die Schulter)
@@ -78,17 +78,17 @@ export function ba12kEinbauen(Spiel) {
     for (const dy of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI]) { const yaw = k.yaw + dy, platz = this.ba12KamPlatz(ziel, yaw);
       // waagrecht nötig bei Soll-Abstand und gewünschter Neigung
       let pt = k.pitch, dist = SOLL; let waag = dist * Math.cos(pt);
-      if (platz < waag) { // zu wenig Platz → steiler, bis zur Decke; Abstand bleibt ≥ MIN
-        for (dist = SOLL; dist >= MIN; dist -= 0.1) { const maxPt = Math.asin(Math.min(1, (DECKE - 0.3 - ziel.y) / dist)); const nPt = Math.acos(Math.min(1, Math.max(0, platz - 0.1) / dist)); if (nPt <= maxPt) { pt = Math.max(pt, nPt); break; } }
-        if (dist < MIN) { dist = MIN; pt = Math.asin(Math.min(1, (DECKE - 0.3 - ziel.y) / dist)); }
+      if (platz < waag) { // zu wenig Platz → zuerst etwas näher (Blickwinkel bleibt normal), erst dann leicht steiler (höchstens ca. 50°)
+        let ok = false; for (dist = SOLL; dist >= MIN - 1e-6; dist -= 0.1) { if (dist * Math.cos(pt) <= platz) { ok = true; break; } }
+        if (!ok) { dist = MIN; for (pt = k.pitch; pt <= 0.88; pt += 0.04) { if (dist * Math.cos(pt) <= platz && ziel.y + dist * Math.sin(pt) < DECKE - 0.25) { ok = true; break; } } if (!ok) pt = 0.88; }
         waag = dist * Math.cos(pt); }
       // auch schräg nach oben frei (hohe Felsen, Schränke)? – echte 3D-Prüfung
       const frei3d = this.kamFrei(ziel, _rv(yaw, pt).normalize(), dist + 0.3) + 0.25;
-      const passt = waag <= platz + 0.05 && frei3d >= dist; const wert = (passt ? 100 : 0) - Math.abs(dy) * 4 - Math.max(0, pt - k.pitch) * 30 - (pt > 1.05 ? 40 : 0) + dist;   // lieber seitlich über die Schulter als steil von oben
+      const passt = waag <= platz + 0.05 && frei3d >= dist; const wert = (passt ? 100 : 0) - Math.abs(dy) * 4 - Math.max(0, pt - k.pitch) * 30 - (pt > 0.85 ? 60 : 0) + dist * 4;   // lieber seitlich über die Schulter als steil von oben
       if (!best || wert > best.wert) best = { yaw, pt, dist, wert, passt, platz };
       if (passt && dy === 0 && pt - k.pitch < 0.15) break; }
     // Notfall (alles zu eng): gerade von oben über die Figur
-    if (!best.passt) { let nb = null; for (const yaw of [k.yaw, k.yaw + 1.57, k.yaw - 1.57, k.yaw + Math.PI]) for (const pt of [1.0, 1.2, 1.4, 1.55]) { const f = this.kamFrei(ziel, _rv(yaw, pt).normalize(), MIN + 0.3) + 0.25; if (!nb || f > nb.f) nb = { yaw, pt, f }; } best.yaw = nb.yaw; best.pt = nb.pt; best.dist = MIN; }
+    if (!best.passt) { let nb = null; for (const yaw of [k.yaw, k.yaw + 1.57, k.yaw - 1.57, k.yaw + Math.PI]) for (const pt of [0.8, 0.95, 1.1, 1.3]) { const f = this.kamFrei(ziel, _rv(yaw, pt).normalize(), MIN + 0.3) + 0.25; if (!nb || f > nb.f) nb = { yaw, pt, f }; } best.yaw = nb.yaw; best.pt = nb.pt; best.dist = MIN; }
     if (dt < 1) k.yaw += wDiff(k.yaw, best.yaw) * Math.min(1, dt * 3); else k.yaw = best.yaw;
     const r = _rv(best.yaw, best.pt), c = ziel.clone().addScaledVector(r, best.dist); c.y = Math.min(c.y, DECKE - 0.25);
     const W = this.innen.W / 2 - 0.25, D = this.innen.D / 2 - 0.25; c.x = THREE.MathUtils.clamp(c.x, -W, W); c.z = THREE.MathUtils.clamp(c.z, -D, D);
