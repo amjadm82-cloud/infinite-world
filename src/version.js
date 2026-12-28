@@ -1,6 +1,6 @@
 // Sichtbare Spielversion (Bauauftrag 10, 11). Bei jedem Bauauftrag erhöhen. Der Build-Code (Hash) kommt aus dem Cache-Namen des Service Workers.
-export const VERSION = '12.1';
-export const DATUM = '27.12.2026';
+export const VERSION = '12.2';
+export const DATUM = '28.12.2026';
 const PREFIX = 'infinite-world-';
 // Version, die gerade läuft (Cache des aktiven Service Workers) und die neueste auf dem Server (precache.json, nie aus dem Cache)
 export async function buildLaeuft() {

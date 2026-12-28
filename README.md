@@ -134,6 +134,14 @@ Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9
 - **8 Chat**: Handy-App «💬 Chat». Nur bekannte Kinder: Name + Alter eingeben, Ryans Eltern bestätigen (Elternfrage + grüner Knopf), auf dem anderen Gerät erscheint «Ryan möchte mit dir chatten», dortige Eltern bestätigen. Filter blockiert gemeine/gefährliche Nachrichten und persönliche Daten, Nachrichten von Nicht-Freunden werden ignoriert. Ryan und Adam sind von Anfang an verbunden.
 - **9** Polizei klopft freundlich (😊, «Hallo! Kurze Frage …», warme Stimme). **10 Berufe** (Handy-App «💼 Berufe»): YouTuber (8 s Video im Spiel aufnehmen, im Spiel-Kino zeigen, Zuschauer = Spielgeld; keine echte Plattform), Koch, Tierpfleger, Taxifahrer, Architekt. **11 Haus**: war schon da (Bauauftrag 8: gross, Lift, Zimmer mit Türen und Licht; BA9: Möbel verteilt) – Hinweis beim ersten Betreten.
 
+## Version 12.2 (28.12.2026) – Kräfte-Raster, Hol-Ball, Mal-Stift, neue Kräfte
+- **Kräfte-Raster** (`src/ba12g.js`): 20 grosse Vierecke mit Tier-Bild und Kraft-Name (nur Tiernamen DE/EN/AR); 1. Tipp = Stimme sagt die Kraft, Viereck leuchtet; 2. Tipp = Kraft aktiv.
+- **Hol-Ball**: Knopf «Werfen» (oder nach oben wischen) → Ball fliegt, springt, rollt → trifft einen Gegenstand (leuchtet) → «Zurückholen» (Knopf oder «Hol!» ins Mikrofon) → Gegenstand fliegt zu dir.
+- **Mal-Stift**: Zeichnung wird offline erkannt (DoodleNet/TensorFlow.js in `vendor/`) → echtes 3D-Objekt (Auto, Haus, Hund, Mensch, Zauberstab …); Unbekanntes (z. B. Zahlen) → 3D-Statue; Auswahl «Nein, es ist …». Gefängnis wegzeichnen nur mit Eltern-Schalter (Standard aus).
+- **Neue Kräfte** (`src/ba12e.js`): Schutz-Blase, Zweite Chance (Zurückspulen), Natur-Zauber (Wasser/Wind/Blitz, harmlos), Doppel-Ich, Riesen-Kraft, Gold-Mut, Erfinder-Werkstatt (Trampolin, Propeller-Rucksack, Laterne), Kräfte-Pause, Herzens-Blick, Kraft-Geschenk, Wunsch-Wort; Trugbild-Stab mit Wahl «verschwindet» / «festes Trugbild (Windstoss)».
+- **Weiter** (`src/ba12d.js`): GPS/Karte im Haus, Flughafen mit jedem Land (Mikrofon/Tippen, «Möchtest du dieses Land?» mit Flagge).
+- Test `tests/v122.cjs`.
+
 ## Version 12.1 (28.12.2026) – Kamera drinnen + «braune Box»
 - **Ursache Kamera:** Hausräume liegen in der 3D-Szene verschoben; die Kamera wurde in Raum-Koordinaten gerechnet, aber ohne diese Verschiebung gesetzt → in Häusern stand sie meterweit daneben (hinter/in Wänden). Zusätzlich rückte sie bei Platzmangel bis in die Figur hinein.
 - **Neu (`src/ba12k.js`):** Kamera 1,7–2,8 m hinter/über der Figur (Hochformat 2,85 m), bei Platzmangel seitlich über die Schulter oder höher, nie in/hinter einer Wand; alles zwischen Kamera und Figur (Wände, Möbel, Leute, Fels) wird durchsichtig.
