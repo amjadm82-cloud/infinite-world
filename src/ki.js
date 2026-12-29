@@ -89,7 +89,7 @@ export async function kiSprich(text) {
 // Zuhören (Spracherkennung des Geräts) → erkannter Text oder ''
 // Bauauftrag 10 (B1): nur klare, nahe Sprache. HOER merkt sich Sicherheit (confidence), Lautstärke und ob es «zu leise/weit weg» war.
 // opts.halten = Knopf: nur solange er gedrückt ist, wird zugehört (Drücken-zum-Sprechen). opts.pegel: Lautstärke-Schwelle mit Rauschfilter.
-export const HOER = { fehler: null, melde: null, frage: null, zuhoeren: false, blockiert: false, sicher: null, pegel: null, leise: false, woerter: 0, schwelle: 0.035, pegelAn: !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && !('ontouchend' in document && /Mac/.test(navigator.platform)) };
+export const HOER = { fehler: null, melde: null, frage: null, zuhoeren: false, blockiert: false, sicher: null, pegel: null, leise: false, woerter: 0, schwelle: 0.012, pegelAn: !/iP(hone|ad|od)|Macintosh.*Mobile|Android/.test(navigator.userAgent) && !window.Capacitor?.isNativePlatform?.() && !('ontouchend' in document && /Mac/.test(navigator.platform)) };
 async function pegelStart() {
   if (!HOER.pegelAn || !navigator.mediaDevices?.getUserMedia) return null;
   try {
@@ -121,7 +121,7 @@ export const mikroMeldung = (art) => (MELDUNG[art] || MELDUNG.besetzt)[getLang()
 const FEHLER_ART = { 'not-allowed': 'erlaubnis', 'service-not-allowed': 'erlaubnis', network: 'internet', 'audio-capture': 'kein_mikro' };
 const NATIV = typeof window !== 'undefined' && !!window.Capacitor?.isNativePlatform?.();
 // 12.2: In der App liefert die Spracherkennung des Geräts das Gesagte erst am Schluss → längere Grenzen (vorher nach 7 s abgeschnitten)
-export const MIKRO_TIPP = { pauseMs: 1600, maxMs: NATIV ? 20000 : 12000, ohneSpracheMs: NATIV ? 15000 : 8000 };
+export const MIKRO_TIPP = { pauseMs: 2300, maxMs: NATIV ? 20000 : 12000, ohneSpracheMs: NATIV ? 15000 : 8000 };
 // Zweites Antippen desselben Knopfs beendet das Zuhören (kein neues Zuhören, kein «ding ding»)
 let AKTIV = null, letzterKnopf = null;
 if (typeof window !== 'undefined') {
@@ -137,14 +137,14 @@ export function hoere(onZwischen, sprachCode, alternativen = 1, opts = {}) {
     HOER.blockiert = false;
     if (AKTIV) { try { AKTIV.stop(); } catch {} }   // nie zwei Mikrofone gleichzeitig
     const r = new SR(); r.lang = sprachCode || ERKENNUNG[getLang()]; r.interimResults = true; r.continuous = false; r.maxAlternatives = alternativen; let fertig = '', ende = false, sicher = null, pegelStop = null, gestartet = false, pauseUhr = null, maxUhr = null, stumm = null;
-    HOER.sicher = null; HOER.pegel = null; HOER.leise = false; HOER.woerter = 0; HOER.zuhoeren = false;
+    HOER.sicher = null; HOER.pegel = null; HOER.leise = false; HOER.woerter = 0; HOER.zuhoeren = false; HOER.zwischen = '';
     const stoppen = () => { try { r.stop(); } catch {} if (!gestartet) schluss(); };
     const knopf = opts.knopf || letzterKnopf; const ich = { knopf, stop: stoppen }; AKTIV = ich; knopf?.classList?.add('mikro-an');
     r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; fertig = s; const c = [...e.results].map(x => x[0].confidence).filter(c => c > 0); if (c.length) sicher = Math.min(...c);
       if (alternativen > 1) fertig = [...e.results].map(x => [...x].map(a => a.transcript)).flat().join('|'); onZwischen?.(s);
       // Sprechpause: kommt eine Weile nichts Neues mehr, ist das Kind fertig
       clearTimeout(stumm); clearTimeout(pauseUhr); pauseUhr = setTimeout(stoppen, MIKRO_TIPP.pauseMs);
-      if ([...e.results].some(x => x.isFinal) && !opts.halten) { clearTimeout(pauseUhr); pauseUhr = setTimeout(stoppen, 350); } };
+      if ([...e.results].some(x => x.isFinal) && !opts.halten) { clearTimeout(pauseUhr); pauseUhr = setTimeout(stoppen, 900); } HOER.zwischen = s; };
     const schluss = () => { if (ende) return; ende = true; clearTimeout(pauseUhr); clearTimeout(maxUhr); clearTimeout(stumm); if (AKTIV === ich) { AKTIV = null; HOER.geschluckt = Date.now(); HOER.geschlucktKnopf = knopf; } knopf?.classList?.remove('mikro-an'); HOER.zuhoeren = false; mikroFrei(); const pg = pegelStop ? pegelStop() : null;
       HOER.sicher = sicher; HOER.pegel = pg; HOER.woerter = (fertig.split('|')[0] || '').trim().split(/\s+/).filter(Boolean).length;
       // Lautstärke-Schwelle: nur leise Hintergrund-Stimmen (weit weg) → nichts gehört
@@ -152,6 +152,7 @@ export function hoere(onZwischen, sprachCode, alternativen = 1, opts = {}) {
       if (HOER.fehler && FEHLER_ART[HOER.fehler] && !fertig) { const art = FEHLER_ART[HOER.fehler]; HOER.melde?.(mikroMeldung(art), art); }
       else if (!fertig && opts.frage && !HOER.leise) HOER.melde?.(mikroMeldung('nichts'), 'nichts');   // nie still: «nichts gehört»
       else if (fertig && opts.frage) HOER.gehoert?.(fertig.split('|')[0]);                            // zeigen, was verstanden wurde
+      HOER.zuletzt = (fertig.split('|')[0] || '').trim(); HOER.zuletztZeit = Date.now(); HOER.zwischen = '';
       res(fertig.trim()); };
     r.onerror = (e) => { HOER.fehler = e?.error || 'fehler'; schluss(); }; r.onend = schluss; r.onstart = () => { gestartet = true; HOER.zuhoeren = true; };
     const warten = mikroNehmen() ? 250 : 0;

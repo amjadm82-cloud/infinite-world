@@ -549,3 +549,20 @@ body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
 .ba12-spulen { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; font-size: 140px; color: rgba(255,255,255,.85); pointer-events: none; }
 .ba12-gross-flagge { font-size: 110px; text-align: center; }
 .ba12-land-suche input { flex: 1; min-width: 140px; }
+/* 12.4 – Kräfte-Rahmen am Bildschirmrand (Mitte frei), Mikrofon-Anzeige, Doppel-Ich-Knopf */
+.ba12-rahmen { position: fixed; inset: 0; pointer-events: none; z-index: 46; }
+.ba12-rk { position: fixed; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 14px; border: 3px solid rgba(255,255,255,.55); background: linear-gradient(160deg, #3a4bb0, #1d2766); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: transform .12s; }
+.ba12-rk > * { pointer-events: none; }
+.ba12-rk-bild { font-size: 1.55em; line-height: 1; }
+.ba12-rk-name { font: 800 9px system-ui, sans-serif; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .95; }
+.ba12-rk.zu { opacity: .4; filter: grayscale(1); }
+.ba12-rk.gedrueckt { transform: scale(.92); }
+.ba12-rk.leuchtet { border-color: #ffe14d; background: linear-gradient(160deg, #ffb300, #e65100); box-shadow: 0 0 18px #ffd54f; transform: scale(1.1); z-index: 2; }
+.ba12-rk.aktiv { background: linear-gradient(160deg, #43a047, #1b5e20); border-color: #b9f6ca; }
+.ba12-lasche { background: linear-gradient(160deg, #8e24aa, #4a148c); }
+.ba12-rahmen.leiste.offen::before { content: ''; position: fixed; left: 0; right: 0; top: calc(min(28vh, 230px) - 8px); height: calc(var(--leiste-h, 120px) + 10px); background: rgba(12,16,40,.6); pointer-events: none; }
+.hoer-anzeige { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 90; max-width: 80vw; padding: 10px 18px; border-radius: 22px; background: rgba(20,24,60,.88); color: #fff; font: 800 18px system-ui, sans-serif; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hoer-anzeige.an { background: #d32f2f; animation: hoerPuls 1s infinite; }
+@keyframes hoerPuls { 50% { box-shadow: 0 0 0 10px rgba(211,47,47,.25); } }
+.ba12-eins { position: fixed; left: 50%; transform: translateX(-50%); top: 22%; z-index: 47; }
+.ba12-rahmen.weg { display: none; }

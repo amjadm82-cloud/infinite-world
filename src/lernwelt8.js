@@ -123,7 +123,7 @@ export class WortJagd {
   }
 
   // ---------- Buchstaben in die Welt setzen ----------
-  modus() { const g = this.g; if (g.rakete?.aktiv) return 'rakete'; if (g.wo === 'innen') return g.innen?.welt8 ? 'portal' : null; if (g.wo !== 'welt') return null; if (g.imAuto && g.auto) return 'auto'; if (g.stand.ba8Kraft?.fliegen && g.p.y > 1.5) return 'flug'; return 'fuss'; }
+  modus() { const g = this.g; if (g.rakete?.aktiv) return 'rakete'; if (g.wo === 'innen') return g.innen?.welt8 ? 'portal' : null; if (g.wo !== 'welt') return null; if (g.imAuto && g.auto) return 'auto'; if (g.stand.ba8Kraft?.fliegen && (g.flugH || 0) > 0.05) return 'flug'; return 'fuss'; }
   szene() { const g = this.g; return g.wo === 'innen' ? g.innen?.scene : g.welt; }
   ich() { const g = this.g; if (g.imAuto && g.auto) return { x: g.auto.x, y: 1.2, z: g.auto.z, rot: g.auto.rot, v: Math.abs(g.auto.v) }; return { x: g.p.x, y: g.p.y + 1.0, z: g.p.z, rot: g.p.rot, v: g.p.tempo || 0 }; }
   platzFinden(m, ich, vorne) {

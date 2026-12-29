@@ -1,6 +1,6 @@
 // Sichtbare Spielversion (Bauauftrag 10, 11). Bei jedem Bauauftrag erhöhen. Der Build-Code (Hash) kommt aus dem Cache-Namen des Service Workers.
-export const VERSION = '12.3';
-export const DATUM = '28.12.2026';
+export const VERSION = '12.4';
+export const DATUM = '29.12.2026';
 const PREFIX = 'infinite-world-';
 // Version, die gerade läuft (Cache des aktiven Service Workers) und die neueste auf dem Server (precache.json, nie aus dem Cache)
 export async function buildLaeuft() {
@@ -18,5 +18,5 @@ export async function hartNeuLaden() {
 }
 // Bauauftrag 11: Version, die im Internet aktuell ist (für die installierte App: die kann sich nicht selbst erneuern)
 export const WEB = 'https://amjadm82-cloud.github.io/infinite-world/';
-export async function versionWeb() { try { const r = await fetch(WEB + 'src/version.js?t=' + Date.now(), { cache: 'no-store' }); const m = r.ok && /VERSION = '([\d.]+)'/.exec(await r.text()); return m ? m[1] : null; } catch { return null; } }
+export async function versionWeb() { try { const r = await fetch(WEB + 'src/version.js?t=' + Date.now(), { cache: 'no-store' }); const m = r.ok && /VERSION = '12.4'/.exec(await r.text()); return m ? m[1] : null; } catch { return null; } }
 export const neuer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };

@@ -134,6 +134,23 @@ Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9
 - **8 Chat**: Handy-App «💬 Chat». Nur bekannte Kinder: Name + Alter eingeben, Ryans Eltern bestätigen (Elternfrage + grüner Knopf), auf dem anderen Gerät erscheint «Ryan möchte mit dir chatten», dortige Eltern bestätigen. Filter blockiert gemeine/gefährliche Nachrichten und persönliche Daten, Nachrichten von Nicht-Freunden werden ignoriert. Ryan und Adam sind von Anfang an verbunden.
 - **9** Polizei klopft freundlich (😊, «Hallo! Kurze Frage …», warme Stimme). **10 Berufe** (Handy-App «💼 Berufe»): YouTuber (8 s Video im Spiel aufnehmen, im Spiel-Kino zeigen, Zuschauer = Spielgeld; keine echte Plattform), Koch, Tierpfleger, Taxifahrer, Architekt. **11 Haus**: war schon da (Bauauftrag 8: gross, Lift, Zimmer mit Türen und Licht; BA9: Möbel verteilt) – Hinweis beim ersten Betreten.
 
+## Version 12.4 (29.12.2026) – Fehler-Meldung Ryan/Adam (Punkte 1–16), `src/ba12h.js`
+- (1) Festsitzen: Wer sass und dann in einen anderen Raum kam (z. B. Polizei → Gefängnis), wurde jedes Bild an den alten Sitzplatz zurückgesetzt. Jetzt: Raumwechsel = aufstehen, Stick drücken = aufstehen, rundum eingeklemmt → nach 1,5 s automatisch an den nächsten freien Platz (drinnen und draussen).
+- (2)+(14) Kräfte-Rahmen: 23 Tier-Knöpfe am Bildschirmrand, immer sichtbar, Mitte frei, Steuerknöpfe nie verdeckt; auf kleinen Bildschirmen ausklappbare Leiste (🐾). Antippen reagiert beim Loslassen, kein Geister-Klick. 1. Tipp = Ansage, 2. Tipp = aktiv.
+- (3) Glück: Leiter an der Hauswand (man klettert drüber), Brücke über Wasser, Schlüssel an der Tür, sonst Trampolin oder Ball. Keine reinen Münzen mehr.
+- (4) Zerbröseln: wirkt auf das Ding direkt vorne (grosszügig) oder auf Angetipptes, nie auf Menschen; sonst kleines quadratisches Loch, das zuwächst. Möbel wachsen nach 25 s nach.
+- (5)+(16) Doppel-Ich: je mehr Kopien, desto kleiner (Ryan und Kopien); «Zurück zu einem» = normal gross.
+- (6) Mikrofon: Anzeige «Ich höre zu …» mit Zwischentext, danach «Verstanden: …»; Sprechpause 2,3 s; tiefere Lautstärke-Schwelle; auf Android/App kein zweiter Mikrofon-Zugriff mehr (Pegelmessung nur am Computer).
+- (7) Filter: nur Verletzendes wird abgelehnt – mit ähnlichem harmlosem Vorschlag (Schwert → Zauberstab, Pistole → Seifenblasen-Maschine, Bombe → Feuerwerk). Pfeil, freundliches Gespenst/Monster, Feuerwerk gehen.
+- (8) Physik: gemalter Ball lässt sich kicken, gemalte Fahrzeuge fahren los, gemalte Tiere laufen mit.
+- (9) Einfrieren (🐧): Fahrzeuge, Tiere, Dinge 8 s einfrieren – nie Menschen oder Mitspieler.
+- (10) Helfer-Wesen (🦚): per Mikrofon sagen, welches Wesen (z. B. «roter Drache») – genau das erscheint.
+- (11) Was-ich-will (🐷) und Wunsch-Wort (🐒): gesprochener Wunsch erscheint als Ding/Effekt.
+- (12) Sprung-Stab (🦘, ausziehbar, eigenes Design) und Schwing-Seil (🐿️, Stern-Jo-Jo mit Regenbogen-Seil) – landet immer auf freiem Boden.
+- (13) Sprung-Knopf = normaler Sprung; Fliegen nur mit der Flug-Kraft.
+- (15) Höhle: Schätze beim Hinlaufen einsammeln, kein Schatz mehr direkt an Felsen.
+- Test: `node tests/v124.cjs "<Gerät>" <Ordner>` (iPad, iPhone, Android).
+
 ## Version 12.3 (28.12.2026) – Kamera weiter weg, Mikrofon
 - Kamera drinnen ca. 3,5–3,9 m hinter der Figur (wie draussen), Blick schräg von hinten-oben ca. 25–35°; bei Platzmangel zuerst etwas näher (min. 2,2 m), erst dann leicht steiler. Regeln aus 12.1 bleiben (nie in/hinter Wänden, Verdecktes durchsichtig). Abnahme `tests/v121.cjs` grün auf iPad, iPhone, Android (18 Räume).
 - Mikrofon: In der App liefert die Spracherkennung das Gesagte erst am Schluss – die Zeitgrenze (7 s) schnitt Ryan ab; jetzt 15 s ohne Sprache / 20 s gesamt, gezählt ab dem echten Start. Nie mehr still: «Ich habe nichts gehört …» bzw. Anzeige, was verstanden wurde.
