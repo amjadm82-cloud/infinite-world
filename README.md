@@ -134,6 +134,15 @@ Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9
 - **8 Chat**: Handy-App «💬 Chat». Nur bekannte Kinder: Name + Alter eingeben, Ryans Eltern bestätigen (Elternfrage + grüner Knopf), auf dem anderen Gerät erscheint «Ryan möchte mit dir chatten», dortige Eltern bestätigen. Filter blockiert gemeine/gefährliche Nachrichten und persönliche Daten, Nachrichten von Nicht-Freunden werden ignoriert. Ryan und Adam sind von Anfang an verbunden.
 - **9** Polizei klopft freundlich (😊, «Hallo! Kurze Frage …», warme Stimme). **10 Berufe** (Handy-App «💼 Berufe»): YouTuber (8 s Video im Spiel aufnehmen, im Spiel-Kino zeigen, Zuschauer = Spielgeld; keine echte Plattform), Koch, Tierpfleger, Taxifahrer, Architekt. **11 Haus**: war schon da (Bauauftrag 8: gross, Lift, Zimmer mit Türen und Licht; BA9: Möbel verteilt) – Hinweis beim ersten Betreten.
 
+## Version 12.5 (30.12.2026) – Adam in der Polizeistation, Befreien-Knopf, Höhle hell, Bau-Blöcke, `src/ba12i.js`
+- Ursache «Adam steckt fest»: Im hinteren Bereich der Polizeistation galt normales Laufen als «Rennen» (Regel 3) → sofort verhaftet → 3 Minuten in einer kleinen, dunklen Zelle; der 🛟-Knopf schickte im Gefängnis nur zurück in die Zelle.
+- Jetzt: beim ersten Mal pro Besuch nur Warnung, Schleichen wird automatisch eingeschaltet, Figur zurück vor den Bereich. Beim 2. Mal wie bisher verhaftet (Gefängnis unverändert).
+- Oranger Knopf «Befreien» (Nicht mehr stecken): setzt Sitzen, Film-Sperre, Fenster, Karte, Flug, Doppel-Ich, Einfrieren zurück und an einen freien Platz (drinnen, draussen, Höhle). Im regulären Gefängnis keine Flucht: bleibt in der Zelle, Restzeit wird gesagt. Hängt eine Film-Szene >10 s, erscheint der Knopf auch darüber.
+- Beim Laden und beim Betreten: eingeklemmt → automatisch frei (Polizei: vor die Polizei).
+- Höhle: heller (Grundlicht, Lichtkristalle, Licht um die Figur), Edelsteine leuchten stärker, 8 Smaragde 💚 zum Einsammeln.
+- Bau-Blöcke 🦫 im Kräfte-Rahmen (Bau-Leiste mit Materialien, Setzen/Löschen, gespeichert); Ryan und Adam sehen die Bauten des anderen im Mehrspieler (fest, begehbar).
+- Test: `node tests/v125.cjs "<Gerät>" <Ordner>`.
+
 ## Version 12.4 (29.12.2026) – Fehler-Meldung Ryan/Adam (Punkte 1–16), `src/ba12h.js`
 - (1) Festsitzen: Wer sass und dann in einen anderen Raum kam (z. B. Polizei → Gefängnis), wurde jedes Bild an den alten Sitzplatz zurückgesetzt. Jetzt: Raumwechsel = aufstehen, Stick drücken = aufstehen, rundum eingeklemmt → nach 1,5 s automatisch an den nächsten freien Platz (drinnen und draussen).
 - (2)+(14) Kräfte-Rahmen: 23 Tier-Knöpfe am Bildschirmrand, immer sichtbar, Mitte frei, Steuerknöpfe nie verdeckt; auf kleinen Bildschirmen ausklappbare Leiste (🐾). Antippen reagiert beim Loslassen, kein Geister-Klick. 1. Tipp = Ansage, 2. Tipp = aktiv.

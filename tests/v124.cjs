@@ -9,7 +9,7 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
   await p.goto('https://iw.test/?p=ryan'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });
   const G = (f, a) => p.evaluate(f, a); const bild = async n => p.screenshot({ path: `${out}/v124-${kurz}-${n}.png` });
-  ok('Version 12.4', await G(() => /Version 12\.4/.test(document.getElementById('version-text')?.textContent || '')));
+  ok('Version 12.4', await G(() => /Version 12\.[45]/.test(document.getElementById('version-text')?.textContent || '')));
   await p.tap('#start-knopf'); await p.waitForFunction(() => !!window.__iw?.ba12Hoehle, null, { timeout: 60000 }); await G(async () => { (await import('./src/i18n.js')).setLang('de'); }); await warte(2500); await G(() => document.getElementById('panel-zu')?.click()); await warte(500);
   const pos = () => G(() => [window.__iw.p.x, window.__iw.p.z]);
   const taste = async (k, ms) => { await p.keyboard.down(k); await warte(ms); await p.keyboard.up(k); };
@@ -21,10 +21,10 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
     const steuer = ['joystick', 'rechts-unten', 'k-springen', 'oben-rechts', 'minikarte', 'k-gps', 'k-rayan', 'k-wunsch'].map(id => document.getElementById(id)).filter(e => e && e.offsetParent).map(R);
     const mitte = { left: W * 0.3, right: W * 0.7, top: H * 0.3, bottom: H * 0.7 };
     return { n: kn.length, sichtbar: sichtbar.length, leiste: document.getElementById('ba12-rahmen').classList.contains('leiste'), verdeckt: sichtbar.filter(b => steuer.some(s => ueber(R(b), s))).map(b => b.id), mitte: sichtbar.filter(b => ueber(R(b), mitte)).map(b => b.id), serie: /Ladybug|Cat Noir|Miraculous|Tikki|Plagg|Kwami|Akuma/i.test(document.getElementById('ba12-rahmen').textContent) }; });
-  ok('Rahmen: 23 Tier-Kräfte (19 Tiere + Einfrieren, Stab, Seil, Stift), keine Seriennamen', ra.n === 23 && !ra.serie, JSON.stringify(ra));
+  ok('Rahmen: 24 Tier-Kräfte (19 Tiere + Einfrieren, Stab, Seil, Bauen, Stift), keine Seriennamen', ra.n === 24 && !ra.serie, JSON.stringify(ra));
   if (ra.leiste) { const l = await G(() => { const r = document.getElementById('ba12-lasche').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await p.touchscreen.tap(l[0], l[1]); await warte(300);
-    ok('Kleiner Bildschirm: ausklappbare Randleiste – ein Tipp auf 🐾 klappt alle Kräfte aus', await G(() => document.querySelectorAll('.ba12-rk:not(.ba12-lasche):not([hidden])').length === 23)); }
-  else ok('Rahmen ringsum: alle sichtbar, Mitte frei, keine Steuerknöpfe verdeckt', ra.sichtbar === 23 && !ra.verdeckt.length && !ra.mitte.length, JSON.stringify(ra));
+    ok('Kleiner Bildschirm: ausklappbare Randleiste – ein Tipp auf 🐾 klappt alle Kräfte aus', await G(() => document.querySelectorAll('.ba12-rk:not(.ba12-lasche):not([hidden])').length === 24)); }
+  else ok('Rahmen ringsum: alle sichtbar, Mitte frei, keine Steuerknöpfe verdeckt', ra.sichtbar === 24 && !ra.verdeckt.length && !ra.mitte.length, JSON.stringify(ra));
   await bild('rahmen');
   const tipp = async id => { const c = await G(i => { const r = document.getElementById('ba12-r-' + i).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id); await p.touchscreen.tap(c[0], c[1]); await warte(250); };
   await G(() => { window.__gesagt = []; window.__iw.ba12RasterAktiv = null; }); await tipp('zerbroeseln');

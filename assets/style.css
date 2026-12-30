@@ -566,3 +566,7 @@ body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
 @keyframes hoerPuls { 50% { box-shadow: 0 0 0 10px rgba(211,47,47,.25); } }
 .ba12-eins { position: fixed; left: 50%; transform: translateX(-50%); top: 22%; z-index: 47; }
 .ba12-rahmen.weg { display: none; }
+/* 12.5 – gut sichtbarer Knopf «Nicht mehr stecken» */
+#k-befreien.ba12-stecken { background: linear-gradient(160deg, #ff9800, #e65100); box-shadow: 0 0 0 3px #fff3, 0 4px 12px rgba(230,81,0,.5); }
+#k-befreien.ba12-stecken .lbl { font-weight: 900; color: #fff; white-space: nowrap; }
+.ba12-notfall { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10000; padding: 14px 22px; border-radius: 18px; border: 3px solid #fff; background: #e65100; color: #fff; font: 900 20px system-ui, sans-serif; }
