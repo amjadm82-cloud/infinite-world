@@ -1,0 +1,6 @@
+TensorFlow.js 4.22.0 (tf.min.js) – Copyright Google LLC – Apache License 2.0
+https://github.com/tensorflow/tfjs/blob/master/LICENSE  /  https://www.apache.org/licenses/LICENSE-2.0
+
+DoodleNet-Modell (vendor/doodlenet) – ml5.js, MIT License (siehe doodlenet/LICENSE.txt), trainiert auf Google Quick, Draw! (CC BY 4.0).
+
+Anpassung Infinite World: In tf.min.js wurde «Function("r","regeneratorRuntime = r")(t)» durch «globalThis.regeneratorRuntime=t» ersetzt (Content-Security-Policy ohne unsafe-eval).

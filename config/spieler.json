@@ -1,0 +1,88 @@
+{
+ "_info": "Feste Spieler. Gäste (gast1, gast2) können ihren Namen in den Einstellungen ändern; der Name steht über dem Kopf. Für ein weiteres Kind: hier einen Eintrag ergänzen (id klein, ohne Leerzeichen; haus = nächste freie Nummer 0–3, jacke = Farbe der Lederjacke) und einen Kurzlink in kurzlinks/<id>/index.html anlegen.",
+ "startgeldAndere": 0,
+ "_geschenkAuto": "Bauauftrag 5: geschenkAuto = eigenes Auto, das der Spieler beim Start bekommt und das bei seinem Haus bereitsteht (Adam: glänzend blauer Supersportwagen, Fantasie-Marke Blaukomet).",
+ "_startgeld": "startgeld pro Spieler (Ryan und Adam: 1 Billion). Alle anderen bekommen startgeldAndere und verdienen ihr Geld mit Lernen und dem Pizza-Job. figur: junge oder maedchen (Voreinstellung; jedes Kind kann es beim Start ändern).",
+ "raum": "iw-sternenplatz-7q4k",
+ "spieler": [
+  {
+   "id": "ryan",
+   "name": "Ryan",
+   "farbe": "#2f80ed",
+   "jacke": "#7a4a2c",
+   "haare": "#3b2617",
+   "haut": "#d9a27a",
+   "haus": 0,
+   "figur": "junge",
+   "raketeGratis": true,
+   "startgeld": 1000000000000,
+   "geschenkAutos": [
+    {
+     "id": "coolryan_ryan",
+     "art": "coolryan",
+     "farbe": "#f5c542",
+     "name": {
+      "de": "Cool Ryan Gold (Ryans Wagen)",
+      "en": "Cool Ryan Gold (Ryan's car)",
+      "ar": "كول رايان الذهبية – سيارة رايان"
+     }
+    }
+   ],
+   "startgeldExtra": 100
+  },
+  {
+   "id": "adam",
+   "name": "Adam",
+   "farbe": "#f2994a",
+   "jacke": "#26282c",
+   "haare": "#2b1d14",
+   "haut": "#d9a27a",
+   "haus": 1,
+   "figur": "junge",
+   "raketeGratis": true,
+   "startgeld": 1000000000000,
+   "geschenkAuto": {
+    "id": "blaukomet",
+    "art": "supersport",
+    "farbe": "#0a4fd6",
+    "name": {
+     "de": "Blaukomet Supersport (Adams Wagen)",
+     "en": "Blue Comet Supercar (Adam's car)",
+     "ar": "المُذَنَّب الأزرق – سيارة آدم الخارقة"
+    }
+   },
+   "geschenkAutos": [
+    {
+     "id": "coolryan_adam",
+     "art": "coolryan",
+     "farbe": "#1f5fd6",
+     "name": {
+      "de": "Cool Ryan Blau (Adams Wagen)",
+      "en": "Cool Ryan Blue (Adam's car)",
+      "ar": "كول رايان الزرقاء – سيارة آدم"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gast1",
+   "name": "Gast 1",
+   "farbe": "#27ae60",
+   "jacke": "#4a3b2a",
+   "haare": "#5a3825",
+   "haut": "#e0ac84",
+   "haus": 2,
+   "gast": true
+  },
+  {
+   "id": "gast2",
+   "name": "Gast 2",
+   "farbe": "#8e44ad",
+   "jacke": "#2f3a4a",
+   "haare": "#111111",
+   "haut": "#c68642",
+   "haus": 3,
+   "gast": true
+  }
+ ]
+}

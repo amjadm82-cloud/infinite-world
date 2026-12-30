@@ -1,0 +1,5 @@
+{
+  "_info": "Welche Stadt das Spiel lädt (Datei in data/staedte/). Fehlt sie, wird 'ersatz' geladen.",
+  "stadt": "basel-langen-loh",
+  "ersatz": "basel-innenstadt"
+}

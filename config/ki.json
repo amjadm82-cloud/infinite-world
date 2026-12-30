@@ -1,0 +1,27 @@
+{
+  "_info_ba11": "Bauauftrag 11: anbieter 'azure' = Azure OpenAI gpt-realtime-mini (Projekt mynalingua-live, Ressource mynalingua-live-resource, swedencentral) über den Vermittler. Schlüssel NUR im Vermittler als Geheimnis AZURE_OPENAI_KEY. Gemini nur noch als Test-Option (Einstellungen → Eltern). tagesMinuten: Live-Minuten pro Tag und Gerät, stilleSek: Auflegen nach so vielen Sekunden Stille, rauschSchwelle: Lautstärke, ab der das Mikrofon Sprache weitergibt.",
+  "anbieter": "azure",
+  "tagesMinuten": 20,
+  "stilleSek": 25,
+  "rauschSchwelle": 0.012,
+  "_info": "Bauauftrag 7: Natürliches Live-Gespräch mit Rayan (Gemini Live über den Cloudflare-Vermittler). Der Schlüssel liegt NUR im Vermittler. stufe: 'gratis' = zum Testen zuhause (Gratis-Schlüssel GEMINI_KEY), 'bezahlt' = für den Store (Schlüssel GEMINI_KEY_BEZAHLT aus einem Projekt mit Abrechnung – dort verwendet Google die Daten nicht zum Trainieren). live=false schaltet das Live-Gespräch ab (dann nur Text-Fragen). Die Modelle werden der Reihe nach probiert. elternStandard: false = die KI ist aus, bis ein Elternteil sie in den Einstellungen einschaltet.",
+  "stufe": "gratis",
+  "live": true,
+  "vermittler": "https://rayan.mmchad99.workers.dev",
+  "liveModelle": {
+    "gratis": [
+      "gemini-2.5-flash-native-audio-preview-09-2025",
+      "gemini-live-2.5-flash-preview",
+      "gemini-2.0-flash-live-001"
+    ],
+    "bezahlt": [
+      "gemini-2.5-flash-native-audio-preview-09-2025",
+      "gemini-live-2.5-flash-preview",
+      "gemini-2.0-flash-live-001"
+    ]
+  },
+  "elternStandard": false,
+  "maxMinuten": 5,
+  "storeStufe": "bezahlt",
+  "_store": "storeStufe: diese Stufe setzt app/scripts/build-www.mjs automatisch in der Store-App (die Web-Links behalten «stufe»). Fehlt GEMINI_KEY_BEZAHLT im Vermittler, nimmt er GEMINI_KEY."
+}
