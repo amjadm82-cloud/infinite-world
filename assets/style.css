@@ -586,3 +586,5 @@ body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
 .ba12-f-fensterrahmen { position: absolute; inset: 6% 12%; border: 34px solid #e9edf2; border-radius: 42% / 38%; box-shadow: 0 0 0 200vmax #d5dbe2; pointer-events: none; }
 .ba12-zeit-wahl .knopf-reihe { margin: 6px 0; }
 .ba12-f-titel, .ba12-f-phase, .ba12-f-karte, .ba12-f-sterne, .ba12-f-knoepfe { z-index: 2; } .ba12-f-fensterrahmen { z-index: 1; }
+@media (max-width: 600px) { .ba12-f-karte { bottom: 132px; } .ba12-f-knoepfe { bottom: 12px; } }
+@media (max-width: 600px) { .ba12-f-sterne { top: 100px; } .ba12-f-titel { font-size: 15px; } }

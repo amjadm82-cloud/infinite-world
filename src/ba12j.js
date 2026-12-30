@@ -309,7 +309,7 @@ export function ba12jEinbauen(Spiel, CFG) {
       else { const k = (t - (gesamt - TL)) / TL; g.ba12FlugPhase = k < 0.85 ? 'landung' : 'gelandet'; sagPh('landung'); bahn.visible = true; bahn.position.z = -600 + k * 600; y = Math.max(2.2, 130 * Math.pow(1 - Math.min(1, k * 1.15), 1.4)); pitch = y > 3 ? -0.08 : 0; tex.offset.y -= dt * (1 - k) * 0.3;
         if (!fahne.userData.ziel) { fahne.userData.ziel = true; bahn.remove(fahne); const f2 = flaggeTafel(L.flagge); f2.position.set(25, 8, 40); bahn.add(f2); } }
       fz.position.set(x, y, z); fz.rotation.x = pitch; fz.rotation.z = Math.sin(t * 0.7) * 0.03; fz.children.forEach(c => { if (c.userData.prop) c.rotation.z += dt * 40; });
-      if (fenster) { cam.position.set(fz.position.x - 2.2, fz.position.y + 1.2, fz.position.z + 1); cam.lookAt(fz.position.x - 40, fz.position.y - 30, fz.position.z - 10); }
+      if (fenster) { cam.position.set(fz.position.x - 1.9, fz.position.y + 0.7, fz.position.z + 3.2); cam.lookAt(fz.position.x - 30, fz.position.y - 9, fz.position.z + 1.5); }
       else { cam.position.set(fz.position.x + 9, fz.position.y + 6, fz.position.z + 22); cam.lookAt(fz.position.x, fz.position.y + 1, fz.position.z - 6); }
       const q = modus === 'landung' ? 1 : Math.min(1, Math.max(0, (Date.now() - f.start) / Math.max(1, f.ankunft - f.start)));
       balken.style.width = (q * 100) + '%'; flieger.style.left = `calc(${q * 100}% - 12px)`;
