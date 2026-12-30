@@ -570,3 +570,19 @@ body.ba9-zeit canvas { animation: ba9zeit 1.6s ease-in-out; }
 #k-befreien.ba12-stecken { background: linear-gradient(160deg, #ff9800, #e65100); box-shadow: 0 0 0 3px #fff3, 0 4px 12px rgba(230,81,0,.5); }
 #k-befreien.ba12-stecken .lbl { font-weight: 900; color: #fff; white-space: nowrap; }
 .ba12-notfall { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10000; padding: 14px 22px; border-radius: 18px; border: 3px solid #fff; background: #e65100; color: #fff; font: 900 20px system-ui, sans-serif; }
+/* 12.6 – echter Flug (eigene 3D-Szene), Zeitreise-Wahl */
+.ba12-flug3d { position: fixed; inset: 0; z-index: 3000; background: #8fc8ff; }
+.ba12-flug3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ba12-f-titel { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(15,25,60,.82); color: #fff; padding: 8px 16px; border-radius: 16px; font: 800 17px system-ui, sans-serif; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.ba12-f-phase { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.9); color: #13245a; padding: 6px 14px; border-radius: 14px; font: 800 16px system-ui, sans-serif; white-space: nowrap; }
+.ba12-f-karte { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(560px, 86vw); display: flex; align-items: center; gap: 10px; font-size: 26px; background: rgba(15,25,60,.7); padding: 8px 12px; border-radius: 16px; }
+.ba12-f-balken { position: relative; flex: 1; height: 10px; background: rgba(255,255,255,.35); border-radius: 6px; }
+.ba12-f-balken-in { height: 100%; width: 0; background: #ffd54f; border-radius: 6px; }
+.ba12-f-flieger { position: absolute; top: -14px; left: 0; font-size: 24px; }
+.ba12-f-sterne { position: absolute; top: 12px; right: 14px; background: rgba(15,25,60,.82); color: #ffd54f; padding: 8px 14px; border-radius: 14px; font: 900 18px system-ui, sans-serif; }
+.ba12-f-knoepfe { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.ba12-f-k { pointer-events: auto; touch-action: none; padding: 12px 18px; border-radius: 16px; border: 3px solid #fff; background: #1e63d6; color: #fff; font: 800 17px system-ui, sans-serif; }
+.ba12-f-k.an { background: #ff9800; } .ba12-f-k.gruen { background: #2e9d3a; }
+.ba12-f-fensterrahmen { position: absolute; inset: 6% 12%; border: 34px solid #e9edf2; border-radius: 42% / 38%; box-shadow: 0 0 0 200vmax #d5dbe2; pointer-events: none; }
+.ba12-zeit-wahl .knopf-reihe { margin: 6px 0; }
+.ba12-f-titel, .ba12-f-phase, .ba12-f-karte, .ba12-f-sterne, .ba12-f-knoepfe { z-index: 2; } .ba12-f-fensterrahmen { z-index: 1; }

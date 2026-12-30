@@ -38,8 +38,10 @@ async function rufeAzure(body) {
   try { const r = await fetch(`${v}/azure/text`, { method: 'POST', signal: ab.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ system, verlauf, sprache: getLang() }) });
     if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(uhr); }
 }
+let azureKaputt = false; export const kiLetzterFehler = { art: null };
 async function rufe(modelle, body) {
-  if (kiAnbieter() === 'azure') return rufeAzure(body);
+  // 12.6: Ist der Azure-Weg des Vermittlers nicht da (alte Version → 404) oder gestört, wird automatisch der zweite Weg genommen
+  if (kiAnbieter() === 'azure' && !azureKaputt) { try { return await rufeAzure(body); } catch (e) { kiLetzterFehler.art = 'azure:' + (e?.message || e); if (/HTTP 404|HTTP 405/.test(String(e?.message))) azureKaputt = true; } }
   let fehler;
   for (const m of modelle) {
     try {
@@ -52,7 +54,7 @@ async function rufe(modelle, body) {
       fehler = new Error('HTTP ' + r.status); if (r.status === 401 || r.status === 403) break; // 400/404/429/5xx: nächstes Modell probieren
     } catch (e) { fehler = e; }
   }
-  throw fehler || new Error('keine Antwort');
+  kiLetzterFehler.art = String(fehler?.message || 'keine Antwort'); throw fehler || new Error('keine Antwort');
 }
 
 // Frage stellen → { text, ziel } (ziel = id eines Ortes, wenn das Kind dorthin will)

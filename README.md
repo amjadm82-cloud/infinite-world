@@ -134,6 +134,15 @@ Nur auf Ryans und Adams iPad (`istRA`). `src/ba9.js`, `src/ba9b.js`, `src/texte9
 - **8 Chat**: Handy-App «💬 Chat». Nur bekannte Kinder: Name + Alter eingeben, Ryans Eltern bestätigen (Elternfrage + grüner Knopf), auf dem anderen Gerät erscheint «Ryan möchte mit dir chatten», dortige Eltern bestätigen. Filter blockiert gemeine/gefährliche Nachrichten und persönliche Daten, Nachrichten von Nicht-Freunden werden ignoriert. Ryan und Adam sind von Anfang an verbunden.
 - **9** Polizei klopft freundlich (😊, «Hallo! Kurze Frage …», warme Stimme). **10 Berufe** (Handy-App «💼 Berufe»): YouTuber (8 s Video im Spiel aufnehmen, im Spiel-Kino zeigen, Zuschauer = Spielgeld; keine echte Plattform), Koch, Tierpfleger, Taxifahrer, Architekt. **11 Haus**: war schon da (Bauauftrag 8: gross, Lift, Zimmer mit Türen und Licht; BA9: Möbel verteilt) – Hinweis beim ersten Betreten.
 
+## Version 12.6 (31.12.2026) – Zeitreise, Pinguin, Raupe, echter Flug, `src/ba12j.js`
+- Zeitreise: Wahl Dino-Zeit / Ritter-Zeit / Zukunft / Morgen / Mittag / Abend / Nacht / Heute; die 3D-Welt selbst ändert sich sofort (Farben, Himmel, Dinos, Palmen, Vulkan; Burg, Türme, Pferde; fliegende Autos, Neon-Türme). Vorher nur ein Bildfilter, der in der App nicht sichtbar war.
+- Neue Kräfte: 🐧 Pinguin (Rutschen mit Schwung, Eis-Spur, Schnee, im Wasser schwimmen), 🐛 Raupe (kriecht, frisst Blöcke/Dinge weg, pflanzt Blumen, wird Schmetterling mit Geschenk, unbegrenzt). Einfrieren jetzt mit 🐻‍❄️.
+- Gefängnis: kein automatisches Befreien/Wegteleportieren mehr – nur der Knopf «Befreien».
+- «kein WLAN» war falsch: Der Online-Vermittler ist eine alte Version ohne «/azure/text» (404). Jetzt automatisch zweiter Weg (Gemini über den Vermittler) und ehrliche Meldung.
+- Glück: viele verschiedene Sachen je nach Lage (Skateboard, Ballon, Schirm, Schatzkiste, Boot, Pony, Seil, Laterne …), nie zweimal gleich nacheinander.
+- Flughafen: echter 3D-Flug (Einsteigen, Start, Wolken mit Sternen zum Fangen, Fenster-Blick, Snack, Landung), VIP ca. 12 s; Landung im gewählten Land. Jedes Land hat jetzt eine eigene Welt (vorher Absturz → zurück in Basel). «Amerika» und «Palästina» (auch arabisch) werden erkannt.
+- Test: `node tests/v126.cjs "<Gerät>" <Ordner>`.
+
 ## Version 12.5 (30.12.2026) – Adam in der Polizeistation, Befreien-Knopf, Höhle hell, Bau-Blöcke, `src/ba12i.js`
 - Ursache «Adam steckt fest»: Im hinteren Bereich der Polizeistation galt normales Laufen als «Rennen» (Regel 3) → sofort verhaftet → 3 Minuten in einer kleinen, dunklen Zelle; der 🛟-Knopf schickte im Gefängnis nur zurück in die Zelle.
 - Jetzt: beim ersten Mal pro Besuch nur Warnung, Schleichen wird automatisch eingeschaltet, Figur zurück vor den Bereich. Beim 2. Mal wie bisher verhaftet (Gefängnis unverändert).

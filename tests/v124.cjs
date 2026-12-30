@@ -9,7 +9,7 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message.split('\n')[0]));
   await p.goto('https://iw.test/?p=ryan'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 });
   const G = (f, a) => p.evaluate(f, a); const bild = async n => p.screenshot({ path: `${out}/v124-${kurz}-${n}.png` });
-  ok('Version 12.4', await G(() => /Version 12\.[45]/.test(document.getElementById('version-text')?.textContent || '')));
+  ok('Version 12.4', await G(() => /Version 12\.[4-6]/.test(document.getElementById('version-text')?.textContent || '')));
   await p.tap('#start-knopf'); await p.waitForFunction(() => !!window.__iw?.ba12Hoehle, null, { timeout: 60000 }); await G(async () => { (await import('./src/i18n.js')).setLang('de'); }); await warte(2500); await G(() => document.getElementById('panel-zu')?.click()); await warte(500);
   const pos = () => G(() => [window.__iw.p.x, window.__iw.p.z]);
   const taste = async (k, ms) => { await p.keyboard.down(k); await warte(ms); await p.keyboard.up(k); };
@@ -21,10 +21,10 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
     const steuer = ['joystick', 'rechts-unten', 'k-springen', 'oben-rechts', 'minikarte', 'k-gps', 'k-rayan', 'k-wunsch'].map(id => document.getElementById(id)).filter(e => e && e.offsetParent).map(R);
     const mitte = { left: W * 0.3, right: W * 0.7, top: H * 0.3, bottom: H * 0.7 };
     return { n: kn.length, sichtbar: sichtbar.length, leiste: document.getElementById('ba12-rahmen').classList.contains('leiste'), verdeckt: sichtbar.filter(b => steuer.some(s => ueber(R(b), s))).map(b => b.id), mitte: sichtbar.filter(b => ueber(R(b), mitte)).map(b => b.id), serie: /Ladybug|Cat Noir|Miraculous|Tikki|Plagg|Kwami|Akuma/i.test(document.getElementById('ba12-rahmen').textContent) }; });
-  ok('Rahmen: 24 Tier-Kräfte (19 Tiere + Einfrieren, Stab, Seil, Bauen, Stift), keine Seriennamen', ra.n === 24 && !ra.serie, JSON.stringify(ra));
+  ok('Rahmen: 26 Tier-Kräfte (inkl. Einfrieren, Stab, Seil, Bauen, Pinguin, Raupe, Stift), keine Seriennamen', ra.n === 26 && !ra.serie, JSON.stringify(ra));
   if (ra.leiste) { const l = await G(() => { const r = document.getElementById('ba12-lasche').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await p.touchscreen.tap(l[0], l[1]); await warte(300);
-    ok('Kleiner Bildschirm: ausklappbare Randleiste – ein Tipp auf 🐾 klappt alle Kräfte aus', await G(() => document.querySelectorAll('.ba12-rk:not(.ba12-lasche):not([hidden])').length === 24)); }
-  else ok('Rahmen ringsum: alle sichtbar, Mitte frei, keine Steuerknöpfe verdeckt', ra.sichtbar === 24 && !ra.verdeckt.length && !ra.mitte.length, JSON.stringify(ra));
+    ok('Kleiner Bildschirm: ausklappbare Randleiste – ein Tipp auf 🐾 klappt alle Kräfte aus', await G(() => document.querySelectorAll('.ba12-rk:not(.ba12-lasche):not([hidden])').length === 26)); }
+  else ok('Rahmen ringsum: alle sichtbar, Mitte frei, keine Steuerknöpfe verdeckt', ra.sichtbar === 26 && !ra.verdeckt.length && !ra.mitte.length, JSON.stringify(ra));
   await bild('rahmen');
   const tipp = async id => { const c = await G(i => { const r = document.getElementById('ba12-r-' + i).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id); await p.touchscreen.tap(c[0], c[1]); await warte(250); };
   await G(() => { window.__gesagt = []; window.__iw.ba12RasterAktiv = null; }); await tipp('zerbroeseln');
@@ -65,13 +65,13 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
     const ueber = (x, z, rot) => { for (let d = 3.5; d < 30; d += 0.5) if (st.zelle(x + Math.sin(rot) * d, z + Math.cos(rot) * d) === 0) return true; return false; };
     return { haus: such(1, ueber), wasser: such(2, ueber) }; });
   const glueck = async l => { await G(l => { const g = window.__iw; g.p.x = l.x; g.p.z = l.z; g.p.rot = l.rot; g.ba12Kraft('glueck'); }, l); await warte(600); return G(() => window.__iw.ba12GlueckArt); };
-  if (lage.haus) { const a = await glueck(lage.haus); ok('(3) Glück vor einer Hauswand → Leiter', a === 'leiter' || a === 'schluessel', a); await bild('glueck-leiter');
+  if (lage.haus) { const a = await glueck(lage.haus); ok('(3) Glück vor einer Hauswand → etwas Passendes (Leiter, Seil, Trampolin, Stab, Ballon, Schlüssel)', ['leiter', 'seil', 'trampolin', 'stab', 'ballon', 'schluessel'].includes(a), a); await bild('glueck-leiter');
     if (a === 'leiter') { const v = await pos(); await G(() => { const g = window.__iw, u = g.ba12LeiterObj.userData; g.p.x = u.fuss.x - Math.sin(u.rot) * 0.6; g.p.z = u.fuss.z - Math.cos(u.rot) * 0.6; }); await warte(6000); const n = await pos(); ok('(3) Hinlaufen → klettert über die Leiter auf die andere Seite', (await G(() => window.__iw.ba12Geklettert || 0)) > 0 && Math.hypot(n[0] - v[0], n[1] - v[1]) > 3, JSON.stringify([v, n])); } }
   else ok('(3) Hauswand gefunden', false);
   if (lage.wasser) { const a = await glueck(lage.wasser); ok('(3) Glück vor Wasser → Brücke (begehbar)', a === 'bruecke' && (await G(() => window.__iw.ba12BrueckeZellen || 0)) > 0, a); await bild('glueck-bruecke'); }
   else console.log('ℹ️ kein Wasser in der Nähe – Brücke nicht geprüft');
   await G(() => { const g = window.__iw; g.befreien?.(true); }); await warte(300);
-  const offenG = await glueck(await G(() => ({ x: window.__iw.p.x, z: window.__iw.p.z, rot: window.__iw.p.rot }))); ok('(3) Glück auf freiem Platz → Trampolin oder Ball, nie nur Münzen', ['trampolin', 'ball', 'leiter', 'bruecke', 'schluessel'].includes(offenG), offenG);
+  const offenG = await glueck(await G(() => ({ x: window.__iw.p.x, z: window.__iw.p.z, rot: window.__iw.p.rot }))); ok('(3) Glück auf freiem Platz → nützliche Sache, nie nur Münzen', !!offenG && offenG !== 'muenzen', offenG);
 
   // ---------- (4) Zerbröseln ----------
   await aufraeumen(); await warte(300);

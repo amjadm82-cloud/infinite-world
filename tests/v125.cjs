@@ -9,7 +9,7 @@ let fehler = 0; const ok = (n, b, i = '') => { console.log(`${b ? '✅' : '❌'}
   const G = (f, a) => p.evaluate(f, a); const bild = async n => p.screenshot({ path: `${out}/v125-${kurz}-${n}.png` });
   const starten = async () => { await p.goto('https://iw.test/adam/'); await p.waitForSelector('#start-knopf:not([hidden])', { timeout: 120000 }); await p.tap('#start-knopf'); await p.waitForFunction(() => !!window.__iw?.ba12Hoehle, null, { timeout: 60000 }); await G(async () => { (await import('./src/i18n.js')).setLang('de'); }); await warte(3000); await G(() => document.getElementById('panel-zu')?.click()); await warte(400); };
   await starten();
-  ok('Version 12.5, Spieler Adam', await G(() => /Version 12\.5/.test(document.getElementById('version-text')?.textContent || '') && window.__iw.sp.id === 'adam'));
+  ok('Version 12.5, Spieler Adam', await G(() => /Version 12\.[56]/.test(document.getElementById('version-text')?.textContent || '') && window.__iw.sp.id === 'adam'));
   const joy = async (dx, dy, ms) => { const c = await G(() => { const r = document.getElementById('joystick').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); const cdp = await ctx.newCDPSession(p);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c[0], y: c[1], id: 1 }] }); for (let i = 1; i <= 5; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: c[0] + dx * i / 5, y: c[1] + dy * i / 5, id: 1 }] }); await warte(30); }
     await warte(ms); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cdp.detach(); };
